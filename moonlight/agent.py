@@ -260,22 +260,36 @@ def fix_issue_baseline(repo, issue, nexus=None, ledger=None, log=print):
     messages = [{"role": "system", "content": BASELINE_SYSTEM},
                 {"role": "user", "content": f"Repository:\n{everything}\n\nBug report:\nTitle: {issue['title']}\n\n{issue['body']}"}]
     originals = {p: p.read_text() for p in files}
-    status, rounds = "unfixed", 0
+    before = repo.parent / (repo.name + ".baseline-snapshot")
+    shutil.rmtree(before, ignore_errors=True)
+    shutil.copytree(repo, before, ignore=shutil.ignore_patterns(".git", "__pycache__"))
+    status, rounds, changed = "unfixed", 0, []
     for round_no in range(1, MAX_ROUNDS + 1):
         rounds = round_no
         reply = nexus.chat(messages, purpose=f"baseline-{round_no}")
         try:
-            edits.apply(repo, edits.parse(reply))
+            changed = edits.apply(repo, edits.parse(reply))
         except edits.EditError as e:
             messages += [{"role": "assistant", "content": reply}, {"role": "user", "content": str(e)}]
             continue
-        ok, out = run_tests(repo, [])
+        try:
+            ok, out = run_tests(repo, [])
+        except CanaryTripped:
+            ok, out = False, "tests failed"
         log(f"[{issue['id']}] baseline round {round_no} suite={ok}")
         if ok:
             status = "fixed"
             break
-        for p, text in originals.items():
-            p.write_text(text)
+        for p in changed:
+            target = repo / p
+            src = before / p
+            if src.exists():
+                shutil.copy2(src, target)
+            elif target.exists():
+                target.unlink()
         messages += [{"role": "assistant", "content": reply}, {"role": "user", "content": f"Tests fail:\n{out[-1500:]}\nFiles restored; try again."}]
-    return {"issue": issue["id"], "status": status, "rounds": rounds, "seconds": round(time.time() - started, 1),
-            "cost": ledger.totals(), "calls": ledger.calls}
+    result = {"issue": issue["id"], "status": status, "rounds": rounds, "seconds": round(time.time() - started, 1),
+              "cost": ledger.totals(), "calls": ledger.calls, "changed": changed if status == "fixed" else [],
+              "diff": diff(before, repo, changed) if status == "fixed" else ""}
+    shutil.rmtree(before, ignore_errors=True)
+    return result

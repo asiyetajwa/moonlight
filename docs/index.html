@@ -97,7 +97,8 @@ h1,h2,h3{margin:0;font-weight:600;letter-spacing:-.02em}
 .t{font-weight:600;font-size:16px;letter-spacing:-.01em;overflow-wrap:anywhere}
 .sub{font-size:13px;color:var(--muted);margin-top:2px}
 .cost{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
-.cost small{display:block;font-weight:400;color:var(--muted);font-size:12px}
+.cost small{display:block;font-weight:400;color:var(--muted);font-size:12px;max-width:200px;overflow-wrap:anywhere}
+@media (max-width:600px){.card summary{grid-template-columns:auto minmax(0,1fr)}.card summary .cost{grid-column:2;text-align:left;display:flex;gap:10px;align-items:baseline}.cost small{max-width:none}.head h1{font-size:36px}.clock .big{font-size:48px}}
 .body{padding:0 22px 22px;display:grid;gap:14px}
 .steps{display:flex;flex-wrap:wrap;gap:8px}
 .step{font-size:12px;padding:5px 10px;border-radius:999px;background:var(--ground-2);color:var(--ink-2)}
@@ -192,6 +193,13 @@ const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":
 const usd = (v, d = 4) => v == null ? "-" : "$" + Number(v).toFixed(d);
 const pct = (v) => v == null ? "-" : Math.round(v * 100) + "%";
 const NIGHT_CAP = 2.0;
+function modelName(id) {
+  // "deepseek-v4p1-flash-1214-ultrafast" -> "DeepSeek V4.1 Flash"; "glm-5p3" -> "GLM 5.3"
+  const known = { deepseek: "DeepSeek", glm: "GLM", kimi: "Kimi", qwen: "Qwen", llama: "Llama", gpt: "gpt", minimax: "MiniMax" };
+  const parts = String(id).split("/").pop().split("-").filter((p) => !/^\d{4}$/.test(p) && p !== "ultrafast" && p !== "instruct");
+  return parts.map((p, i) => i === 0 ? (known[p] || p) : /^v?\d+p\d+$/.test(p) ? p.replace("p", ".").toUpperCase() : /^\d+p\d+$/.test(p) ? p.replace("p", ".") : p.charAt(0).toUpperCase() + p.slice(1)).join(" ").replace(/ (\d)/, " $1");
+}
+const models = (list) => (list || []).map(modelName).join(", ");
 
 function canonical(v) {
   // Must match Python json.dumps(sort_keys=True, separators=(",",":"), ensure_ascii=True)
@@ -244,7 +252,7 @@ function prCard(r, data) {
   el.innerHTML = `<summary>
       <span class="chip ${ok ? "ok" : ""}">${esc(r.id)}</span>
       <span><div class="t">${esc(r.title)}</div><div class="sub">${ok ? "Green: regression test + fix, whole suite passes" : esc(r.status.replace("-", " "))} · ${r.seconds ?? "-"}s · ${r.rounds ?? 0} round${r.rounds === 1 ? "" : "s"} · ${(r.tokens || 0).toLocaleString()} tokens</div></span>
-      <span class="cost">${usd(r.usd)}<small>${esc((r.models || []).join(", ") || "-")}</small></span>
+      <span class="cost">${usd(r.usd)}<small>${esc(models(r.models) || "-")}</small></span>
     </summary>
     <div class="body">
       <div class="steps">${stepTxt}</div>
@@ -300,7 +308,7 @@ async function main() {
   $("dSpent").textContent = usd(m.usd_total, 2);
   $("dCap").textContent = `of the $${NIGHT_CAP.toFixed(2)} cap`;
   $("dArc").setAttribute("stroke-dasharray", `${Math.min(1, (m.usd_total || 0) / NIGHT_CAP) * 490} 490`);
-  $("dModel").textContent = (m.models && m.models.length ? m.models.join(", ") : "Nexus Auto") + ", open-weight";
+  $("dModel").textContent = m.models && m.models.length ? "Nexus Auto chose " + models(m.models) : "Nexus Auto, open-weight";
   const down = (m.total || 0) - (m.green || 0);
   $("dStatus").textContent = `${m.green ?? 0} ready to review · ${down} stood down`;
   $("tRate").textContent = pct(m.rate);
