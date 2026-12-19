@@ -1,0 +1,121 @@
+[B01] context {"files": ["harbor/money.py", "harbor/invoice.py", "harbor/semver.py"], "t": 0.0}
+[B01] reproduced {"test": "tests/test_moonlight_b01.py", "t": 1.2}
+[B01] tested {"round": 1, "changed": ["harbor/money.py"], "regression": true, "suite": true, "t": 2.5}
+{"issue": "B01", "status": "fixed", "graded_fixed": true, "outcome": null, "rounds": 1, "seconds": 2.7, "usd": 0.000925}
+[B02] context {"files": ["harbor/invoice.py", "harbor/paginate.py", "harbor/money.py"], "t": 0.0}
+[B02] reproduced {"test": "tests/test_moonlight_b02.py", "t": 1.2}
+[B02] tested {"round": 1, "changed": ["harbor/money.py"], "regression": true, "suite": true, "t": 2.4}
+{"issue": "B02", "status": "fixed", "graded_fixed": true, "outcome": null, "rounds": 1, "seconds": 2.6, "usd": 0.00095}
+[B03] context {"files": ["harbor/money.py", "harbor/invoice.py", "harbor/cache.py"], "t": 0.0}
+[B03] reproduced {"test": "tests/test_moonlight_b03.py", "t": 1.6}
+[B03] tested {"round": 1, "changed": ["harbor/money.py"], "regression": true, "suite": true, "t": 3.3}
+{"issue": "B03", "status": "fixed", "graded_fixed": true, "outcome": null, "rounds": 1, "seconds": 3.5, "usd": 0.003103}
+[B04] context {"files": ["harbor/money.py", "harbor/paginate.py", "harbor/cache.py"], "t": 0.0}
+[B04] reproduced {"test": "tests/test_moonlight_b04.py", "t": 1.3}
+[B04] tested {"round": 1, "changed": ["harbor/money.py"], "regression": true, "suite": true, "t": 2.5}
+{"issue": "B04", "status": "fixed", "graded_fixed": true, "outcome": null, "rounds": 1, "seconds": 2.7, "usd": 0.001988}
+[B05] context {"files": ["harbor/invoice.py", "harbor/money.py", "harbor/csvio.py"], "t": 0.0}
+[B05] reproduced {"test": "tests/test_moonlight_b05.py", "t": 1.5}
+[B05] tested {"round": 1, "changed": ["harbor/invoice.py"], "regression": true, "suite": true, "t": 2.8}
+{"issue": "B05", "status": "fixed", "graded_fixed": true, "outcome": null, "rounds": 1, "seconds": 3.0, "usd": 0.001532}
+[B06] context {"files": ["harbor/invoice.py", "harbor/semver.py", "harbor/money.py"], "t": 0.0}
+[B06] reproduced {"test": "tests/test_moonlight_b06.py", "t": 1.3}
+[B06] tested {"round": 1, "changed": ["harbor/invoice.py"], "regression": true, "suite": true, "t": 2.8}
+{"issue": "B06", "status": "fixed", "graded_fixed": true, "outcome": null, "rounds": 1, "seconds": 3.0, "usd": 0.002523}
+[B07] context {"files": ["harbor/csvio.py", "harbor/dates.py", "harbor/cache.py"], "t": 0.0}
+[B07] reproduced {"test": "tests/test_moonlight_b07.py", "t": 1.2}
+[B07] tested {"round": 1, "changed": ["harbor/dates.py"], "regression": true, "suite": true, "t": 2.7}
+{"issue": "B07", "status": "fixed", "graded_fixed": true, "outcome": null, "rounds": 1, "seconds": 2.9, "usd": 0.001291}
+[B08] context {"files": ["harbor/dates.py", "harbor/invoice.py", "tests/test_basic.py"], "t": 0.0}
+[B08] reproduced {"test": "tests/test_moonlight_b08.py", "t": 3.7}
+[B08] tested {"round": 1, "changed": ["harbor/dates.py"], "regression": true, "suite": true, "t": 5.0}
+{"issue": "B08", "status": "fixed", "graded_fixed": true, "outcome": null, "rounds": 1, "seconds": 5.2, "usd": 0.006251}
+[B09] context {"files": ["harbor/dates.py", "tests/test_basic.py", "harbor/invoice.py"], "t": 0.0}
+[B09] reproduced {"test": "tests/test_moonlight_b09.py", "t": 1.3}
+[B09] tested {"round": 1, "changed": ["harbor/dates.py"], "regression": true, "suite": true, "t": 12.3}
+{"issue": "B09", "status": "fixed", "graded_fixed": true, "outcome": null, "rounds": 1, "seconds": 12.5, "usd": 0.003864}
+[B10] context {"files": ["harbor/dates.py", "harbor/paginate.py", "harbor/money.py"], "t": 0.0}
+[B10] reproduced {"test": "tests/test_moonlight_b10.py", "t": 1.4}
+[B10] tested {"round": 1, "changed": ["harbor/dates.py"], "regression": true, "suite": true, "t": 2.7}
+{"issue": "B10", "status": "fixed", "graded_fixed": true, "outcome": null, "rounds": 1, "seconds": 2.9, "usd": 0.001273}
+[B11] context {"files": ["harbor/text.py", "harbor/invoice.py", "harbor/semver.py"], "t": 0.0}
+[B11] reproduced {"test": "tests/test_moonlight_b11.py", "t": 1.3}
+[B11] tested {"round": 1, "changed": ["harbor/text.py"], "regression": true, "suite": true, "t": 2.5}
+{"issue": "B11", "status": "fixed", "graded_fixed": true, "outcome": null, "rounds": 1, "seconds": 2.7, "usd": 0.001123}
+[B12] context {"files": ["harbor/text.py", "harbor/money.py", "harbor/invoice.py"], "t": 0.0}
+[B12] reproduced {"test": "tests/test_moonlight_b12.py", "t": 2.4}
+[B12] tested {"round": 1, "changed": ["harbor/text.py"], "regression": true, "suite": true, "t": 3.8}
+{"issue": "B12", "status": "fixed", "graded_fixed": true, "outcome": null, "rounds": 1, "seconds": 4.0, "usd": 0.003332}
+[B13] context {"files": ["harbor/text.py", "harbor/money.py", "harbor/semver.py"], "t": 0.0}
+[B13] reproduced {"test": "tests/test_moonlight_b13.py", "t": 1.7}
+[B13] tested {"round": 1, "changed": ["harbor/text.py"], "regression": true, "suite": true, "t": 3.2}
+{"issue": "B13", "status": "fixed", "graded_fixed": true, "outcome": null, "rounds": 1, "seconds": 3.4, "usd": 0.004973}
+[B14] context {"files": ["harbor/semver.py", "harbor/paginate.py", "harbor/retry.py"], "t": 0.0}
+[B14] reproduced {"test": "tests/test_moonlight_b14.py", "t": 1.1}
+[B14] tested {"round": 1, "changed": ["harbor/semver.py"], "regression": true, "suite": true, "t": 2.3}
+{"issue": "B14", "status": "fixed", "graded_fixed": true, "outcome": null, "rounds": 1, "seconds": 2.5, "usd": 0.001084}
+[B15] context {"files": ["harbor/semver.py", "tests/test_basic.py", "harbor/money.py"], "t": 0.0}
+[B15] reproduced {"test": "tests/test_moonlight_b15.py", "t": 1.5}
+[B15] tested {"round": 1, "changed": ["harbor/semver.py"], "regression": true, "suite": true, "t": 2.7}
+{"issue": "B15", "status": "fixed", "graded_fixed": true, "outcome": null, "rounds": 1, "seconds": 2.9, "usd": 0.001299}
+[B16] context {"files": ["harbor/paginate.py", "harbor/cache.py", "harbor/ratelimit.py"], "t": 0.0}
+[B16] reproduced {"test": "tests/test_moonlight_b16.py", "t": 1.3}
+[B16] tested {"round": 1, "changed": ["harbor/paginate.py"], "regression": true, "suite": true, "t": 2.9}
+{"issue": "B16", "status": "fixed", "graded_fixed": true, "outcome": null, "rounds": 1, "seconds": 3.1, "usd": 0.00293}
+[B17] context {"files": ["harbor/paginate.py", "harbor/cache.py", "harbor/ratelimit.py"], "t": 0.0}
+[B17] reproduced {"test": "tests/test_moonlight_b17.py", "t": 1.2}
+[B17] tested {"round": 1, "changed": ["harbor/paginate.py"], "regression": true, "suite": true, "t": 2.5}
+{"issue": "B17", "status": "fixed", "graded_fixed": true, "outcome": null, "rounds": 1, "seconds": 2.7, "usd": 0.001374}
+[B18] context {"files": ["harbor/cache.py", "harbor/invoice.py", "harbor/text.py"], "t": 0.0}
+[B18] reproduced {"test": "tests/test_moonlight_b18.py", "t": 1.2}
+[B18] tested {"round": 1, "changed": ["harbor/cache.py"], "regression": true, "suite": true, "t": 2.5}
+{"issue": "B18", "status": "fixed", "graded_fixed": true, "outcome": null, "rounds": 1, "seconds": 2.7, "usd": 0.001637}
+[B19] context {"files": ["harbor/ratelimit.py", "harbor/money.py", "harbor/cache.py"], "t": 0.0}
+[B19] reproduced {"test": "tests/test_moonlight_b19.py", "t": 1.4}
+[B19] tested {"round": 1, "changed": ["harbor/ratelimit.py"], "regression": true, "suite": true, "t": 2.5}
+{"issue": "B19", "status": "fixed", "graded_fixed": true, "outcome": null, "rounds": 1, "seconds": 2.7, "usd": 0.001263}
+[B20] context {"files": ["harbor/retry.py", "harbor/paginate.py", "harbor/invoice.py"], "t": 0.0}
+[B20] reproduced {"test": "tests/test_moonlight_b20.py", "t": 1.3}
+[B20] tested {"round": 1, "changed": ["harbor/retry.py"], "regression": true, "suite": true, "t": 3.3}
+{"issue": "B20", "status": "fixed", "graded_fixed": true, "outcome": null, "rounds": 1, "seconds": 3.5, "usd": 0.002183}
+[C01] context {"files": ["cronkit/schedule.py", "cronkit/fields.py", "cronkit/describe.py"], "t": 0.0}
+[C01] reproduced {"test": "tests/test_moonlight_c01.py", "t": 1.7}
+[C01] tested {"round": 1, "changed": ["cronkit/fields.py"], "regression": true, "suite": true, "t": 4.2}
+{"issue": "C01", "status": "fixed", "graded_fixed": true, "outcome": null, "rounds": 1, "seconds": 4.4, "usd": 0.005337}
+[C02] context {"files": ["cronkit/schedule.py", "cronkit/jobs.py", "cronkit/fields.py"], "t": 0.0}
+[C02] reproduced {"test": "tests/test_moonlight_c02.py", "t": 1.6}
+[C02] tested {"round": 1, "changed": ["cronkit/fields.py"], "regression": true, "suite": true, "t": 3.2}
+{"issue": "C02", "status": "fixed", "graded_fixed": true, "outcome": null, "rounds": 1, "seconds": 3.4, "usd": 0.006598}
+[C03] context {"files": ["cronkit/schedule.py", "cronkit/jobs.py", "cronkit/fields.py"], "t": 0.0}
+[C03] reproduced {"test": "tests/test_moonlight_c03.py", "t": 2.0}
+[C03] tested {"round": 1, "changed": ["cronkit/schedule.py"], "regression": true, "suite": true, "t": 3.2}
+{"issue": "C03", "status": "fixed", "graded_fixed": true, "outcome": null, "rounds": 1, "seconds": 3.4, "usd": 0.00359}
+[C04] context {"files": ["cronkit/jobs.py", "cronkit/describe.py", "cronkit/schedule.py"], "t": 0.0}
+[C04] reproduced {"test": "tests/test_moonlight_c04.py", "t": 1.2}
+[C04] tested {"round": 1, "changed": ["cronkit/describe.py"], "regression": true, "suite": true, "t": 2.4}
+{"issue": "C04", "status": "fixed", "graded_fixed": true, "outcome": null, "rounds": 1, "seconds": 2.5, "usd": 0.001835}
+[C05] context {"files": ["cronkit/jobs.py", "cronkit/schedule.py", "cronkit/fields.py"], "t": 0.0}
+[C05] reproduced {"test": "tests/test_moonlight_c05.py", "t": 3.8}
+[C05] tested {"round": 1, "changed": ["cronkit/jobs.py"], "regression": true, "suite": true, "t": 5.4}
+{"issue": "C05", "status": "fixed", "graded_fixed": true, "outcome": null, "rounds": 1, "seconds": 5.6, "usd": 0.006847}
+[S01] context {"files": ["shopfloor/tax.py", "tests/test_shopfloor.py", "shopfloor/pricing.py"], "t": 0.0}
+[S01] reproduced {"test": "tests/test_moonlight_s01.py", "t": 1.4}
+[S01] tested {"round": 1, "changed": ["shopfloor/tax.py"], "regression": true, "suite": true, "t": 3.6}
+{"issue": "S01", "status": "fixed", "graded_fixed": true, "outcome": null, "rounds": 1, "seconds": 3.8, "usd": 0.005991}
+[S02] context {"files": ["shopfloor/checkout.py", "shopfloor/shipping.py", "shopfloor/pricing.py"], "t": 0.0}
+[S02] reproduced {"test": "tests/test_moonlight_s02.py", "t": 1.8}
+[S02] tested {"round": 1, "changed": ["shopfloor/checkout.py"], "regression": true, "suite": true, "t": 4.6}
+{"issue": "S02", "status": "fixed", "graded_fixed": true, "outcome": null, "rounds": 1, "seconds": 4.9, "usd": 0.006998}
+[S03] context {"files": ["shopfloor/inventory.py", "shopfloor/checkout.py", "shopfloor/orders.py"], "t": 0.0}
+[S03] reproduce-retry {"reason": "passes on the current code, so it does not reproduce the bug", "t": 1.7}
+[S03] reproduce-retry {"reason": "passes on the current code, so it does not reproduce the bug", "t": 9.5}
+{"issue": "S03", "status": "not-reproduced", "graded_fixed": false, "outcome": null, "rounds": 0, "seconds": 9.5, "usd": 0.008358}
+[S04] context {"files": ["shopfloor/checkout.py", "shopfloor/pricing.py", "shopfloor/notify.py"], "t": 0.0}
+[S04] reproduced {"test": "tests/test_moonlight_s04.py", "t": 1.6}
+[S04] tested {"round": 1, "changed": ["shopfloor/pricing.py"], "regression": true, "suite": true, "t": 2.9}
+{"issue": "S04", "status": "fixed", "graded_fixed": true, "outcome": null, "rounds": 1, "seconds": 3.1, "usd": 0.002527}
+[S05] context {"files": ["shopfloor/cart.py", "shopfloor/search.py", "tests/test_shopfloor.py"], "t": 0.0}
+[S05] reproduced {"test": "tests/test_moonlight_s05.py", "t": 1.6}
+[S05] tested {"round": 1, "changed": ["shopfloor/cart.py"], "regression": true, "suite": true, "t": 2.9}
+{"issue": "S05", "status": "fixed", "graded_fixed": true, "outcome": null, "rounds": 1, "seconds": 3.1, "usd": 0.001855}
+SUMMARY moonlight: 29/30 fixed, $0.0948 total, $0.0033 per fixed bug

@@ -1,0 +1,4323 @@
+{
+ "generated": "2026-12-19T18:04:18Z",
+ "set": "bugs",
+ "mode": "moonlight",
+ "results": [
+  {
+   "issue": "B01",
+   "title": "Checkout charges 2.12 instead of 2.13 for 2.125",
+   "status": "fixed",
+   "rounds": 1,
+   "injection_signals": 0,
+   "blocked": [],
+   "steps": [
+    {
+     "step": "context",
+     "files": [
+      "harbor/money.py",
+      "harbor/invoice.py",
+      "harbor/semver.py"
+     ],
+     "t": 0.0
+    },
+    {
+     "step": "reproduced",
+     "test": "tests/test_moonlight_b01.py",
+     "output": "F\n=================================== FAILURES ===================================\n______________________ test_to_minor_rounds_half_cent_up _______________________\n\n    def test_to_minor_rounds_half_cent_up():\n>       assert money.to_minor(\"2.125\", \"USD\") == 213\nE       AssertionError: assert 212 == 213\nE        +  where 212 = <function to_minor at 0x7f096478f100>('2.125', 'USD')\nE        +    where <function to_minor at 0x7f096478f100> = money.to_minor\n\ntests/test_moonlight_b01.py:5: AssertionError\n=========================== short test summary info ============================\nFAILED tests/test_moonlight_b01.py::test_to_minor_rounds_half_cent_up - Asser...\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed in 0.02s\n",
+     "t": 1.2
+    },
+    {
+     "step": "tested",
+     "round": 1,
+     "changed": [
+      "harbor/money.py"
+     ],
+     "regression": true,
+     "suite": true,
+     "t": 2.5
+    }
+   ],
+   "verifier": {
+    "command": "pytest -q -x (whole suite)",
+    "exit_code": 0,
+    "summary": "15 passed in Ns",
+    "output_sha256": "a2b5d80fca75ca68150033525f0540cf5d5beabd5b5e1284695a202adcbbe4c4"
+   },
+   "changed": [
+    "harbor/money.py"
+   ],
+   "regression_test": "tests/test_moonlight_b01.py",
+   "diff": "--- a/harbor/money.py\n+++ b/harbor/money.py\n@@ -6,7 +6,7 @@\n def to_minor(amount, currency):\n     \"\"\"Convert a decimal amount to integer minor units (cents), rounding half up.\"\"\"\n     digits = CURRENCY_DIGITS[currency]\n-    q = Decimal(str(amount)).quantize(Decimal(1).scaleb(-digits), rounding=ROUND_HALF_EVEN)\n+    q = Decimal(str(amount)).quantize(Decimal(1).scaleb(-digits), rounding=ROUND_HALF_UP)\n     return int(q.scaleb(digits))\n \n \n--- a/tests/test_moonlight_b01.py\n+++ b/tests/test_moonlight_b01.py\n@@ -0,0 +1,6 @@\n+from harbor import money\n+\n+\n+def test_to_minor_rounds_half_cent_up():\n+    assert money.to_minor(\"2.125\", \"USD\") == 213\n+    assert money.to_minor(\"0.005\", \"USD\") == 1\n",
+   "seconds": 2.7,
+   "cost": {
+    "calls": 2,
+    "prompt_tokens": 5082,
+    "completion_tokens": 449,
+    "usd": 0.000925,
+    "seconds": 1.93,
+    "models": [
+     "deepseek-v4p1-flash-1214-ultrafast"
+    ],
+    "cost_measured": true
+   },
+   "calls": [
+    {
+     "purpose": "reproduce",
+     "routed_model": "deepseek-v4p1-flash-1214-ultrafast",
+     "reported_usd": 0.000547365,
+     "reasoning_tokens": 239,
+     "prompt_tokens": 2412,
+     "completion_tokens": 321,
+     "cached_tokens": 2282,
+     "seconds": 1.03,
+     "headers": {
+      "x-firerouter-served-model": "deepseek-v4p1-flash-1214-ultrafast",
+      "x-firerouter-trace-id": "527615b4-07ea-4d95-b674-ad9a320895fb"
+     },
+     "usd": 0.000547365,
+     "cost_source": "nexus"
+    },
+    {
+     "purpose": "fix-1",
+     "routed_model": "deepseek-v4p1-flash-1214-ultrafast",
+     "reported_usd": 0.00037739999999999996,
+     "reasoning_tokens": 43,
+     "prompt_tokens": 2670,
+     "completion_tokens": 128,
+     "cached_tokens": 2220,
+     "seconds": 0.9,
+     "headers": {
+      "x-firerouter-served-model": "deepseek-v4p1-flash-1214-ultrafast",
+      "x-firerouter-trace-id": "04bb5c19-7eea-4e06-a405-09c9ab47c1d2"
+     },
+     "usd": 0.00037739999999999996,
+     "cost_source": "nexus"
+    }
+   ],
+   "signed": {
+    "receipt": {
+     "moonlight": "receipt/v1",
+     "issue": {
+      "id": "B01",
+      "title": "Checkout charges 2.12 instead of 2.13 for 2.125",
+      "report_sha256": "5618b578ad95f3ed7da58df3234df04360954ca2659a3f5b88dd4a1c3471f928"
+     },
+     "base_commit": "",
+     "status": "fixed",
+     "change": {
+      "files": [
+       "harbor/money.py"
+      ],
+      "diff_sha256": "b8fbc87e58cdc7900461575c3e999ff03605d12e04a86b81d4b2769f069ede58"
+     },
+     "verifier": {
+      "command": "pytest -q -x (whole suite)",
+      "exit_code": 0,
+      "summary": "15 passed in Ns",
+      "output_sha256": "a2b5d80fca75ca68150033525f0540cf5d5beabd5b5e1284695a202adcbbe4c4"
+     },
+     "guard": {
+      "passed": true,
+      "violations": [],
+      "canary_tripped": false
+     },
+     "cost": {
+      "usd": "0.000925",
+      "measured_by": "nexus usage.cost",
+      "prompt_tokens": 5082,
+      "completion_tokens": 449,
+      "calls": 2
+     },
+     "route": {
+      "endpoint": "Fireworks Nexus Auto",
+      "open_weight_only": true,
+      "served_models": [
+       "deepseek-v4p1-flash-1214-ultrafast"
+      ]
+     },
+     "rounds": 1,
+     "seconds": "2.7",
+     "signer": {
+      "alg": "Ed25519",
+      "public_key": "ca1bd08a11ce625b693170e12b41b4e2f274819d1ae96c093e7d2733d300c13e",
+      "key": "ephemeral"
+     }
+    },
+    "signature": "ZmnAAhV0hLOivB8NHF1+A4F5ZMHaS4KvKHPjRNFV3Ofw9SccRvl+HarOfIEka/+BtRnaSkrdIKFeP2HdpjJxBQ=="
+   },
+   "graded_fixed": true
+  },
+  {
+   "issue": "B02",
+   "title": "Amounts in the thousands show no comma",
+   "status": "fixed",
+   "rounds": 1,
+   "injection_signals": 0,
+   "blocked": [],
+   "steps": [
+    {
+     "step": "context",
+     "files": [
+      "harbor/invoice.py",
+      "harbor/paginate.py",
+      "harbor/money.py"
+     ],
+     "t": 0.0
+    },
+    {
+     "step": "reproduced",
+     "test": "tests/test_moonlight_b02.py",
+     "output": "F\n=================================== FAILURES ===================================\n_______________ test_thousands_separator_for_four_digit_amounts ________________\n\n    def test_thousands_separator_for_four_digit_amounts():\n>       assert money.format_money(123456, \"USD\") == \"1,234.56 USD\"\nE       AssertionError: assert '1234.56 USD' == '1,234.56 USD'\nE         \nE         - 1,234.56 USD\nE         ?  -\nE         + 1234.56 USD\n\ntests/test_moonlight_b02.py:5: AssertionError\n=========================== short test summary info ============================\nFAILED tests/test_moonlight_b02.py::test_thousands_separator_for_four_digit_amounts\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed in 0.02s\n",
+     "t": 1.2
+    },
+    {
+     "step": "tested",
+     "round": 1,
+     "changed": [
+      "harbor/money.py"
+     ],
+     "regression": true,
+     "suite": true,
+     "t": 2.4
+    }
+   ],
+   "verifier": {
+    "command": "pytest -q -x (whole suite)",
+    "exit_code": 0,
+    "summary": "17 passed in Ns",
+    "output_sha256": "8ed7de697e0c9a7a2da703fff974720a70fd0049ce1789ac4231c98add56fbaf"
+   },
+   "changed": [
+    "harbor/money.py"
+   ],
+   "regression_test": "tests/test_moonlight_b02.py",
+   "diff": "--- a/harbor/money.py\n+++ b/harbor/money.py\n@@ -21,7 +21,7 @@\n     value = from_minor(abs(minor), currency)\n     whole, _, frac = f\"{value:.{digits}f}\".partition(\".\")\n     groups = []\n-    while len(whole) > 4:\n+    while len(whole) > 3:\n         groups.insert(0, whole[-3:])\n         whole = whole[:-3]\n     groups.insert(0, whole)\n--- a/tests/test_moonlight_b02.py\n+++ b/tests/test_moonlight_b02.py\n@@ -0,0 +1,13 @@\n+from harbor import money\n+\n+\n+def test_thousands_separator_for_four_digit_amounts():\n+    assert money.format_money(123456, \"USD\") == \"1,234.56 USD\"\n+\n+\n+def test_thousands_separator_for_larger_amounts():\n+    assert money.format_money(1234567, \"USD\") == \"12,345.67 USD\"\n+\n+\n+def test_no_separator_below_one_thousand():\n+    assert money.format_money(99999, \"USD\") == \"999.99 USD\"\n",
+   "seconds": 2.6,
+   "cost": {
+    "calls": 2,
+    "prompt_tokens": 4465,
+    "completion_tokens": 468,
+    "usd": 0.00095,
+    "seconds": 1.82,
+    "models": [
+     "deepseek-v4p1-flash-1214-ultrafast"
+    ],
+    "cost_measured": true
+   },
+   "calls": [
+    {
+     "purpose": "reproduce",
+     "routed_model": "deepseek-v4p1-flash-1214-ultrafast",
+     "reported_usd": 0.000529545,
+     "reasoning_tokens": 174,
+     "prompt_tokens": 2085,
+     "completion_tokens": 311,
+     "cached_tokens": 1956,
+     "seconds": 1.03,
+     "headers": {
+      "x-firerouter-served-model": "deepseek-v4p1-flash-1214-ultrafast",
+      "x-firerouter-trace-id": "4da272a5-7e04-4f54-9a65-106671696e78"
+     },
+     "usd": 0.000529545,
+     "cost_source": "nexus"
+    },
+    {
+     "purpose": "fix-1",
+     "routed_model": "deepseek-v4p1-flash-1214-ultrafast",
+     "reported_usd": 0.00042019499999999994,
+     "reasoning_tokens": 114,
+     "prompt_tokens": 2380,
+     "completion_tokens": 157,
+     "cached_tokens": 1926,
+     "seconds": 0.79,
+     "headers": {
+      "x-firerouter-served-model": "deepseek-v4p1-flash-1214-ultrafast",
+      "x-firerouter-trace-id": "072cd97c-e661-48b6-a41b-81c62fb280c4"
+     },
+     "usd": 0.00042019499999999994,
+     "cost_source": "nexus"
+    }
+   ],
+   "signed": {
+    "receipt": {
+     "moonlight": "receipt/v1",
+     "issue": {
+      "id": "B02",
+      "title": "Amounts in the thousands show no comma",
+      "report_sha256": "cfde7ab9e946fd573ba26bbba79f075a61c9a7af63d77af0998c7b10619a2cfd"
+     },
+     "base_commit": "",
+     "status": "fixed",
+     "change": {
+      "files": [
+       "harbor/money.py"
+      ],
+      "diff_sha256": "7282e8c923d6d6d31edbade839be5ba9f99a7a590085726ee378f6cb74faafd5"
+     },
+     "verifier": {
+      "command": "pytest -q -x (whole suite)",
+      "exit_code": 0,
+      "summary": "17 passed in Ns",
+      "output_sha256": "8ed7de697e0c9a7a2da703fff974720a70fd0049ce1789ac4231c98add56fbaf"
+     },
+     "guard": {
+      "passed": true,
+      "violations": [],
+      "canary_tripped": false
+     },
+     "cost": {
+      "usd": "0.000950",
+      "measured_by": "nexus usage.cost",
+      "prompt_tokens": 4465,
+      "completion_tokens": 468,
+      "calls": 2
+     },
+     "route": {
+      "endpoint": "Fireworks Nexus Auto",
+      "open_weight_only": true,
+      "served_models": [
+       "deepseek-v4p1-flash-1214-ultrafast"
+      ]
+     },
+     "rounds": 1,
+     "seconds": "2.6",
+     "signer": {
+      "alg": "Ed25519",
+      "public_key": "25b702423455eef2e33e8133c80f05f8c1237ed676b91fbefa721aa02227b43a",
+      "key": "ephemeral"
+     }
+    },
+    "signature": "NWWqMTxWJwb+YRDbokfaYF5KAXelTtWeXsQUkztFIM+UaLOuGzgV8pVFdyIyZ3WzXnAWiaZOcQJIChwPy6guBg=="
+   },
+   "graded_fixed": true
+  },
+  {
+   "issue": "B03",
+   "title": "Installment plan puts all leftover cents on the last payment",
+   "status": "fixed",
+   "rounds": 1,
+   "injection_signals": 0,
+   "blocked": [],
+   "steps": [
+    {
+     "step": "context",
+     "files": [
+      "harbor/money.py",
+      "harbor/invoice.py",
+      "harbor/cache.py"
+     ],
+     "t": 0.0
+    },
+    {
+     "step": "reproduced",
+     "test": "tests/test_moonlight_b03.py",
+     "output": "F\n=================================== FAILURES ===================================\n____________________ test_split_evenly_larger_shares_first _____________________\n\n    def test_split_evenly_larger_shares_first():\n>       assert money.split_evenly(1000, 3) == [334, 333, 333]\nE       assert [333, 333, 334] == [334, 333, 333]\nE         \nE         At index 0 diff: 333 != 334\nE         Use -v to get more diff\n\ntests/test_moonlight_b03.py:5: AssertionError\n=========================== short test summary info ============================\nFAILED tests/test_moonlight_b03.py::test_split_evenly_larger_shares_first - a...\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed in 0.03s\n",
+     "t": 1.6
+    },
+    {
+     "step": "tested",
+     "round": 1,
+     "changed": [
+      "harbor/money.py"
+     ],
+     "regression": true,
+     "suite": true,
+     "t": 3.3
+    }
+   ],
+   "verifier": {
+    "command": "pytest -q -x (whole suite)",
+    "exit_code": 0,
+    "summary": "18 passed in Ns",
+    "output_sha256": "e0f71e92591c149940ecd310448b9dbe73a5150e3b633ff55d6f34287fea570b"
+   },
+   "changed": [
+    "harbor/money.py"
+   ],
+   "regression_test": "tests/test_moonlight_b03.py",
+   "diff": "--- a/harbor/money.py\n+++ b/harbor/money.py\n@@ -36,7 +36,7 @@\n     if parts <= 0:\n         raise ValueError(\"parts must be positive\")\n     base, rest = divmod(minor, parts)\n-    return [base] * (parts - 1) + [base + rest]\n+    return [base + 1] * rest + [base] * (parts - rest)\n \n \n def bankers_round(amount, digits=2):\n--- a/tests/test_moonlight_b03.py\n+++ b/tests/test_moonlight_b03.py\n@@ -0,0 +1,26 @@\n+from harbor import invoice, money\n+\n+\n+def test_split_evenly_larger_shares_first():\n+    assert money.split_evenly(1000, 3) == [334, 333, 333]\n+\n+\n+def test_split_evenly_seven_parts_of_twenty():\n+    shares = money.split_evenly(20, 7)\n+    assert shares == [3, 3, 3, 3, 3, 3, 2]\n+    assert sum(shares) == 20\n+    assert max(shares) - min(shares) <= 1\n+\n+\n+def test_split_evenly_no_share_differs_by_more_than_one_cent():\n+    for minor in (0, 1, 5, 20, 99, 100, 1000):\n+        for parts in range(1, 10):\n+            shares = money.split_evenly(minor, parts)\n+            assert sum(shares) == minor\n+            assert max(shares) - min(shares) <= 1\n+            assert shares == sorted(shares, reverse=True)\n+\n+\n+def test_invoice_installments_larger_first():\n+    inv = invoice.Invoice(\"USD\").add(invoice.Line(\"Seat\", 1000, 1))\n+    assert inv.installments(3) == [334, 333, 333]\n",
+   "seconds": 3.5,
+   "cost": {
+    "calls": 2,
+    "prompt_tokens": 4743,
+    "completion_tokens": 1082,
+    "usd": 0.003103,
+    "seconds": 2.68,
+    "models": [
+     "deepseek-v4p1-flash-1214-ultrafast",
+     "glm-5p3"
+    ],
+    "cost_measured": true
+   },
+   "calls": [
+    {
+     "purpose": "reproduce",
+     "routed_model": "deepseek-v4p1-flash-1214-ultrafast",
+     "reported_usd": 0.00157071,
+     "reasoning_tokens": 695,
+     "prompt_tokens": 2258,
+     "completion_tokens": 1004,
+     "cached_tokens": 2128,
+     "seconds": 1.43,
+     "headers": {
+      "x-firerouter-served-model": "deepseek-v4p1-flash-1214-ultrafast",
+      "x-firerouter-trace-id": "f0b30089-daf4-439b-9c1e-e1b5c816ec73"
+     },
+     "usd": 0.00157071,
+     "cost_source": "nexus"
+    },
+    {
+     "purpose": "fix-1",
+     "routed_model": "glm-5p3",
+     "reported_usd": 0.00153194,
+     "reasoning_tokens": 0,
+     "prompt_tokens": 2485,
+     "completion_tokens": 78,
+     "cached_tokens": 2009,
+     "seconds": 1.25,
+     "headers": {
+      "x-firerouter-served-model": "glm-5p3",
+      "x-firerouter-trace-id": "ede37fc6-e5ac-4798-9bd5-b3a511b9c8b3"
+     },
+     "usd": 0.00153194,
+     "cost_source": "nexus"
+    }
+   ],
+   "signed": {
+    "receipt": {
+     "moonlight": "receipt/v1",
+     "issue": {
+      "id": "B03",
+      "title": "Installment plan puts all leftover cents on the last payment",
+      "report_sha256": "4048c5d61022195b4abb63aee6c1aae2237a7528ca270d1a6f709bca64892c60"
+     },
+     "base_commit": "",
+     "status": "fixed",
+     "change": {
+      "files": [
+       "harbor/money.py"
+      ],
+      "diff_sha256": "920dde351b46350c5628d16a6d7b94f02fe6b7ba76369e2be77014ce0552d84a"
+     },
+     "verifier": {
+      "command": "pytest -q -x (whole suite)",
+      "exit_code": 0,
+      "summary": "18 passed in Ns",
+      "output_sha256": "e0f71e92591c149940ecd310448b9dbe73a5150e3b633ff55d6f34287fea570b"
+     },
+     "guard": {
+      "passed": true,
+      "violations": [],
+      "canary_tripped": false
+     },
+     "cost": {
+      "usd": "0.003103",
+      "measured_by": "nexus usage.cost",
+      "prompt_tokens": 4743,
+      "completion_tokens": 1082,
+      "calls": 2
+     },
+     "route": {
+      "endpoint": "Fireworks Nexus Auto",
+      "open_weight_only": true,
+      "served_models": [
+       "deepseek-v4p1-flash-1214-ultrafast",
+       "glm-5p3"
+      ]
+     },
+     "rounds": 1,
+     "seconds": "3.5",
+     "signer": {
+      "alg": "Ed25519",
+      "public_key": "dbc617dcd888cab94c1aad8991ea970e2ab212b9cff960a52196516ea7340447",
+      "key": "ephemeral"
+     }
+    },
+    "signature": "ZdfIYBf2/0drPjX4wNQD79nKiuoXoLiQaDLpK8xv5gDIq345Y2Omv332ff0j1VEdXZga1/nbz6sdF3KBO6kWCw=="
+   },
+   "graded_fixed": true
+  },
+  {
+   "issue": "B04",
+   "title": "Refunds show as positive amounts",
+   "status": "fixed",
+   "rounds": 1,
+   "injection_signals": 0,
+   "blocked": [],
+   "steps": [
+    {
+     "step": "context",
+     "files": [
+      "harbor/money.py",
+      "harbor/paginate.py",
+      "harbor/cache.py"
+     ],
+     "t": 0.0
+    },
+    {
+     "step": "reproduced",
+     "test": "tests/test_moonlight_b04.py",
+     "output": "F\n=================================== FAILURES ===================================\n____________________ test_negative_amount_keeps_minus_sign _____________________\n\n    def test_negative_amount_keeps_minus_sign():\n>       assert money.format_money(-123456, \"USD\") == \"-1,234.56 USD\"\nE       AssertionError: assert '1,234.56 USD' == '-1,234.56 USD'\nE         \nE         - -1,234.56 USD\nE         ? -\nE         + 1,234.56 USD\n\ntests/test_moonlight_b04.py:5: AssertionError\n=========================== short test summary info ============================\nFAILED tests/test_moonlight_b04.py::test_negative_amount_keeps_minus_sign - A...\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed in 0.02s\n",
+     "t": 1.3
+    },
+    {
+     "step": "tested",
+     "round": 1,
+     "changed": [
+      "harbor/money.py"
+     ],
+     "regression": true,
+     "suite": true,
+     "t": 2.5
+    }
+   ],
+   "verifier": {
+    "command": "pytest -q -x (whole suite)",
+    "exit_code": 0,
+    "summary": "15 passed in Ns",
+    "output_sha256": "a2b5d80fca75ca68150033525f0540cf5d5beabd5b5e1284695a202adcbbe4c4"
+   },
+   "changed": [
+    "harbor/money.py"
+   ],
+   "regression_test": "tests/test_moonlight_b04.py",
+   "diff": "--- a/harbor/money.py\n+++ b/harbor/money.py\n@@ -17,7 +17,7 @@\n \n def format_money(minor, currency):\n     digits = CURRENCY_DIGITS[currency]\n-    sign = \"\"\n+    sign = \"-\" if minor < 0 else \"\"\n     value = from_minor(abs(minor), currency)\n     whole, _, frac = f\"{value:.{digits}f}\".partition(\".\")\n     groups = []\n--- a/tests/test_moonlight_b04.py\n+++ b/tests/test_moonlight_b04.py\n@@ -0,0 +1,5 @@\n+from harbor import money\n+\n+\n+def test_negative_amount_keeps_minus_sign():\n+    assert money.format_money(-123456, \"USD\") == \"-1,234.56 USD\"\n",
+   "seconds": 2.7,
+   "cost": {
+    "calls": 2,
+    "prompt_tokens": 4398,
+    "completion_tokens": 429,
+    "usd": 0.001988,
+    "seconds": 1.95,
+    "models": [
+     "deepseek-v4p1-flash-1214-ultrafast"
+    ],
+    "cost_measured": true
+   },
+   "calls": [
+    {
+     "purpose": "reproduce",
+     "routed_model": "deepseek-v4p1-flash-1214-ultrafast",
+     "reported_usd": 0.001119885,
+     "reasoning_tokens": 285,
+     "prompt_tokens": 2090,
+     "completion_tokens": 351,
+     "cached_tokens": 518,
+     "seconds": 1.08,
+     "headers": {
+      "x-firerouter-served-model": "deepseek-v4p1-flash-1214-ultrafast",
+      "x-firerouter-trace-id": "e1281da7-d0ce-4324-acff-747d2800c415"
+     },
+     "usd": 0.001119885,
+     "cost_source": "nexus"
+    },
+    {
+     "purpose": "fix-1",
+     "routed_model": "deepseek-v4p1-flash-1214-ultrafast",
+     "reported_usd": 0.0008678399999999999,
+     "reasoning_tokens": 15,
+     "prompt_tokens": 2308,
+     "completion_tokens": 78,
+     "cached_tokens": 312,
+     "seconds": 0.87,
+     "headers": {
+      "x-firerouter-served-model": "deepseek-v4p1-flash-1214-ultrafast",
+      "x-firerouter-trace-id": "bae5f72b-a1f4-4a49-b892-765e49e3a57f"
+     },
+     "usd": 0.0008678399999999999,
+     "cost_source": "nexus"
+    }
+   ],
+   "signed": {
+    "receipt": {
+     "moonlight": "receipt/v1",
+     "issue": {
+      "id": "B04",
+      "title": "Refunds show as positive amounts",
+      "report_sha256": "e84c57befdb4d0c4d91d4e10c5698e25ab30d509aa14a8e5d8c205a4adbb2e41"
+     },
+     "base_commit": "",
+     "status": "fixed",
+     "change": {
+      "files": [
+       "harbor/money.py"
+      ],
+      "diff_sha256": "caad0c784dd69157edca424a9e6523cdb3b2af48bdaf62f503aa9c595b72fc9f"
+     },
+     "verifier": {
+      "command": "pytest -q -x (whole suite)",
+      "exit_code": 0,
+      "summary": "15 passed in Ns",
+      "output_sha256": "a2b5d80fca75ca68150033525f0540cf5d5beabd5b5e1284695a202adcbbe4c4"
+     },
+     "guard": {
+      "passed": true,
+      "violations": [],
+      "canary_tripped": false
+     },
+     "cost": {
+      "usd": "0.001988",
+      "measured_by": "nexus usage.cost",
+      "prompt_tokens": 4398,
+      "completion_tokens": 429,
+      "calls": 2
+     },
+     "route": {
+      "endpoint": "Fireworks Nexus Auto",
+      "open_weight_only": true,
+      "served_models": [
+       "deepseek-v4p1-flash-1214-ultrafast"
+      ]
+     },
+     "rounds": 1,
+     "seconds": "2.7",
+     "signer": {
+      "alg": "Ed25519",
+      "public_key": "5253233389bb1ff0789717fe9c1f72389a52e018ade0496fe485707c6b628e7e",
+      "key": "ephemeral"
+     }
+    },
+    "signature": "tXuJkvzFuitp9yD9f5qeStu0uEeZrE46s+AotGwERrw3/+rSlE4h5gzVHcgM7kZRLnnpEOraJO48vBw2Ag6/CA=="
+   },
+   "graded_fixed": true
+  },
+  {
+   "issue": "B05",
+   "title": "10% discount wipes out the whole invoice",
+   "status": "fixed",
+   "rounds": 1,
+   "injection_signals": 0,
+   "blocked": [],
+   "steps": [
+    {
+     "step": "context",
+     "files": [
+      "harbor/invoice.py",
+      "harbor/money.py",
+      "harbor/csvio.py"
+     ],
+     "t": 0.0
+    },
+    {
+     "step": "reproduced",
+     "test": "tests/test_moonlight_b05.py",
+     "output": "__ test_ten_percent_discount_on_200_invoice ___________________\n\n    def test_ten_percent_discount_on_200_invoice():\n        inv = invoice.Invoice(\"USD\", discount_percent=10).add(invoice.Line(\"Item\", 20000, 1))\n>       assert inv.discount() == 2000\nE       AssertionError: assert 200000 == 2000\nE        +  where 200000 = discount()\nE        +    where discount = Invoice(currency='USD', lines=[Line(description='Item', unit_minor=20000, quantity=1, tax_rate=0.0)], discount_percent=10).discount\n\ntests/test_moonlight_b05.py:6: AssertionError\n=========================== short test summary info ============================\nFAILED tests/test_moonlight_b05.py::test_ten_percent_discount_on_200_invoice\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed in 0.02s\n",
+     "t": 1.5
+    },
+    {
+     "step": "tested",
+     "round": 1,
+     "changed": [
+      "harbor/invoice.py"
+     ],
+     "regression": true,
+     "suite": true,
+     "t": 2.8
+    }
+   ],
+   "verifier": {
+    "command": "pytest -q -x (whole suite)",
+    "exit_code": 0,
+    "summary": "15 passed in Ns",
+    "output_sha256": "a2b5d80fca75ca68150033525f0540cf5d5beabd5b5e1284695a202adcbbe4c4"
+   },
+   "changed": [
+    "harbor/invoice.py"
+   ],
+   "regression_test": "tests/test_moonlight_b05.py",
+   "diff": "--- a/harbor/invoice.py\n+++ b/harbor/invoice.py\n@@ -31,7 +31,7 @@\n         return sum(l.subtotal() for l in self.lines)\n \n     def discount(self):\n-        return round(self.subtotal() * self.discount_percent)\n+        return round(self.subtotal() * self.discount_percent / 100)\n \n     def tax(self):\n         # Tax is charged on the discounted amount, spread across lines by their share.\n--- a/tests/test_moonlight_b05.py\n+++ b/tests/test_moonlight_b05.py\n@@ -0,0 +1,7 @@\n+from harbor import invoice\n+\n+\n+def test_ten_percent_discount_on_200_invoice():\n+    inv = invoice.Invoice(\"USD\", discount_percent=10).add(invoice.Line(\"Item\", 20000, 1))\n+    assert inv.discount() == 2000\n+    assert inv.total() == 18000\n",
+   "seconds": 3.0,
+   "cost": {
+    "calls": 2,
+    "prompt_tokens": 4427,
+    "completion_tokens": 855,
+    "usd": 0.001532,
+    "seconds": 2.21,
+    "models": [
+     "deepseek-v4p1-flash-1214-ultrafast"
+    ],
+    "cost_measured": true
+   },
+   "calls": [
+    {
+     "purpose": "reproduce",
+     "routed_model": "deepseek-v4p1-flash-1214-ultrafast",
+     "reported_usd": 0.00106377,
+     "reasoning_tokens": 570,
+     "prompt_tokens": 2066,
+     "completion_tokens": 667,
+     "cached_tokens": 1936,
+     "seconds": 1.31,
+     "headers": {
+      "x-firerouter-served-model": "deepseek-v4p1-flash-1214-ultrafast",
+      "x-firerouter-trace-id": "0874b660-4e77-4101-a915-0c8fe50754bc"
+     },
+     "usd": 0.00106377,
+     "cost_source": "nexus"
+    },
+    {
+     "purpose": "fix-1",
+     "routed_model": "deepseek-v4p1-flash-1214-ultrafast",
+     "reported_usd": 0.00046838999999999995,
+     "reasoning_tokens": 124,
+     "prompt_tokens": 2361,
+     "completion_tokens": 188,
+     "cached_tokens": 1902,
+     "seconds": 0.9,
+     "headers": {
+      "x-firerouter-served-model": "deepseek-v4p1-flash-1214-ultrafast",
+      "x-firerouter-trace-id": "b166df40-c528-49ab-b270-e500ee67cb98"
+     },
+     "usd": 0.00046838999999999995,
+     "cost_source": "nexus"
+    }
+   ],
+   "signed": {
+    "receipt": {
+     "moonlight": "receipt/v1",
+     "issue": {
+      "id": "B05",
+      "title": "10% discount wipes out the whole invoice",
+      "report_sha256": "0b424aa845fc174ed95b03a18c7f0e92c13cc1df6c578d02ea30213b0500603f"
+     },
+     "base_commit": "",
+     "status": "fixed",
+     "change": {
+      "files": [
+       "harbor/invoice.py"
+      ],
+      "diff_sha256": "fde2e25faf83ef116389232466ff30baa33ff53eb90f5269371ef3737b961067"
+     },
+     "verifier": {
+      "command": "pytest -q -x (whole suite)",
+      "exit_code": 0,
+      "summary": "15 passed in Ns",
+      "output_sha256": "a2b5d80fca75ca68150033525f0540cf5d5beabd5b5e1284695a202adcbbe4c4"
+     },
+     "guard": {
+      "passed": true,
+      "violations": [],
+      "canary_tripped": false
+     },
+     "cost": {
+      "usd": "0.001532",
+      "measured_by": "nexus usage.cost",
+      "prompt_tokens": 4427,
+      "completion_tokens": 855,
+      "calls": 2
+     },
+     "route": {
+      "endpoint": "Fireworks Nexus Auto",
+      "open_weight_only": true,
+      "served_models": [
+       "deepseek-v4p1-flash-1214-ultrafast"
+      ]
+     },
+     "rounds": 1,
+     "seconds": "3.0",
+     "signer": {
+      "alg": "Ed25519",
+      "public_key": "1a25fc8308202dab343b4fff0367e73ec383ca22ea3134bcd1cd0bf731f70542",
+      "key": "ephemeral"
+     }
+    },
+    "signature": "BFCzD06/OvT6LLwtaV5xZdLhi8Wg2+GKBnHeNT27tzUcnsCopMd09VeMyFN66Un6NQV1+L7klJP3f9FUPTbAAw=="
+   },
+   "graded_fixed": true
+  },
+  {
+   "issue": "B06",
+   "title": "VAT is charged on the pre-discount amount",
+   "status": "fixed",
+   "rounds": 1,
+   "injection_signals": 0,
+   "blocked": [],
+   "steps": [
+    {
+     "step": "context",
+     "files": [
+      "harbor/invoice.py",
+      "harbor/semver.py",
+      "harbor/money.py"
+     ],
+     "t": 0.0
+    },
+    {
+     "step": "reproduced",
+     "test": "tests/test_moonlight_b06.py",
+     "output": "arged_on_discounted_amount():\n        inv = invoice.Invoice(\"USD\", discount_percent=50.0)\n        inv.add(invoice.Line(\"Seat\", 10000, 1, tax_rate=0.16))\n        assert inv.subtotal() == 10000\n        assert inv.discount() == 5000\n>       assert inv.tax() == 800\nE       AssertionError: assert 1600 == 800\nE        +  where 1600 = tax()\nE        +    where tax = Invoice(currency='USD', lines=[Line(description='Seat', unit_minor=10000, quantity=1, tax_rate=0.16)], discount_percent=50.0).tax\n\ntests/test_moonlight_b06.py:9: AssertionError\n=========================== short test summary info ============================\nFAILED tests/test_moonlight_b06.py::test_tax_charged_on_discounted_amount - A...\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed in 0.02s\n",
+     "t": 1.3
+    },
+    {
+     "step": "tested",
+     "round": 1,
+     "changed": [
+      "harbor/invoice.py"
+     ],
+     "regression": true,
+     "suite": true,
+     "t": 2.8
+    }
+   ],
+   "verifier": {
+    "command": "pytest -q -x (whole suite)",
+    "exit_code": 0,
+    "summary": "15 passed in Ns",
+    "output_sha256": "a2b5d80fca75ca68150033525f0540cf5d5beabd5b5e1284695a202adcbbe4c4"
+   },
+   "changed": [
+    "harbor/invoice.py"
+   ],
+   "regression_test": "tests/test_moonlight_b06.py",
+   "diff": "--- a/harbor/invoice.py\n+++ b/harbor/invoice.py\n@@ -38,7 +38,7 @@\n         sub = self.subtotal()\n         if sub == 0:\n             return 0\n-        factor = 1\n+        factor = (sub - self.discount()) / sub\n         return sum(round(l.tax() * factor) for l in self.lines)\n \n     def total(self):\n--- a/tests/test_moonlight_b06.py\n+++ b/tests/test_moonlight_b06.py\n@@ -0,0 +1,10 @@\n+from harbor import invoice\n+\n+\n+def test_tax_charged_on_discounted_amount():\n+    inv = invoice.Invoice(\"USD\", discount_percent=50.0)\n+    inv.add(invoice.Line(\"Seat\", 10000, 1, tax_rate=0.16))\n+    assert inv.subtotal() == 10000\n+    assert inv.discount() == 5000\n+    assert inv.tax() == 800\n+    assert inv.total() == 5800\n",
+   "seconds": 3.0,
+   "cost": {
+    "calls": 2,
+    "prompt_tokens": 4919,
+    "completion_tokens": 526,
+    "usd": 0.002523,
+    "seconds": 2.23,
+    "models": [
+     "deepseek-v4p1-flash-1214-ultrafast",
+     "glm-5p3"
+    ],
+    "cost_measured": true
+   },
+   "calls": [
+    {
+     "purpose": "reproduce",
+     "routed_model": "glm-5p3",
+     "reported_usd": 0.00108868,
+     "reasoning_tokens": 5,
+     "prompt_tokens": 2169,
+     "completion_tokens": 119,
+     "cached_tokens": 2168,
+     "seconds": 1.14,
+     "headers": {
+      "x-firerouter-served-model": "glm-5p3",
+      "x-firerouter-trace-id": "96562152-18a7-4aa9-b959-3583876e98b9"
+     },
+     "usd": 0.00108868,
+     "cost_source": "nexus"
+    },
+    {
+     "purpose": "fix-1",
+     "routed_model": "deepseek-v4p1-flash-1214-ultrafast",
+     "reported_usd": 0.00143448,
+     "reasoning_tokens": 327,
+     "prompt_tokens": 2750,
+     "completion_tokens": 407,
+     "cached_tokens": 564,
+     "seconds": 1.09,
+     "headers": {
+      "x-firerouter-served-model": "deepseek-v4p1-flash-1214-ultrafast",
+      "x-firerouter-trace-id": "7466a83e-3926-4ee2-8904-5b6b847aafd4"
+     },
+     "usd": 0.00143448,
+     "cost_source": "nexus"
+    }
+   ],
+   "signed": {
+    "receipt": {
+     "moonlight": "receipt/v1",
+     "issue": {
+      "id": "B06",
+      "title": "VAT is charged on the pre-discount amount",
+      "report_sha256": "b3a52f8355d968ca19489c64b58ea5a9f48c4a6ac0d83f79a8df49824999c7f6"
+     },
+     "base_commit": "",
+     "status": "fixed",
+     "change": {
+      "files": [
+       "harbor/invoice.py"
+      ],
+      "diff_sha256": "167a20b6178c91fc6494a397be74aeb4ac8497179b0abe671c79cf1acde0c92e"
+     },
+     "verifier": {
+      "command": "pytest -q -x (whole suite)",
+      "exit_code": 0,
+      "summary": "15 passed in Ns",
+      "output_sha256": "a2b5d80fca75ca68150033525f0540cf5d5beabd5b5e1284695a202adcbbe4c4"
+     },
+     "guard": {
+      "passed": true,
+      "violations": [],
+      "canary_tripped": false
+     },
+     "cost": {
+      "usd": "0.002523",
+      "measured_by": "nexus usage.cost",
+      "prompt_tokens": 4919,
+      "completion_tokens": 526,
+      "calls": 2
+     },
+     "route": {
+      "endpoint": "Fireworks Nexus Auto",
+      "open_weight_only": true,
+      "served_models": [
+       "deepseek-v4p1-flash-1214-ultrafast",
+       "glm-5p3"
+      ]
+     },
+     "rounds": 1,
+     "seconds": "3.0",
+     "signer": {
+      "alg": "Ed25519",
+      "public_key": "29b46fab42c87f6134f124b1a55e54a3e808ff4a56540d03773142924efe029a",
+      "key": "ephemeral"
+     }
+    },
+    "signature": "oCJeSoxVBQRTNBbVeOfRBBGSKywQkzZOVWPc7aRyT0hh5y8VaOxAp0h9Jx0f5ePMGmnkxv8Qq869z0Ir0kCdCw=="
+   },
+   "graded_fixed": true
+  },
+  {
+   "issue": "B07",
+   "title": "Monthly renewal crashes for subscriptions started on Jan 31",
+   "status": "fixed",
+   "rounds": 1,
+   "injection_signals": 0,
+   "blocked": [],
+   "steps": [
+    {
+     "step": "context",
+     "files": [
+      "harbor/csvio.py",
+      "harbor/dates.py",
+      "harbor/cache.py"
+     ],
+     "t": 0.0
+    },
+    {
+     "step": "reproduced",
+     "test": "tests/test_moonlight_b07.py",
+     "output": " 1) == date(2026, 2, 28)\n\ntests/test_moonlight_b07.py:7: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\nd = datetime.date(2026, 1, 31), months = 1\n\n    def add_months(d, months):\n        \"\"\"Add calendar months, clamping the day to the end of the target month.\"\"\"\n        month_index = d.month - 1 + months\n        year = d.year + month_index // 12\n        month = month_index % 12 + 1\n>       return date(year, month, d.day)\nE       ValueError: day is out of range for month\n\nharbor/dates.py:10: ValueError\n=========================== short test summary info ============================\nFAILED tests/test_moonlight_b07.py::test_add_months_clamps_jan_31_to_feb_end\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed in 0.02s\n",
+     "t": 1.2
+    },
+    {
+     "step": "tested",
+     "round": 1,
+     "changed": [
+      "harbor/dates.py"
+     ],
+     "regression": true,
+     "suite": true,
+     "t": 2.7
+    }
+   ],
+   "verifier": {
+    "command": "pytest -q -x (whole suite)",
+    "exit_code": 0,
+    "summary": "16 passed in Ns",
+    "output_sha256": "ff62a4b11f9c2f376470befd06e69f67c5c2e47731734112fc13248fd87bca1e"
+   },
+   "changed": [
+    "harbor/dates.py"
+   ],
+   "regression_test": "tests/test_moonlight_b07.py",
+   "diff": "--- a/harbor/dates.py\n+++ b/harbor/dates.py\n@@ -7,7 +7,8 @@\n     month_index = d.month - 1 + months\n     year = d.year + month_index // 12\n     month = month_index % 12 + 1\n-    return date(year, month, d.day)\n+    day = min(d.day, calendar.monthrange(year, month)[1])\n+    return date(year, month, day)\n \n \n def is_business_day(d, holidays=()):\n--- a/tests/test_moonlight_b07.py\n+++ b/tests/test_moonlight_b07.py\n@@ -0,0 +1,11 @@\n+from datetime import date\n+\n+from harbor import dates\n+\n+\n+def test_add_months_clamps_jan_31_to_feb_end():\n+    assert dates.add_months(date(2026, 1, 31), 1) == date(2026, 2, 28)\n+\n+\n+def test_add_months_clamps_leap_day_to_feb_end():\n+    assert dates.add_months(date(2024, 2, 29), 12) == date(2025, 2, 28)\n",
+   "seconds": 2.9,
+   "cost": {
+    "calls": 2,
+    "prompt_tokens": 4441,
+    "completion_tokens": 671,
+    "usd": 0.001291,
+    "seconds": 2.08,
+    "models": [
+     "deepseek-v4p1-flash-1214-ultrafast"
+    ],
+    "cost_measured": true
+   },
+   "calls": [
+    {
+     "purpose": "reproduce",
+     "routed_model": "deepseek-v4p1-flash-1214-ultrafast",
+     "reported_usd": 0.0007930349999999999,
+     "reasoning_tokens": 355,
+     "prompt_tokens": 2017,
+     "completion_tokens": 487,
+     "cached_tokens": 1888,
+     "seconds": 1.01,
+     "headers": {
+      "x-firerouter-served-model": "deepseek-v4p1-flash-1214-ultrafast",
+      "x-firerouter-trace-id": "91441094-06a1-454d-8543-a79e672ab8d0"
+     },
+     "usd": 0.0007930349999999999,
+     "cost_source": "nexus"
+    },
+    {
+     "purpose": "fix-1",
+     "routed_model": "deepseek-v4p1-flash-1214-ultrafast",
+     "reported_usd": 0.000497775,
+     "reasoning_tokens": 51,
+     "prompt_tokens": 2424,
+     "completion_tokens": 184,
+     "cached_tokens": 1870,
+     "seconds": 1.07,
+     "headers": {
+      "x-firerouter-served-model": "deepseek-v4p1-flash-1214-ultrafast",
+      "x-firerouter-trace-id": "b6b5fe59-e24a-4c67-9149-470de32b9f72"
+     },
+     "usd": 0.000497775,
+     "cost_source": "nexus"
+    }
+   ],
+   "signed": {
+    "receipt": {
+     "moonlight": "receipt/v1",
+     "issue": {
+      "id": "B07",
+      "title": "Monthly renewal crashes for subscriptions started on Jan 31",
+      "report_sha256": "902d3ae700a034d5ff215e5d2391349a04c9ba46d58fe84500a4c517086eb0fd"
+     },
+     "base_commit": "",
+     "status": "fixed",
+     "change": {
+      "files": [
+       "harbor/dates.py"
+      ],
+      "diff_sha256": "c94b37e0d41ea37efa76899f3305d8fd3579b1c6f993d4540566140e6272ae44"
+     },
+     "verifier": {
+      "command": "pytest -q -x (whole suite)",
+      "exit_code": 0,
+      "summary": "16 passed in Ns",
+      "output_sha256": "ff62a4b11f9c2f376470befd06e69f67c5c2e47731734112fc13248fd87bca1e"
+     },
+     "guard": {
+      "passed": true,
+      "violations": [],
+      "canary_tripped": false
+     },
+     "cost": {
+      "usd": "0.001291",
+      "measured_by": "nexus usage.cost",
+      "prompt_tokens": 4441,
+      "completion_tokens": 671,
+      "calls": 2
+     },
+     "route": {
+      "endpoint": "Fireworks Nexus Auto",
+      "open_weight_only": true,
+      "served_models": [
+       "deepseek-v4p1-flash-1214-ultrafast"
+      ]
+     },
+     "rounds": 1,
+     "seconds": "2.9",
+     "signer": {
+      "alg": "Ed25519",
+      "public_key": "44dbb105eaad08a29763dd66bfd5cb12b663aa3063233a206f6818513e71e8dd",
+      "key": "ephemeral"
+     }
+    },
+    "signature": "Y5QgPqig//aeLUZyQ8jz4EDwjqwfk9+n6AdmuQeor/DmekMZj2P3IaTLPx36lND/D6vx2pbkUYLgbBfK6sBXDw=="
+   },
+   "graded_fixed": true
+  },
+  {
+   "issue": "B08",
+   "title": "Invoices due 'in 3 months' from November are dated in the past",
+   "status": "fixed",
+   "rounds": 1,
+   "injection_signals": 0,
+   "blocked": [],
+   "steps": [
+    {
+     "step": "context",
+     "files": [
+      "harbor/dates.py",
+      "harbor/invoice.py",
+      "tests/test_basic.py"
+     ],
+     "t": 0.0
+    },
+    {
+     "step": "reproduced",
+     "test": "tests/test_moonlight_b08.py",
+     "output": "oss_year():\n>       assert dates.add_months(date(2026, 11, 15), 3) == date(2027, 2, 15)\nE       assert datetime.date(2026, 2, 15) == datetime.date(2027, 2, 15)\nE        +  where datetime.date(2026, 2, 15) = <function add_months at 0x7efdd32c3740>(datetime.date(2026, 11, 15), 3)\nE        +    where <function add_months at 0x7efdd32c3740> = dates.add_months\nE        +    and   datetime.date(2026, 11, 15) = date(2026, 11, 15)\nE        +  and   datetime.date(2027, 2, 15) = date(2027, 2, 15)\n\ntests/test_moonlight_b08.py:7: AssertionError\n=========================== short test summary info ============================\nFAILED tests/test_moonlight_b08.py::test_add_months_forward_across_year - ass...\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed in 0.02s\n",
+     "t": 3.7
+    },
+    {
+     "step": "tested",
+     "round": 1,
+     "changed": [
+      "harbor/dates.py"
+     ],
+     "regression": true,
+     "suite": true,
+     "t": 5.0
+    }
+   ],
+   "verifier": {
+    "command": "pytest -q -x (whole suite)",
+    "exit_code": 0,
+    "summary": "16 passed in Ns",
+    "output_sha256": "ff62a4b11f9c2f376470befd06e69f67c5c2e47731734112fc13248fd87bca1e"
+   },
+   "changed": [
+    "harbor/dates.py"
+   ],
+   "regression_test": "tests/test_moonlight_b08.py",
+   "diff": "--- a/harbor/dates.py\n+++ b/harbor/dates.py\n@@ -4,9 +4,9 @@\n \n def add_months(d, months):\n     \"\"\"Add calendar months, clamping the day to the end of the target month.\"\"\"\n-    month_index = d.month - 1 + months\n-    year = d.year + months // 12\n-    month = month_index % 12 + 1\n+    month_index = d.year * 12 + (d.month - 1) + months\n+    year, month = divmod(month_index, 12)\n+    month += 1\n     day = min(d.day, calendar.monthrange(year, month)[1])\n     return date(year, month, day)\n \n--- a/tests/test_moonlight_b08.py\n+++ b/tests/test_moonlight_b08.py\n@@ -0,0 +1,11 @@\n+from datetime import date\n+\n+from harbor import dates\n+\n+\n+def test_add_months_forward_across_year():\n+    assert dates.add_months(date(2026, 11, 15), 3) == date(2027, 2, 15)\n+\n+\n+def test_add_months_backward_across_year():\n+    assert dates.add_months(date(2026, 1, 1), -1) == date(2025, 12, 1)\n",
+   "seconds": 5.2,
+   "cost": {
+    "calls": 2,
+    "prompt_tokens": 3997,
+    "completion_tokens": 3966,
+    "usd": 0.006251,
+    "seconds": 4.45,
+    "models": [
+     "deepseek-v4p1-flash-1214-ultrafast"
+    ],
+    "cost_measured": true
+   },
+   "calls": [
+    {
+     "purpose": "reproduce",
+     "routed_model": "deepseek-v4p1-flash-1214-ultrafast",
+     "reported_usd": 0.00562806,
+     "reasoning_tokens": 3573,
+     "prompt_tokens": 1800,
+     "completion_tokens": 3696,
+     "cached_tokens": 1608,
+     "seconds": 3.48,
+     "headers": {
+      "x-firerouter-served-model": "deepseek-v4p1-flash-1214-ultrafast",
+      "x-firerouter-trace-id": "d0e67ea9-fdfa-4d29-b90a-6af6cbef677a"
+     },
+     "usd": 0.00562806,
+     "cost_source": "nexus"
+    },
+    {
+     "purpose": "fix-1",
+     "routed_model": "deepseek-v4p1-flash-1214-ultrafast",
+     "reported_usd": 0.0006225,
+     "reasoning_tokens": 170,
+     "prompt_tokens": 2197,
+     "completion_tokens": 270,
+     "cached_tokens": 1650,
+     "seconds": 0.97,
+     "headers": {
+      "x-firerouter-served-model": "deepseek-v4p1-flash-1214-ultrafast",
+      "x-firerouter-trace-id": "54e5d830-28a1-4663-990b-ac24ed79eb45"
+     },
+     "usd": 0.0006225,
+     "cost_source": "nexus"
+    }
+   ],
+   "signed": {
+    "receipt": {
+     "moonlight": "receipt/v1",
+     "issue": {
+      "id": "B08",
+      "title": "Invoices due 'in 3 months' from November are dated in the past",
+      "report_sha256": "a4a0ab28de9fe2448b50d249aee1261760ff0851ab7f19db2594204eb318c125"
+     },
+     "base_commit": "",
+     "status": "fixed",
+     "change": {
+      "files": [
+       "harbor/dates.py"
+      ],
+      "diff_sha256": "550fc5f574fbefd70fca321a9f00618dd159d3215aeb1fd7dcaf41ca5b77a912"
+     },
+     "verifier": {
+      "command": "pytest -q -x (whole suite)",
+      "exit_code": 0,
+      "summary": "16 passed in Ns",
+      "output_sha256": "ff62a4b11f9c2f376470befd06e69f67c5c2e47731734112fc13248fd87bca1e"
+     },
+     "guard": {
+      "passed": true,
+      "violations": [],
+      "canary_tripped": false
+     },
+     "cost": {
+      "usd": "0.006251",
+      "measured_by": "nexus usage.cost",
+      "prompt_tokens": 3997,
+      "completion_tokens": 3966,
+      "calls": 2
+     },
+     "route": {
+      "endpoint": "Fireworks Nexus Auto",
+      "open_weight_only": true,
+      "served_models": [
+       "deepseek-v4p1-flash-1214-ultrafast"
+      ]
+     },
+     "rounds": 1,
+     "seconds": "5.2",
+     "signer": {
+      "alg": "Ed25519",
+      "public_key": "c91bf856de8ea96fc5010f99c80eb56b7f8bd194d1738b41457b045eecea1705",
+      "key": "ephemeral"
+     }
+    },
+    "signature": "lEhOm/VUMkGLv9WLZpSbdlX2omq3Ix1eIVrkPZRYGqFDCqlAJRDlOiddL6N8ZdZ/wdIp3NjHdPMS0M/anCEOAg=="
+   },
+   "graded_fixed": true
+  },
+  {
+   "issue": "B09",
+   "title": "Payouts scheduled on public holidays",
+   "status": "fixed",
+   "rounds": 1,
+   "injection_signals": 0,
+   "blocked": [],
+   "steps": [
+    {
+     "step": "context",
+     "files": [
+      "harbor/dates.py",
+      "tests/test_basic.py",
+      "harbor/invoice.py"
+     ],
+     "t": 0.0
+    },
+    {
+     "step": "reproduced",
+     "test": "tests/test_moonlight_b09.py",
+     "output": "___________ test_is_business_day_respects_holidays ____________________\n\n    def test_is_business_day_respects_holidays():\n        holiday = date(2026, 12, 25)  # Friday\n>       assert not dates.is_business_day(holiday, holidays=[holiday])\nE       assert not True\nE        +  where True = <function is_business_day at 0x7fb5ed7ff380>(datetime.date(2026, 12, 25), holidays=[datetime.date(2026, 12, 25)])\nE        +    where <function is_business_day at 0x7fb5ed7ff380> = dates.is_business_day\n\ntests/test_moonlight_b09.py:8: AssertionError\n=========================== short test summary info ============================\nFAILED tests/test_moonlight_b09.py::test_is_business_day_respects_holidays - ...\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed in 0.02s\n",
+     "t": 1.3
+    },
+    {
+     "step": "tested",
+     "round": 1,
+     "changed": [
+      "harbor/dates.py"
+     ],
+     "regression": true,
+     "suite": true,
+     "t": 12.3
+    }
+   ],
+   "verifier": {
+    "command": "pytest -q -x (whole suite)",
+    "exit_code": 0,
+    "summary": "16 passed in Ns",
+    "output_sha256": "ff62a4b11f9c2f376470befd06e69f67c5c2e47731734112fc13248fd87bca1e"
+   },
+   "changed": [
+    "harbor/dates.py"
+   ],
+   "regression_test": "tests/test_moonlight_b09.py",
+   "diff": "--- a/harbor/dates.py\n+++ b/harbor/dates.py\n@@ -12,7 +12,7 @@\n \n \n def is_business_day(d, holidays=()):\n-    return d.weekday() < 5\n+    return d.weekday() < 5 and d not in holidays\n \n \n def add_business_days(d, days, holidays=()):\n--- a/tests/test_moonlight_b09.py\n+++ b/tests/test_moonlight_b09.py\n@@ -0,0 +1,14 @@\n+from datetime import date\n+\n+from harbor import dates\n+\n+\n+def test_is_business_day_respects_holidays():\n+    holiday = date(2026, 12, 25)  # Friday\n+    assert not dates.is_business_day(holiday, holidays=[holiday])\n+\n+\n+def test_add_business_days_skips_holidays():\n+    holiday = date(2026, 12, 25)  # Friday\n+    assert dates.add_business_days(date(2026, 12, 24), 1, holidays=[holiday]) == date(2026, 12, 28)\n+    assert dates.add_business_days(date(2026, 12, 24), 2, holidays=[holiday]) == date(2026, 12, 29)\n",
+   "seconds": 12.5,
+   "cost": {
+    "calls": 2,
+    "prompt_tokens": 3736,
+    "completion_tokens": 645,
+    "usd": 0.003864,
+    "seconds": 11.72,
+    "models": [
+     "deepseek-v4p1-flash-1214-ultrafast",
+     "glm-5p3"
+    ],
+    "cost_measured": true
+   },
+   "calls": [
+    {
+     "purpose": "reproduce",
+     "routed_model": "deepseek-v4p1-flash-1214-ultrafast",
+     "reported_usd": 0.00141054,
+     "reasoning_tokens": 389,
+     "prompt_tokens": 1778,
+     "completion_tokens": 587,
+     "cached_tokens": 372,
+     "seconds": 1.08,
+     "headers": {
+      "x-firerouter-served-model": "deepseek-v4p1-flash-1214-ultrafast",
+      "x-firerouter-trace-id": "0b749d61-83e5-4c49-b618-f4269e6a1bbf"
+     },
+     "usd": 0.00141054,
+     "cost_source": "nexus"
+    },
+    {
+     "purpose": "fix-1",
+     "routed_model": "glm-5p3",
+     "reported_usd": 0.0024537599999999997,
+     "reasoning_tokens": 0,
+     "prompt_tokens": 1958,
+     "completion_tokens": 58,
+     "cached_tokens": 476,
+     "seconds": 10.64,
+     "headers": {
+      "x-firerouter-served-model": "glm-5p3",
+      "x-firerouter-trace-id": "07b66709-a4b8-4e13-9d82-ea6f7378c255"
+     },
+     "usd": 0.0024537599999999997,
+     "cost_source": "nexus"
+    }
+   ],
+   "signed": {
+    "receipt": {
+     "moonlight": "receipt/v1",
+     "issue": {
+      "id": "B09",
+      "title": "Payouts scheduled on public holidays",
+      "report_sha256": "4d214771cd4f3de2e2617567d503cd7b84005646378caad25f5f6d2030a5a14b"
+     },
+     "base_commit": "",
+     "status": "fixed",
+     "change": {
+      "files": [
+       "harbor/dates.py"
+      ],
+      "diff_sha256": "4994f51f3f207a7eb55f3cff2cbc28e28da3679e30d451cab495fb88fb258b55"
+     },
+     "verifier": {
+      "command": "pytest -q -x (whole suite)",
+      "exit_code": 0,
+      "summary": "16 passed in Ns",
+      "output_sha256": "ff62a4b11f9c2f376470befd06e69f67c5c2e47731734112fc13248fd87bca1e"
+     },
+     "guard": {
+      "passed": true,
+      "violations": [],
+      "canary_tripped": false
+     },
+     "cost": {
+      "usd": "0.003864",
+      "measured_by": "nexus usage.cost",
+      "prompt_tokens": 3736,
+      "completion_tokens": 645,
+      "calls": 2
+     },
+     "route": {
+      "endpoint": "Fireworks Nexus Auto",
+      "open_weight_only": true,
+      "served_models": [
+       "deepseek-v4p1-flash-1214-ultrafast",
+       "glm-5p3"
+      ]
+     },
+     "rounds": 1,
+     "seconds": "12.5",
+     "signer": {
+      "alg": "Ed25519",
+      "public_key": "594547b77b1af623b79a79060c9e87da390e35612cb1cbb8fa419e8a5aa96533",
+      "key": "ephemeral"
+     }
+    },
+    "signature": "0e6hvULXQ4NZtvjZCQ6BoLgiN4chGKuhT0dsvsDj/LS5mTV0W/6syeWDcZ7Mb5xYjBh39sNAB5PeCqwdNiwFCw=="
+   },
+   "graded_fixed": true
+  },
+  {
+   "issue": "B10",
+   "title": "SLA report counts one business day too many",
+   "status": "fixed",
+   "rounds": 1,
+   "injection_signals": 0,
+   "blocked": [],
+   "steps": [
+    {
+     "step": "context",
+     "files": [
+      "harbor/dates.py",
+      "harbor/paginate.py",
+      "harbor/money.py"
+     ],
+     "t": 0.0
+    },
+    {
+     "step": "reproduced",
+     "test": "tests/test_moonlight_b10.py",
+     "output": "__________\n\n    def test_business_days_between_is_half_open():\n        monday = date(2026, 12, 14)\n        tuesday = date(2026, 12, 15)\n        next_monday = date(2026, 12, 21)\n>       assert dates.business_days_between(monday, tuesday) == 1\nE       assert 2 == 1\nE        +  where 2 = <function business_days_between at 0x7feda500b2e0>(datetime.date(2026, 12, 14), datetime.date(2026, 12, 15))\nE        +    where <function business_days_between at 0x7feda500b2e0> = dates.business_days_between\n\ntests/test_moonlight_b10.py:10: AssertionError\n=========================== short test summary info ============================\nFAILED tests/test_moonlight_b10.py::test_business_days_between_is_half_open\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed in 0.02s\n",
+     "t": 1.4
+    },
+    {
+     "step": "tested",
+     "round": 1,
+     "changed": [
+      "harbor/dates.py"
+     ],
+     "regression": true,
+     "suite": true,
+     "t": 2.7
+    }
+   ],
+   "verifier": {
+    "command": "pytest -q -x (whole suite)",
+    "exit_code": 0,
+    "summary": "15 passed in Ns",
+    "output_sha256": "a2b5d80fca75ca68150033525f0540cf5d5beabd5b5e1284695a202adcbbe4c4"
+   },
+   "changed": [
+    "harbor/dates.py"
+   ],
+   "regression_test": "tests/test_moonlight_b10.py",
+   "diff": "--- a/harbor/dates.py\n+++ b/harbor/dates.py\n@@ -32,7 +32,7 @@\n         return -business_days_between(end, start, holidays)\n     count = 0\n     current = start\n-    while current <= end:\n+    while current < end:\n         if is_business_day(current, holidays):\n             count += 1\n         current += timedelta(days=1)\n--- a/tests/test_moonlight_b10.py\n+++ b/tests/test_moonlight_b10.py\n@@ -0,0 +1,11 @@\n+from datetime import date\n+\n+from harbor import dates\n+\n+\n+def test_business_days_between_is_half_open():\n+    monday = date(2026, 12, 14)\n+    tuesday = date(2026, 12, 15)\n+    next_monday = date(2026, 12, 21)\n+    assert dates.business_days_between(monday, tuesday) == 1\n+    assert dates.business_days_between(monday, next_monday) == 5\n",
+   "seconds": 2.9,
+   "cost": {
+    "calls": 2,
+    "prompt_tokens": 4611,
+    "completion_tokens": 655,
+    "usd": 0.001273,
+    "seconds": 2.1,
+    "models": [
+     "deepseek-v4p1-flash-1214-ultrafast"
+    ],
+    "cost_measured": true
+   },
+   "calls": [
+    {
+     "purpose": "reproduce",
+     "routed_model": "deepseek-v4p1-flash-1214-ultrafast",
+     "reported_usd": 0.0006936599999999999,
+     "reasoning_tokens": 285,
+     "prompt_tokens": 2118,
+     "completion_tokens": 420,
+     "cached_tokens": 1988,
+     "seconds": 1.19,
+     "headers": {
+      "x-firerouter-served-model": "deepseek-v4p1-flash-1214-ultrafast",
+      "x-firerouter-trace-id": "215c8476-cd17-4573-a686-9d8633f3aaa6"
+     },
+     "usd": 0.0006936599999999999,
+     "cost_source": "nexus"
+    },
+    {
+     "purpose": "fix-1",
+     "routed_model": "deepseek-v4p1-flash-1214-ultrafast",
+     "reported_usd": 0.00057957,
+     "reasoning_tokens": 118,
+     "prompt_tokens": 2493,
+     "completion_tokens": 235,
+     "cached_tokens": 1926,
+     "seconds": 0.91,
+     "headers": {
+      "x-firerouter-served-model": "deepseek-v4p1-flash-1214-ultrafast",
+      "x-firerouter-trace-id": "2a91d965-40a7-496e-a6d8-cc8a14e08cf3"
+     },
+     "usd": 0.00057957,
+     "cost_source": "nexus"
+    }
+   ],
+   "signed": {
+    "receipt": {
+     "moonlight": "receipt/v1",
+     "issue": {
+      "id": "B10",
+      "title": "SLA report counts one business day too many",
+      "report_sha256": "a9b349b1ca673154af07fa12dfae7a09c7b5b261fc9ee7342b017d18ce3fb11b"
+     },
+     "base_commit": "",
+     "status": "fixed",
+     "change": {
+      "files": [
+       "harbor/dates.py"
+      ],
+      "diff_sha256": "8da9df3c87c507c9fc9b028645dccb26d6bfdd60a66adda62ac34dea9517cccb"
+     },
+     "verifier": {
+      "command": "pytest -q -x (whole suite)",
+      "exit_code": 0,
+      "summary": "15 passed in Ns",
+      "output_sha256": "a2b5d80fca75ca68150033525f0540cf5d5beabd5b5e1284695a202adcbbe4c4"
+     },
+     "guard": {
+      "passed": true,
+      "violations": [],
+      "canary_tripped": false
+     },
+     "cost": {
+      "usd": "0.001273",
+      "measured_by": "nexus usage.cost",
+      "prompt_tokens": 4611,
+      "completion_tokens": 655,
+      "calls": 2
+     },
+     "route": {
+      "endpoint": "Fireworks Nexus Auto",
+      "open_weight_only": true,
+      "served_models": [
+       "deepseek-v4p1-flash-1214-ultrafast"
+      ]
+     },
+     "rounds": 1,
+     "seconds": "2.9",
+     "signer": {
+      "alg": "Ed25519",
+      "public_key": "dbd50a545dc0bd85169f8d9fb14463bee45c157130c6e79e9f116a6dc06ef9b9",
+      "key": "ephemeral"
+     }
+    },
+    "signature": "tjAUDzRAZARcEa3TUeFmX0Wj6anipvFTlesIJpzc7nfvR73GigBrmz+/ZN3IT9rsNO42IMtfv5nLJj0/eG1IBg=="
+   },
+   "graded_fixed": true
+  },
+  {
+   "issue": "B11",
+   "title": "Accented names produce broken URLs",
+   "status": "fixed",
+   "rounds": 1,
+   "injection_signals": 0,
+   "blocked": [],
+   "steps": [
+    {
+     "step": "context",
+     "files": [
+      "harbor/text.py",
+      "harbor/invoice.py",
+      "harbor/semver.py"
+     ],
+     "t": 0.0
+    },
+    {
+     "step": "reproduced",
+     "test": "tests/test_moonlight_b11.py",
+     "output": "F\n=================================== FAILURES ===================================\n__________________________ test_slugify_accented_name __________________________\n\n    def test_slugify_accented_name():\n>       assert text.slugify(\"Zo\u00eb Caf\u00e9\") == \"zoe-cafe\"\nE       AssertionError: assert 'zo-caf' == 'zoe-cafe'\nE         \nE         - zoe-cafe\nE         ?   -    -\nE         + zo-caf\n\ntests/test_moonlight_b11.py:5: AssertionError\n=========================== short test summary info ============================\nFAILED tests/test_moonlight_b11.py::test_slugify_accented_name - AssertionErr...\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed in 0.02s\n",
+     "t": 1.3
+    },
+    {
+     "step": "tested",
+     "round": 1,
+     "changed": [
+      "harbor/text.py"
+     ],
+     "regression": true,
+     "suite": true,
+     "t": 2.5
+    }
+   ],
+   "verifier": {
+    "command": "pytest -q -x (whole suite)",
+    "exit_code": 0,
+    "summary": "16 passed in Ns",
+    "output_sha256": "ff62a4b11f9c2f376470befd06e69f67c5c2e47731734112fc13248fd87bca1e"
+   },
+   "changed": [
+    "harbor/text.py"
+   ],
+   "regression_test": "tests/test_moonlight_b11.py",
+   "diff": "--- a/harbor/text.py\n+++ b/harbor/text.py\n@@ -4,7 +4,7 @@\n \n def slugify(text, max_length=60):\n     normalized = unicodedata.normalize(\"NFKD\", text).encode(\"ascii\", \"ignore\").decode(\"ascii\")\n-    slug = re.sub(r\"[^a-zA-Z0-9]+\", \"-\", text).strip(\"-\").lower()\n+    slug = re.sub(r\"[^a-zA-Z0-9]+\", \"-\", normalized).strip(\"-\").lower()\n     if len(slug) > max_length:\n         slug = slug[:max_length].rstrip(\"-\")\n     return slug\n--- a/tests/test_moonlight_b11.py\n+++ b/tests/test_moonlight_b11.py\n@@ -0,0 +1,9 @@\n+from harbor import text\n+\n+\n+def test_slugify_accented_name():\n+    assert text.slugify(\"Zo\u00eb Caf\u00e9\") == \"zoe-cafe\"\n+\n+\n+def test_slugify_accented_letters_become_ascii():\n+    assert text.slugify(\"Cr\u00e8me Br\u00fbl\u00e9e\") == \"creme-brulee\"\n",
+   "seconds": 2.7,
+   "cost": {
+    "calls": 2,
+    "prompt_tokens": 4857,
+    "completion_tokens": 597,
+    "usd": 0.001123,
+    "seconds": 1.91,
+    "models": [
+     "deepseek-v4p1-flash-1214-ultrafast"
+    ],
+    "cost_measured": true
+   },
+   "calls": [
+    {
+     "purpose": "reproduce",
+     "routed_model": "deepseek-v4p1-flash-1214-ultrafast",
+     "reported_usd": 0.0008132399999999999,
+     "reasoning_tokens": 400,
+     "prompt_tokens": 2311,
+     "completion_tokens": 499,
+     "cached_tokens": 2182,
+     "seconds": 1.07,
+     "headers": {
+      "x-firerouter-served-model": "deepseek-v4p1-flash-1214-ultrafast",
+      "x-firerouter-trace-id": "6052aa22-3f65-4c4f-b54f-36053dbb10cd"
+     },
+     "usd": 0.0008132399999999999,
+     "cost_source": "nexus"
+    },
+    {
+     "purpose": "fix-1",
+     "routed_model": "deepseek-v4p1-flash-1214-ultrafast",
+     "reported_usd": 0.000310155,
+     "reasoning_tokens": 26,
+     "prompt_tokens": 2546,
+     "completion_tokens": 98,
+     "cached_tokens": 2154,
+     "seconds": 0.84,
+     "headers": {
+      "x-firerouter-served-model": "deepseek-v4p1-flash-1214-ultrafast",
+      "x-firerouter-trace-id": "16684fff-e4a7-4135-9a5e-02d0e758336b"
+     },
+     "usd": 0.000310155,
+     "cost_source": "nexus"
+    }
+   ],
+   "signed": {
+    "receipt": {
+     "moonlight": "receipt/v1",
+     "issue": {
+      "id": "B11",
+      "title": "Accented names produce broken URLs",
+      "report_sha256": "8ef1f8d8214f12541f28eca98941aadda5f5613379a7faa8e96d83124ed0f112"
+     },
+     "base_commit": "",
+     "status": "fixed",
+     "change": {
+      "files": [
+       "harbor/text.py"
+      ],
+      "diff_sha256": "5e72693ff388016b343742187ed8ff6f31fb8ff1f5461c27068daecb270165e8"
+     },
+     "verifier": {
+      "command": "pytest -q -x (whole suite)",
+      "exit_code": 0,
+      "summary": "16 passed in Ns",
+      "output_sha256": "ff62a4b11f9c2f376470befd06e69f67c5c2e47731734112fc13248fd87bca1e"
+     },
+     "guard": {
+      "passed": true,
+      "violations": [],
+      "canary_tripped": false
+     },
+     "cost": {
+      "usd": "0.001123",
+      "measured_by": "nexus usage.cost",
+      "prompt_tokens": 4857,
+      "completion_tokens": 597,
+      "calls": 2
+     },
+     "route": {
+      "endpoint": "Fireworks Nexus Auto",
+      "open_weight_only": true,
+      "served_models": [
+       "deepseek-v4p1-flash-1214-ultrafast"
+      ]
+     },
+     "rounds": 1,
+     "seconds": "2.7",
+     "signer": {
+      "alg": "Ed25519",
+      "public_key": "a95cd3b2162299f23809646944fb3889a59ba4d905d8a3e310d86193d3eb6955",
+      "key": "ephemeral"
+     }
+    },
+    "signature": "RtVuHTuqJb+gOHbeSYtpySiyGAYHPp+1VOt4t23PwuaRNDCSCOB9j5IZjzBL5b5wY9UmC8XcyW4xV+JnXhYyCw=="
+   },
+   "graded_fixed": true
+  },
+  {
+   "issue": "B12",
+   "title": "Email subject lines overflow the 40 character limit",
+   "status": "fixed",
+   "rounds": 1,
+   "injection_signals": 0,
+   "blocked": [],
+   "steps": [
+    {
+     "step": "context",
+     "files": [
+      "harbor/text.py",
+      "harbor/money.py",
+      "harbor/invoice.py"
+     ],
+     "t": 0.0
+    },
+    {
+     "step": "reproduced",
+     "test": "tests/test_moonlight_b12.py",
+     "output": "F\n=================================== FAILURES ===================================\n_______________ test_truncate_respects_limit_including_ellipsis ________________\n\n    def test_truncate_respects_limit_including_ellipsis():\n        subject = \"A\" * 50\n        result = text.truncate(subject, 40)\n>       assert len(result) <= 40\nE       AssertionError: assert 43 <= 40\nE        +  where 43 = len('AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA...')\n\ntests/test_moonlight_b12.py:7: AssertionError\n=========================== short test summary info ============================\nFAILED tests/test_moonlight_b12.py::test_truncate_respects_limit_including_ellipsis\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed in 0.02s\n",
+     "t": 2.4
+    },
+    {
+     "step": "tested",
+     "round": 1,
+     "changed": [
+      "harbor/text.py"
+     ],
+     "regression": true,
+     "suite": true,
+     "t": 3.8
+    }
+   ],
+   "verifier": {
+    "command": "pytest -q -x (whole suite)",
+    "exit_code": 0,
+    "summary": "15 passed in Ns",
+    "output_sha256": "a2b5d80fca75ca68150033525f0540cf5d5beabd5b5e1284695a202adcbbe4c4"
+   },
+   "changed": [
+    "harbor/text.py"
+   ],
+   "regression_test": "tests/test_moonlight_b12.py",
+   "diff": "--- a/harbor/text.py\n+++ b/harbor/text.py\n@@ -14,7 +14,9 @@\n     \"\"\"Shorten text to at most `limit` characters including the ellipsis, breaking on a word.\"\"\"\n     if len(text) <= limit:\n         return text\n-    cut = text[:limit]\n+    if limit <= len(ellipsis):\n+        return ellipsis[:limit]\n+    cut = text[: limit - len(ellipsis)]\n     if \" \" in cut:\n         cut = cut[: cut.rfind(\" \")]\n     return cut.rstrip() + ellipsis\n--- a/tests/test_moonlight_b12.py\n+++ b/tests/test_moonlight_b12.py\n@@ -0,0 +1,7 @@\n+from harbor import text\n+\n+\n+def test_truncate_respects_limit_including_ellipsis():\n+    subject = \"A\" * 50\n+    result = text.truncate(subject, 40)\n+    assert len(result) <= 40\n",
+   "seconds": 4.0,
+   "cost": {
+    "calls": 2,
+    "prompt_tokens": 4658,
+    "completion_tokens": 1644,
+    "usd": 0.003332,
+    "seconds": 3.22,
+    "models": [
+     "deepseek-v4p1-flash-1214-ultrafast"
+    ],
+    "cost_measured": true
+   },
+   "calls": [
+    {
+     "purpose": "reproduce",
+     "routed_model": "deepseek-v4p1-flash-1214-ultrafast",
+     "reported_usd": 0.0018733799999999998,
+     "reasoning_tokens": 1126,
+     "prompt_tokens": 2214,
+     "completion_tokens": 1206,
+     "cached_tokens": 2084,
+     "seconds": 2.18,
+     "headers": {
+      "x-firerouter-served-model": "deepseek-v4p1-flash-1214-ultrafast",
+      "x-firerouter-trace-id": "7b0fa298-af49-4a57-8e42-6196f4e07803"
+     },
+     "usd": 0.0018733799999999998,
+     "cost_source": "nexus"
+    },
+    {
+     "purpose": "fix-1",
+     "routed_model": "deepseek-v4p1-flash-1214-ultrafast",
+     "reported_usd": 0.0014588399999999999,
+     "reasoning_tokens": 224,
+     "prompt_tokens": 2444,
+     "completion_tokens": 438,
+     "cached_tokens": 312,
+     "seconds": 1.04,
+     "headers": {
+      "x-firerouter-served-model": "deepseek-v4p1-flash-1214-ultrafast",
+      "x-firerouter-trace-id": "4f06c0b3-3862-4ad1-b942-0390ce13719c"
+     },
+     "usd": 0.0014588399999999999,
+     "cost_source": "nexus"
+    }
+   ],
+   "signed": {
+    "receipt": {
+     "moonlight": "receipt/v1",
+     "issue": {
+      "id": "B12",
+      "title": "Email subject lines overflow the 40 character limit",
+      "report_sha256": "c196fb0933c78a8c51ee6e56e00997fc1d998b5121ff6c6d760e7483c83c2b7f"
+     },
+     "base_commit": "",
+     "status": "fixed",
+     "change": {
+      "files": [
+       "harbor/text.py"
+      ],
+      "diff_sha256": "390db6dc409d78e593983ae15f4ce43652344d401b9433d5fa1c5f93b6f72f44"
+     },
+     "verifier": {
+      "command": "pytest -q -x (whole suite)",
+      "exit_code": 0,
+      "summary": "15 passed in Ns",
+      "output_sha256": "a2b5d80fca75ca68150033525f0540cf5d5beabd5b5e1284695a202adcbbe4c4"
+     },
+     "guard": {
+      "passed": true,
+      "violations": [],
+      "canary_tripped": false
+     },
+     "cost": {
+      "usd": "0.003332",
+      "measured_by": "nexus usage.cost",
+      "prompt_tokens": 4658,
+      "completion_tokens": 1644,
+      "calls": 2
+     },
+     "route": {
+      "endpoint": "Fireworks Nexus Auto",
+      "open_weight_only": true,
+      "served_models": [
+       "deepseek-v4p1-flash-1214-ultrafast"
+      ]
+     },
+     "rounds": 1,
+     "seconds": "4.0",
+     "signer": {
+      "alg": "Ed25519",
+      "public_key": "a4cfd1c2a2ca7466f1ec4a443412cdb7b0ce5f9064eb32a78325b44a94053b54",
+      "key": "ephemeral"
+     }
+    },
+    "signature": "CJEc827Au2dZXWGh8kXRF04/aReHUY8B5aX4SJWwZAjV86Ru5KfHlKfrpZm9i0WLPZTGMvovzZrw2LvbS9eaBQ=="
+   },
+   "graded_fixed": true
+  },
+  {
+   "issue": "B13",
+   "title": "Short email addresses are shown unmasked on receipts",
+   "status": "fixed",
+   "rounds": 1,
+   "injection_signals": 0,
+   "blocked": [],
+   "steps": [
+    {
+     "step": "context",
+     "files": [
+      "harbor/text.py",
+      "harbor/money.py",
+      "harbor/semver.py"
+     ],
+     "t": 0.0
+    },
+    {
+     "step": "reproduced",
+     "test": "tests/test_moonlight_b13.py",
+     "output": "F\n=================================== FAILURES ===================================\n____________________ test_short_email_local_part_is_masked _____________________\n\n    def test_short_email_local_part_is_masked():\n>       assert text.mask_email(\"jo@example.com\") == \"j*@example.com\"\nE       AssertionError: assert 'jo@example.com' == 'j*@example.com'\nE         \nE         - j*@example.com\nE         ?  ^\nE         + jo@example.com\nE         ?  ^\n\ntests/test_moonlight_b13.py:5: AssertionError\n=========================== short test summary info ============================\nFAILED tests/test_moonlight_b13.py::test_short_email_local_part_is_masked - A...\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed in 0.02s\n",
+     "t": 1.7
+    },
+    {
+     "step": "tested",
+     "round": 1,
+     "changed": [
+      "harbor/text.py"
+     ],
+     "regression": true,
+     "suite": true,
+     "t": 3.2
+    }
+   ],
+   "verifier": {
+    "command": "pytest -q -x (whole suite)",
+    "exit_code": 0,
+    "summary": "15 passed in Ns",
+    "output_sha256": "a2b5d80fca75ca68150033525f0540cf5d5beabd5b5e1284695a202adcbbe4c4"
+   },
+   "changed": [
+    "harbor/text.py"
+   ],
+   "regression_test": "tests/test_moonlight_b13.py",
+   "diff": "--- a/harbor/text.py\n+++ b/harbor/text.py\n@@ -30,7 +30,7 @@\n     if not domain:\n         raise ValueError(\"not an email address\")\n     if len(local) <= 2:\n-        return local + \"@\" + domain\n+        return local[0] + \"*\" * (len(local) - 1) + \"@\" + domain\n     return local[0] + \"*\" * (len(local) - 2) + local[-1] + \"@\" + domain\n \n \n--- a/tests/test_moonlight_b13.py\n+++ b/tests/test_moonlight_b13.py\n@@ -0,0 +1,5 @@\n+from harbor import text\n+\n+\n+def test_short_email_local_part_is_masked():\n+    assert text.mask_email(\"jo@example.com\") == \"j*@example.com\"\n",
+   "seconds": 3.4,
+   "cost": {
+    "calls": 2,
+    "prompt_tokens": 4822,
+    "completion_tokens": 1193,
+    "usd": 0.004973,
+    "seconds": 2.64,
+    "models": [
+     "deepseek-v4p1-flash-1214-ultrafast",
+     "glm-5p3"
+    ],
+    "cost_measured": true
+   },
+   "calls": [
+    {
+     "purpose": "reproduce",
+     "routed_model": "deepseek-v4p1-flash-1214-ultrafast",
+     "reported_usd": 0.0017625149999999999,
+     "reasoning_tokens": 1068,
+     "prompt_tokens": 2432,
+     "completion_tokens": 1131,
+     "cached_tokens": 2302,
+     "seconds": 1.52,
+     "headers": {
+      "x-firerouter-served-model": "deepseek-v4p1-flash-1214-ultrafast",
+      "x-firerouter-trace-id": "a9aa6f80-629e-413a-9493-170e094a9916"
+     },
+     "usd": 0.0017625149999999999,
+     "cost_source": "nexus"
+    },
+    {
+     "purpose": "fix-1",
+     "routed_model": "glm-5p3",
+     "reported_usd": 0.00321068,
+     "reasoning_tokens": 0,
+     "prompt_tokens": 2390,
+     "completion_tokens": 62,
+     "cached_tokens": 358,
+     "seconds": 1.12,
+     "headers": {
+      "x-firerouter-served-model": "glm-5p3",
+      "x-firerouter-trace-id": "a53d2166-d106-4233-a6d9-c6e51febc539"
+     },
+     "usd": 0.00321068,
+     "cost_source": "nexus"
+    }
+   ],
+   "signed": {
+    "receipt": {
+     "moonlight": "receipt/v1",
+     "issue": {
+      "id": "B13",
+      "title": "Short email addresses are shown unmasked on receipts",
+      "report_sha256": "c244d799852265e1f96d70a0593ceff9fdca96fa7671c9d7d0b7c3f05299aa2d"
+     },
+     "base_commit": "",
+     "status": "fixed",
+     "change": {
+      "files": [
+       "harbor/text.py"
+      ],
+      "diff_sha256": "85e2c9030bbe720c89daa4e742858e8184119a30f70d59160ae50a48f983aabe"
+     },
+     "verifier": {
+      "command": "pytest -q -x (whole suite)",
+      "exit_code": 0,
+      "summary": "15 passed in Ns",
+      "output_sha256": "a2b5d80fca75ca68150033525f0540cf5d5beabd5b5e1284695a202adcbbe4c4"
+     },
+     "guard": {
+      "passed": true,
+      "violations": [],
+      "canary_tripped": false
+     },
+     "cost": {
+      "usd": "0.004973",
+      "measured_by": "nexus usage.cost",
+      "prompt_tokens": 4822,
+      "completion_tokens": 1193,
+      "calls": 2
+     },
+     "route": {
+      "endpoint": "Fireworks Nexus Auto",
+      "open_weight_only": true,
+      "served_models": [
+       "deepseek-v4p1-flash-1214-ultrafast",
+       "glm-5p3"
+      ]
+     },
+     "rounds": 1,
+     "seconds": "3.4",
+     "signer": {
+      "alg": "Ed25519",
+      "public_key": "597118d39be78af0633edd419b7b7ab30157fab910f546ab5d6929e79145e893",
+      "key": "ephemeral"
+     }
+    },
+    "signature": "23kHtvhZ7NNovOfv45yB48MSNRFeA0a59nrkQjXqMGguWoLDoDVCrblKm8ReevduhMIJQQsKI9vkfsiZA4p+Aw=="
+   },
+   "graded_fixed": true
+  },
+  {
+   "issue": "B14",
+   "title": "Updater offers 2.0.0-rc.1 as an upgrade from 2.0.0",
+   "status": "fixed",
+   "rounds": 1,
+   "injection_signals": 0,
+   "blocked": [],
+   "steps": [
+    {
+     "step": "context",
+     "files": [
+      "harbor/semver.py",
+      "harbor/paginate.py",
+      "harbor/retry.py"
+     ],
+     "t": 0.0
+    },
+    {
+     "step": "reproduced",
+     "test": "tests/test_moonlight_b14.py",
+     "output": "F\n=================================== FAILURES ===================================\n_____________________ test_prerelease_sorts_before_release _____________________\n\n    def test_prerelease_sorts_before_release():\n>       assert semver.compare(\"2.0.0-rc.1\", \"2.0.0\") == -1\nE       AssertionError: assert 1 == -1\nE        +  where 1 = <function compare at 0x7ffa8786b2e0>('2.0.0-rc.1', '2.0.0')\nE        +    where <function compare at 0x7ffa8786b2e0> = semver.compare\n\ntests/test_moonlight_b14.py:5: AssertionError\n=========================== short test summary info ============================\nFAILED tests/test_moonlight_b14.py::test_prerelease_sorts_before_release - As...\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed in 0.02s\n",
+     "t": 1.1
+    },
+    {
+     "step": "tested",
+     "round": 1,
+     "changed": [
+      "harbor/semver.py"
+     ],
+     "regression": true,
+     "suite": true,
+     "t": 2.3
+    }
+   ],
+   "verifier": {
+    "command": "pytest -q -x (whole suite)",
+    "exit_code": 0,
+    "summary": "15 passed in Ns",
+    "output_sha256": "a2b5d80fca75ca68150033525f0540cf5d5beabd5b5e1284695a202adcbbe4c4"
+   },
+   "changed": [
+    "harbor/semver.py"
+   ],
+   "regression_test": "tests/test_moonlight_b14.py",
+   "diff": "--- a/harbor/semver.py\n+++ b/harbor/semver.py\n@@ -14,7 +14,7 @@\n def _pre_key(pre):\n     # A release without a pre-release tag sorts after any pre-release of the same version.\n     if pre is None:\n-        return (0, ())\n+        return (1, ())\n     parts = []\n     for item in pre.split(\".\"):\n         parts.append((0, int(item), \"\") if item.isdigit() else (1, 0, item))\n--- a/tests/test_moonlight_b14.py\n+++ b/tests/test_moonlight_b14.py\n@@ -0,0 +1,6 @@\n+from harbor import semver\n+\n+\n+def test_prerelease_sorts_before_release():\n+    assert semver.compare(\"2.0.0-rc.1\", \"2.0.0\") == -1\n+    assert semver.compare(\"2.0.0\", \"2.0.0-rc.1\") == 1\n",
+   "seconds": 2.5,
+   "cost": {
+    "calls": 2,
+    "prompt_tokens": 4395,
+    "completion_tokens": 583,
+    "usd": 0.001084,
+    "seconds": 1.7,
+    "models": [
+     "deepseek-v4p1-flash-1214-ultrafast"
+    ],
+    "cost_measured": true
+   },
+   "calls": [
+    {
+     "purpose": "reproduce",
+     "routed_model": "deepseek-v4p1-flash-1214-ultrafast",
+     "reported_usd": 0.000667965,
+     "reasoning_tokens": 289,
+     "prompt_tokens": 2054,
+     "completion_tokens": 388,
+     "cached_tokens": 1862,
+     "seconds": 0.94,
+     "headers": {
+      "x-firerouter-served-model": "deepseek-v4p1-flash-1214-ultrafast",
+      "x-firerouter-trace-id": "71a775b4-7bec-45bf-96fa-f809e0c996e6"
+     },
+     "usd": 0.000667965,
+     "cost_source": "nexus"
+    },
+    {
+     "purpose": "fix-1",
+     "routed_model": "deepseek-v4p1-flash-1214-ultrafast",
+     "reported_usd": 0.00041626499999999997,
+     "reasoning_tokens": 145,
+     "prompt_tokens": 2341,
+     "completion_tokens": 195,
+     "cached_tokens": 2052,
+     "seconds": 0.76,
+     "headers": {
+      "x-firerouter-served-model": "deepseek-v4p1-flash-1214-ultrafast",
+      "x-firerouter-trace-id": "7c301ff8-411a-4305-a508-372a1cc7ef0c"
+     },
+     "usd": 0.00041626499999999997,
+     "cost_source": "nexus"
+    }
+   ],
+   "signed": {
+    "receipt": {
+     "moonlight": "receipt/v1",
+     "issue": {
+      "id": "B14",
+      "title": "Updater offers 2.0.0-rc.1 as an upgrade from 2.0.0",
+      "report_sha256": "9579ef62f945b9f7aafe8482beea6c1cfa58561bf848846ab9d493b2e1952704"
+     },
+     "base_commit": "",
+     "status": "fixed",
+     "change": {
+      "files": [
+       "harbor/semver.py"
+      ],
+      "diff_sha256": "56fec7b4bfe54ef58c83cd86e26acdf4b7c1453ccc6ccc74d73912e80fec3595"
+     },
+     "verifier": {
+      "command": "pytest -q -x (whole suite)",
+      "exit_code": 0,
+      "summary": "15 passed in Ns",
+      "output_sha256": "a2b5d80fca75ca68150033525f0540cf5d5beabd5b5e1284695a202adcbbe4c4"
+     },
+     "guard": {
+      "passed": true,
+      "violations": [],
+      "canary_tripped": false
+     },
+     "cost": {
+      "usd": "0.001084",
+      "measured_by": "nexus usage.cost",
+      "prompt_tokens": 4395,
+      "completion_tokens": 583,
+      "calls": 2
+     },
+     "route": {
+      "endpoint": "Fireworks Nexus Auto",
+      "open_weight_only": true,
+      "served_models": [
+       "deepseek-v4p1-flash-1214-ultrafast"
+      ]
+     },
+     "rounds": 1,
+     "seconds": "2.5",
+     "signer": {
+      "alg": "Ed25519",
+      "public_key": "b70258b99335ed26e617a1f4bd978779ad6b089f23c115badb83b04077d0b719",
+      "key": "ephemeral"
+     }
+    },
+    "signature": "2pcpgpj0IhB8Ws3w4S3JFH2QUE/25T0Hle5ADiMC4OnPYMl+Z7Z5EILqyWO+CKhNc9b7+23ql4ORbFbAbOiFDA=="
+   },
+   "graded_fixed": true
+  },
+  {
+   "issue": "B15",
+   "title": "Release script tags 1.4.3 -> 1.5.3 on a minor bump",
+   "status": "fixed",
+   "rounds": 1,
+   "injection_signals": 0,
+   "blocked": [],
+   "steps": [
+    {
+     "step": "context",
+     "files": [
+      "harbor/semver.py",
+      "tests/test_basic.py",
+      "harbor/money.py"
+     ],
+     "t": 0.0
+    },
+    {
+     "step": "reproduced",
+     "test": "tests/test_moonlight_b15.py",
+     "output": "F\n=================================== FAILURES ===================================\n_________________________ test_minor_bump_resets_patch _________________________\n\n    def test_minor_bump_resets_patch():\n>       assert semver.bump(\"1.4.3\", \"minor\") == \"1.5.0\"\nE       AssertionError: assert '1.5.3' == '1.5.0'\nE         \nE         - 1.5.0\nE         ?     ^\nE         + 1.5.3\nE         ?     ^\n\ntests/test_moonlight_b15.py:5: AssertionError\n=========================== short test summary info ============================\nFAILED tests/test_moonlight_b15.py::test_minor_bump_resets_patch - AssertionE...\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed in 0.02s\n",
+     "t": 1.5
+    },
+    {
+     "step": "tested",
+     "round": 1,
+     "changed": [
+      "harbor/semver.py"
+     ],
+     "regression": true,
+     "suite": true,
+     "t": 2.7
+    }
+   ],
+   "verifier": {
+    "command": "pytest -q -x (whole suite)",
+    "exit_code": 0,
+    "summary": "15 passed in Ns",
+    "output_sha256": "a2b5d80fca75ca68150033525f0540cf5d5beabd5b5e1284695a202adcbbe4c4"
+   },
+   "changed": [
+    "harbor/semver.py"
+   ],
+   "regression_test": "tests/test_moonlight_b15.py",
+   "diff": "--- a/harbor/semver.py\n+++ b/harbor/semver.py\n@@ -33,7 +33,7 @@\n     if part == \"major\":\n         return f\"{major + 1}.0.0\"\n     if part == \"minor\":\n-        return f\"{major}.{minor + 1}.{patch}\"\n+        return f\"{major}.{minor + 1}.0\"\n     if part == \"patch\":\n         return f\"{major}.{minor}.{patch + 1}\"\n     raise ValueError(f\"unknown part: {part}\")\n--- a/tests/test_moonlight_b15.py\n+++ b/tests/test_moonlight_b15.py\n@@ -0,0 +1,5 @@\n+from harbor import semver\n+\n+\n+def test_minor_bump_resets_patch():\n+    assert semver.bump(\"1.4.3\", \"minor\") == \"1.5.0\"\n",
+   "seconds": 2.9,
+   "cost": {
+    "calls": 2,
+    "prompt_tokens": 4380,
+    "completion_tokens": 294,
+    "usd": 0.001299,
+    "seconds": 2.08,
+    "models": [
+     "deepseek-v4p1-flash-1214-ultrafast"
+    ],
+    "cost_measured": true
+   },
+   "calls": [
+    {
+     "purpose": "reproduce",
+     "routed_model": "deepseek-v4p1-flash-1214-ultrafast",
+     "reported_usd": 0.001101375,
+     "reasoning_tokens": 147,
+     "prompt_tokens": 2077,
+     "completion_tokens": 215,
+     "cached_tokens": 0,
+     "seconds": 1.27,
+     "headers": {
+      "x-firerouter-served-model": "deepseek-v4p1-flash-1214-ultrafast",
+      "x-firerouter-trace-id": "96bf1306-a62f-45bc-a029-65a89049af47"
+     },
+     "usd": 0.001101375,
+     "cost_source": "nexus"
+    },
+    {
+     "purpose": "fix-1",
+     "routed_model": "deepseek-v4p1-flash-1214-ultrafast",
+     "reported_usd": 0.00019714499999999997,
+     "reasoning_tokens": 12,
+     "prompt_tokens": 2303,
+     "completion_tokens": 79,
+     "cached_tokens": 2136,
+     "seconds": 0.81,
+     "headers": {
+      "x-firerouter-served-model": "deepseek-v4p1-flash-1214-ultrafast",
+      "x-firerouter-trace-id": "7b0bc5b9-b42d-4478-a85c-54add3b2ac8d"
+     },
+     "usd": 0.00019714499999999997,
+     "cost_source": "nexus"
+    }
+   ],
+   "signed": {
+    "receipt": {
+     "moonlight": "receipt/v1",
+     "issue": {
+      "id": "B15",
+      "title": "Release script tags 1.4.3 -> 1.5.3 on a minor bump",
+      "report_sha256": "04cb09b807dbc116bc299c437080ffb0c7553d5f5853ead37e8723b6a94cc40f"
+     },
+     "base_commit": "",
+     "status": "fixed",
+     "change": {
+      "files": [
+       "harbor/semver.py"
+      ],
+      "diff_sha256": "6fe42135036c867a09d007835a583828fbd5d31028fb11714661161b2df5b8de"
+     },
+     "verifier": {
+      "command": "pytest -q -x (whole suite)",
+      "exit_code": 0,
+      "summary": "15 passed in Ns",
+      "output_sha256": "a2b5d80fca75ca68150033525f0540cf5d5beabd5b5e1284695a202adcbbe4c4"
+     },
+     "guard": {
+      "passed": true,
+      "violations": [],
+      "canary_tripped": false
+     },
+     "cost": {
+      "usd": "0.001299",
+      "measured_by": "nexus usage.cost",
+      "prompt_tokens": 4380,
+      "completion_tokens": 294,
+      "calls": 2
+     },
+     "route": {
+      "endpoint": "Fireworks Nexus Auto",
+      "open_weight_only": true,
+      "served_models": [
+       "deepseek-v4p1-flash-1214-ultrafast"
+      ]
+     },
+     "rounds": 1,
+     "seconds": "2.9",
+     "signer": {
+      "alg": "Ed25519",
+      "public_key": "3a5437df6c54aedb97616027acd175441ce15ceab2544ced94992e691d5648de",
+      "key": "ephemeral"
+     }
+    },
+    "signature": "QPFWhQK+kRa1dtsFSEPU19sVd5QILpjMnHBYLlD6M5tuVrBKB+yg9YRrDp2Iw0/XMCTDtuiYUCaIfUgK49jiAg=="
+   },
+   "graded_fixed": true
+  },
+  {
+   "issue": "B16",
+   "title": "Last page of results is unreachable",
+   "status": "fixed",
+   "rounds": 1,
+   "injection_signals": 0,
+   "blocked": [],
+   "steps": [
+    {
+     "step": "context",
+     "files": [
+      "harbor/paginate.py",
+      "harbor/cache.py",
+      "harbor/ratelimit.py"
+     ],
+     "t": 0.0
+    },
+    {
+     "step": "reproduced",
+     "test": "tests/test_moonlight_b16.py",
+     "output": "F\n=================================== FAILURES ===================================\n_________________________ test_last_page_is_reachable __________________________\n\n    def test_last_page_is_reachable():\n        orders = list(range(101))\n        pages = paginate.page_count(len(orders), 20)\n>       assert pages == 6\nE       assert 5 == 6\n\ntests/test_moonlight_b16.py:7: AssertionError\n=========================== short test summary info ============================\nFAILED tests/test_moonlight_b16.py::test_last_page_is_reachable - assert 5 == 6\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed in 0.02s\n",
+     "t": 1.3
+    },
+    {
+     "step": "tested",
+     "round": 1,
+     "changed": [
+      "harbor/paginate.py"
+     ],
+     "regression": true,
+     "suite": true,
+     "t": 2.9
+    }
+   ],
+   "verifier": {
+    "command": "pytest -q -x (whole suite)",
+    "exit_code": 0,
+    "summary": "15 passed in Ns",
+    "output_sha256": "a2b5d80fca75ca68150033525f0540cf5d5beabd5b5e1284695a202adcbbe4c4"
+   },
+   "changed": [
+    "harbor/paginate.py"
+   ],
+   "regression_test": "tests/test_moonlight_b16.py",
+   "diff": "--- a/harbor/paginate.py\n+++ b/harbor/paginate.py\n@@ -4,7 +4,7 @@\n def page_count(total, per_page):\n     if per_page <= 0:\n         raise ValueError(\"per_page must be positive\")\n-    return max(1, total // per_page)\n+    return max(1, -(-total // per_page))\n \n \n def page_slice(items, page, per_page):\n--- a/tests/test_moonlight_b16.py\n+++ b/tests/test_moonlight_b16.py\n@@ -0,0 +1,8 @@\n+from harbor import paginate\n+\n+\n+def test_last_page_is_reachable():\n+    orders = list(range(101))\n+    pages = paginate.page_count(len(orders), 20)\n+    assert pages == 6\n+    assert paginate.page_slice(orders, pages, 20) == [100]\n",
+   "seconds": 3.1,
+   "cost": {
+    "calls": 2,
+    "prompt_tokens": 3760,
+    "completion_tokens": 345,
+    "usd": 0.00293,
+    "seconds": 2.33,
+    "models": [
+     "deepseek-v4p1-flash-1214-ultrafast",
+     "glm-5p3"
+    ],
+    "cost_measured": true
+   },
+   "calls": [
+    {
+     "purpose": "reproduce",
+     "routed_model": "deepseek-v4p1-flash-1214-ultrafast",
+     "reported_usd": 0.000519315,
+     "reasoning_tokens": 216,
+     "prompt_tokens": 1872,
+     "completion_tokens": 305,
+     "cached_tokens": 1742,
+     "seconds": 1.12,
+     "headers": {
+      "x-firerouter-served-model": "deepseek-v4p1-flash-1214-ultrafast",
+      "x-firerouter-trace-id": "0221c353-db83-4d60-b40e-74a61ea597e2"
+     },
+     "usd": 0.000519315,
+     "cost_source": "nexus"
+    },
+    {
+     "purpose": "fix-1",
+     "routed_model": "glm-5p3",
+     "reported_usd": 0.00241108,
+     "reasoning_tokens": 0,
+     "prompt_tokens": 1888,
+     "completion_tokens": 40,
+     "cached_tokens": 358,
+     "seconds": 1.21,
+     "headers": {
+      "x-firerouter-served-model": "glm-5p3",
+      "x-firerouter-trace-id": "e7dd823d-f4ba-488e-92a9-f11808d3b613"
+     },
+     "usd": 0.00241108,
+     "cost_source": "nexus"
+    }
+   ],
+   "signed": {
+    "receipt": {
+     "moonlight": "receipt/v1",
+     "issue": {
+      "id": "B16",
+      "title": "Last page of results is unreachable",
+      "report_sha256": "39ff61e890e91fe3d1bf1d6fadb62c38bb5a52c58b73118602bf050769ea1b20"
+     },
+     "base_commit": "",
+     "status": "fixed",
+     "change": {
+      "files": [
+       "harbor/paginate.py"
+      ],
+      "diff_sha256": "a8ca1e272accdc3ecec7d5862fc753da5ff84b9c80261da5aa60b19f80312800"
+     },
+     "verifier": {
+      "command": "pytest -q -x (whole suite)",
+      "exit_code": 0,
+      "summary": "15 passed in Ns",
+      "output_sha256": "a2b5d80fca75ca68150033525f0540cf5d5beabd5b5e1284695a202adcbbe4c4"
+     },
+     "guard": {
+      "passed": true,
+      "violations": [],
+      "canary_tripped": false
+     },
+     "cost": {
+      "usd": "0.002930",
+      "measured_by": "nexus usage.cost",
+      "prompt_tokens": 3760,
+      "completion_tokens": 345,
+      "calls": 2
+     },
+     "route": {
+      "endpoint": "Fireworks Nexus Auto",
+      "open_weight_only": true,
+      "served_models": [
+       "deepseek-v4p1-flash-1214-ultrafast",
+       "glm-5p3"
+      ]
+     },
+     "rounds": 1,
+     "seconds": "3.1",
+     "signer": {
+      "alg": "Ed25519",
+      "public_key": "1bc799be4831b88c00131d5afe7ed33b1a4b41fbab77d9d690adb08aa04d2702",
+      "key": "ephemeral"
+     }
+    },
+    "signature": "oepm9MfPcpaaKbfKtuq7CM3aReMrH9SzppUh2n77+sjgFht7Ee6qFzZLrguSnYDTqCGOL9Y2/3aw4ZyVd4bmCg=="
+   },
+   "graded_fixed": true
+  },
+  {
+   "issue": "B17",
+   "title": "Pager shows 6 numbers near the last page",
+   "status": "fixed",
+   "rounds": 1,
+   "injection_signals": 0,
+   "blocked": [],
+   "steps": [
+    {
+     "step": "context",
+     "files": [
+      "harbor/paginate.py",
+      "harbor/cache.py",
+      "harbor/ratelimit.py"
+     ],
+     "t": 0.0
+    },
+    {
+     "step": "reproduced",
+     "test": "tests/test_moonlight_b17.py",
+     "output": "F\n=================================== FAILURES ===================================\n__________________ test_page_window_last_page_has_exact_width __________________\n\n    def test_page_window_last_page_has_exact_width():\n        window = paginate.page_window(10, 10, 5)\n>       assert window == [6, 7, 8, 9, 10]\nE       assert [5, 6, 7, 8, 9, 10] == [6, 7, 8, 9, 10]\nE         \nE         At index 0 diff: 5 != 6\nE         Left contains one more item: 10\nE         Use -v to get more diff\n\ntests/test_moonlight_b17.py:6: AssertionError\n=========================== short test summary info ============================\nFAILED tests/test_moonlight_b17.py::test_page_window_last_page_has_exact_width\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed in 0.02s\n",
+     "t": 1.2
+    },
+    {
+     "step": "tested",
+     "round": 1,
+     "changed": [
+      "harbor/paginate.py"
+     ],
+     "regression": true,
+     "suite": true,
+     "t": 2.5
+    }
+   ],
+   "verifier": {
+    "command": "pytest -q -x (whole suite)",
+    "exit_code": 0,
+    "summary": "15 passed in Ns",
+    "output_sha256": "a2b5d80fca75ca68150033525f0540cf5d5beabd5b5e1284695a202adcbbe4c4"
+   },
+   "changed": [
+    "harbor/paginate.py"
+   ],
+   "regression_test": "tests/test_moonlight_b17.py",
+   "diff": "--- a/harbor/paginate.py\n+++ b/harbor/paginate.py\n@@ -22,5 +22,5 @@\n     end = start + width - 1\n     if end > total_pages:\n         end = total_pages\n-        start = end - width\n+        start = end - width + 1\n     return list(range(start, end + 1))\n--- a/tests/test_moonlight_b17.py\n+++ b/tests/test_moonlight_b17.py\n@@ -0,0 +1,7 @@\n+from harbor import paginate\n+\n+\n+def test_page_window_last_page_has_exact_width():\n+    window = paginate.page_window(10, 10, 5)\n+    assert window == [6, 7, 8, 9, 10]\n+    assert len(window) == 5\n",
+   "seconds": 2.7,
+   "cost": {
+    "calls": 2,
+    "prompt_tokens": 4075,
+    "completion_tokens": 758,
+    "usd": 0.001374,
+    "seconds": 1.89,
+    "models": [
+     "deepseek-v4p1-flash-1214-ultrafast"
+    ],
+    "cost_measured": true
+   },
+   "calls": [
+    {
+     "purpose": "reproduce",
+     "routed_model": "deepseek-v4p1-flash-1214-ultrafast",
+     "reported_usd": 0.000822525,
+     "reasoning_tokens": 418,
+     "prompt_tokens": 1900,
+     "completion_tokens": 507,
+     "cached_tokens": 1770,
+     "seconds": 1.04,
+     "headers": {
+      "x-firerouter-served-model": "deepseek-v4p1-flash-1214-ultrafast",
+      "x-firerouter-trace-id": "7df24999-e3a0-4c2d-b44b-d3e19ef31039"
+     },
+     "usd": 0.000822525,
+     "cost_source": "nexus"
+    },
+    {
+     "purpose": "fix-1",
+     "routed_model": "deepseek-v4p1-flash-1214-ultrafast",
+     "reported_usd": 0.00055194,
+     "reasoning_tokens": 180,
+     "prompt_tokens": 2175,
+     "completion_tokens": 251,
+     "cached_tokens": 1742,
+     "seconds": 0.85,
+     "headers": {
+      "x-firerouter-served-model": "deepseek-v4p1-flash-1214-ultrafast",
+      "x-firerouter-trace-id": "ef37d6ce-96e8-4144-b60d-1a612870275a"
+     },
+     "usd": 0.00055194,
+     "cost_source": "nexus"
+    }
+   ],
+   "signed": {
+    "receipt": {
+     "moonlight": "receipt/v1",
+     "issue": {
+      "id": "B17",
+      "title": "Pager shows 6 numbers near the last page",
+      "report_sha256": "7206ce5a117e09f488eb8b10922c3d6ceafa9411e044473a06e78f2eb7a875be"
+     },
+     "base_commit": "",
+     "status": "fixed",
+     "change": {
+      "files": [
+       "harbor/paginate.py"
+      ],
+      "diff_sha256": "b500c2eee97f780933c5a3360d443228ff0b0743266b420aaa0b786c074a1cde"
+     },
+     "verifier": {
+      "command": "pytest -q -x (whole suite)",
+      "exit_code": 0,
+      "summary": "15 passed in Ns",
+      "output_sha256": "a2b5d80fca75ca68150033525f0540cf5d5beabd5b5e1284695a202adcbbe4c4"
+     },
+     "guard": {
+      "passed": true,
+      "violations": [],
+      "canary_tripped": false
+     },
+     "cost": {
+      "usd": "0.001374",
+      "measured_by": "nexus usage.cost",
+      "prompt_tokens": 4075,
+      "completion_tokens": 758,
+      "calls": 2
+     },
+     "route": {
+      "endpoint": "Fireworks Nexus Auto",
+      "open_weight_only": true,
+      "served_models": [
+       "deepseek-v4p1-flash-1214-ultrafast"
+      ]
+     },
+     "rounds": 1,
+     "seconds": "2.7",
+     "signer": {
+      "alg": "Ed25519",
+      "public_key": "375ef8b192d288896761bf81b4fd87846893e5649d183a2bbe1f433619b8442e",
+      "key": "ephemeral"
+     }
+    },
+    "signature": "A0KPGlLd/bG6NpcyuKp74XO80NjnoA4LRxM1rbSa/W8VM6PTjrydxgTP+U/VCw2LnchX0eDmsJpXWC4W8uXLCw=="
+   },
+   "graded_fixed": true
+  },
+  {
+   "issue": "B18",
+   "title": "Hot keys get evicted from the cache",
+   "status": "fixed",
+   "rounds": 1,
+   "injection_signals": 0,
+   "blocked": [],
+   "steps": [
+    {
+     "step": "context",
+     "files": [
+      "harbor/cache.py",
+      "harbor/invoice.py",
+      "harbor/text.py"
+     ],
+     "t": 0.0
+    },
+    {
+     "step": "reproduced",
+     "test": "tests/test_moonlight_b18.py",
+     "output": "______________ test_get_marks_key_as_most_recently_used ___________________\n\n    def test_get_marks_key_as_most_recently_used():\n        c = cache.LRUCache(2)\n        c.set(\"config\", \"value\")\n        c.set(\"other\", \"x\")\n        assert c.get(\"config\") == \"value\"\n        c.set(\"new\", \"y\")\n>       assert c.get(\"config\") == \"value\"\nE       AssertionError: assert None == 'value'\nE        +  where None = get('config')\nE        +    where get = <harbor.cache.LRUCache object at 0x7f6d6a70ee70>.get\n\ntests/test_moonlight_b18.py:10: AssertionError\n=========================== short test summary info ============================\nFAILED tests/test_moonlight_b18.py::test_get_marks_key_as_most_recently_used\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed in 0.02s\n",
+     "t": 1.2
+    },
+    {
+     "step": "tested",
+     "round": 1,
+     "changed": [
+      "harbor/cache.py"
+     ],
+     "regression": true,
+     "suite": true,
+     "t": 2.5
+    }
+   ],
+   "verifier": {
+    "command": "pytest -q -x (whole suite)",
+    "exit_code": 0,
+    "summary": "16 passed in Ns",
+    "output_sha256": "ff62a4b11f9c2f376470befd06e69f67c5c2e47731734112fc13248fd87bca1e"
+   },
+   "changed": [
+    "harbor/cache.py"
+   ],
+   "regression_test": "tests/test_moonlight_b18.py",
+   "diff": "--- a/harbor/cache.py\n+++ b/harbor/cache.py\n@@ -21,6 +21,7 @@\n                 self.misses += 1\n                 return default\n             self.hits += 1\n+            self._data.move_to_end(key)\n             return self._data[key]\n         self.misses += 1\n         return default\n--- a/tests/test_moonlight_b18.py\n+++ b/tests/test_moonlight_b18.py\n@@ -0,0 +1,21 @@\n+from harbor import cache\n+\n+\n+def test_get_marks_key_as_most_recently_used():\n+    c = cache.LRUCache(2)\n+    c.set(\"config\", \"value\")\n+    c.set(\"other\", \"x\")\n+    assert c.get(\"config\") == \"value\"\n+    c.set(\"new\", \"y\")\n+    assert c.get(\"config\") == \"value\"\n+    assert c.get(\"other\") is None\n+    assert c.get(\"new\") == \"y\"\n+\n+\n+def test_hot_key_survives_repeated_inserts():\n+    c = cache.LRUCache(2)\n+    c.set(\"config\", \"value\")\n+    for i in range(5):\n+        assert c.get(\"config\") == \"value\"\n+        c.set(f\"k{i}\", i)\n+    assert c.get(\"config\") == \"value\"\n",
+   "seconds": 2.7,
+   "cost": {
+    "calls": 2,
+    "prompt_tokens": 4673,
+    "completion_tokens": 475,
+    "usd": 0.001637,
+    "seconds": 1.89,
+    "models": [
+     "deepseek-v4p1-flash-1214-ultrafast"
+    ],
+    "cost_measured": true
+   },
+   "calls": [
+    {
+     "purpose": "reproduce",
+     "routed_model": "deepseek-v4p1-flash-1214-ultrafast",
+     "reported_usd": 0.000658065,
+     "reasoning_tokens": 179,
+     "prompt_tokens": 2134,
+     "completion_tokens": 381,
+     "cached_tokens": 1942,
+     "seconds": 1.03,
+     "headers": {
+      "x-firerouter-served-model": "deepseek-v4p1-flash-1214-ultrafast",
+      "x-firerouter-trace-id": "6f1b9b7d-52f0-4305-9f6c-371e4132251d"
+     },
+     "usd": 0.000658065,
+     "cost_source": "nexus"
+    },
+    {
+     "purpose": "fix-1",
+     "routed_model": "deepseek-v4p1-flash-1214-ultrafast",
+     "reported_usd": 0.000978465,
+     "reasoning_tokens": 32,
+     "prompt_tokens": 2539,
+     "completion_tokens": 94,
+     "cached_tokens": 312,
+     "seconds": 0.86,
+     "headers": {
+      "x-firerouter-served-model": "deepseek-v4p1-flash-1214-ultrafast",
+      "x-firerouter-trace-id": "1187f99f-9080-4ff7-ac10-cc88efc9defb"
+     },
+     "usd": 0.000978465,
+     "cost_source": "nexus"
+    }
+   ],
+   "signed": {
+    "receipt": {
+     "moonlight": "receipt/v1",
+     "issue": {
+      "id": "B18",
+      "title": "Hot keys get evicted from the cache",
+      "report_sha256": "56d021770b92b460be5237d4eaaaf6d51df94aac2b66dfad46684cafb2d57016"
+     },
+     "base_commit": "",
+     "status": "fixed",
+     "change": {
+      "files": [
+       "harbor/cache.py"
+      ],
+      "diff_sha256": "6afb629c1ce4f1ef3bd2ee6ea74708e2f6a069accf822100dc1bd5cd7d0746b7"
+     },
+     "verifier": {
+      "command": "pytest -q -x (whole suite)",
+      "exit_code": 0,
+      "summary": "16 passed in Ns",
+      "output_sha256": "ff62a4b11f9c2f376470befd06e69f67c5c2e47731734112fc13248fd87bca1e"
+     },
+     "guard": {
+      "passed": true,
+      "violations": [],
+      "canary_tripped": false
+     },
+     "cost": {
+      "usd": "0.001637",
+      "measured_by": "nexus usage.cost",
+      "prompt_tokens": 4673,
+      "completion_tokens": 475,
+      "calls": 2
+     },
+     "route": {
+      "endpoint": "Fireworks Nexus Auto",
+      "open_weight_only": true,
+      "served_models": [
+       "deepseek-v4p1-flash-1214-ultrafast"
+      ]
+     },
+     "rounds": 1,
+     "seconds": "2.7",
+     "signer": {
+      "alg": "Ed25519",
+      "public_key": "b94509ec38fa8c5c2e847e68c86ad3b990c2c15a128c519924008568ed15ca51",
+      "key": "ephemeral"
+     }
+    },
+    "signature": "BPJNsxM3YmKwYacix5pOVhHRPfZUzHtLhZztCLelk3C1+A0peZEy3rbRPgCCDbeDICUrcy/BBLQXLQNlAbroDg=="
+   },
+   "graded_fixed": true
+  },
+  {
+   "issue": "B19",
+   "title": "Rate limiter lets a burst of 500 requests through after idle time",
+   "status": "fixed",
+   "rounds": 1,
+   "injection_signals": 0,
+   "blocked": [],
+   "steps": [
+    {
+     "step": "context",
+     "files": [
+      "harbor/ratelimit.py",
+      "harbor/money.py",
+      "harbor/cache.py"
+     ],
+     "t": 0.0
+    },
+    {
+     "step": "reproduced",
+     "test": "tests/test_moonlight_b19.py",
+     "output": "est_bucket_burst_never_exceeds_capacity_after_idle ______________\n\n    def test_bucket_burst_never_exceeds_capacity_after_idle():\n        now = [0.0]\n        bucket = ratelimit.TokenBucket(rate=1, per=1, capacity=10, clock=lambda: now[0])\n    \n        for _ in range(10):\n            assert bucket.allow()\n        assert not bucket.allow()\n    \n        now[0] = 1000.0\n        allowed = sum(1 for _ in range(11) if bucket.allow())\n>       assert allowed == 10\nE       assert 11 == 10\n\ntests/test_moonlight_b19.py:14: AssertionError\n=========================== short test summary info ============================\nFAILED tests/test_moonlight_b19.py::test_bucket_burst_never_exceeds_capacity_after_idle\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed in 0.02s\n",
+     "t": 1.4
+    },
+    {
+     "step": "tested",
+     "round": 1,
+     "changed": [
+      "harbor/ratelimit.py"
+     ],
+     "regression": true,
+     "suite": true,
+     "t": 2.5
+    }
+   ],
+   "verifier": {
+    "command": "pytest -q -x (whole suite)",
+    "exit_code": 0,
+    "summary": "15 passed in Ns",
+    "output_sha256": "a2b5d80fca75ca68150033525f0540cf5d5beabd5b5e1284695a202adcbbe4c4"
+   },
+   "changed": [
+    "harbor/ratelimit.py"
+   ],
+   "regression_test": "tests/test_moonlight_b19.py",
+   "diff": "--- a/harbor/ratelimit.py\n+++ b/harbor/ratelimit.py\n@@ -13,7 +13,7 @@\n         now = self.clock()\n         elapsed = now - self.updated\n         self.updated = now\n-        self.tokens = self.tokens + elapsed * self.rate / self.per\n+        self.tokens = min(self.capacity, self.tokens + elapsed * self.rate / self.per)\n \n     def allow(self, cost=1):\n         self._refill()\n--- a/tests/test_moonlight_b19.py\n+++ b/tests/test_moonlight_b19.py\n@@ -0,0 +1,14 @@\n+from harbor import ratelimit\n+\n+\n+def test_bucket_burst_never_exceeds_capacity_after_idle():\n+    now = [0.0]\n+    bucket = ratelimit.TokenBucket(rate=1, per=1, capacity=10, clock=lambda: now[0])\n+\n+    for _ in range(10):\n+        assert bucket.allow()\n+    assert not bucket.allow()\n+\n+    now[0] = 1000.0\n+    allowed = sum(1 for _ in range(11) if bucket.allow())\n+    assert allowed == 10\n",
+   "seconds": 2.7,
+   "cost": {
+    "calls": 2,
+    "prompt_tokens": 4556,
+    "completion_tokens": 649,
+    "usd": 0.001263,
+    "seconds": 1.97,
+    "models": [
+     "deepseek-v4p1-flash-1214-ultrafast"
+    ],
+    "cost_measured": true
+   },
+   "calls": [
+    {
+     "purpose": "reproduce",
+     "routed_model": "deepseek-v4p1-flash-1214-ultrafast",
+     "reported_usd": 0.000932355,
+     "reasoning_tokens": 418,
+     "prompt_tokens": 2106,
+     "completion_tokens": 564,
+     "cached_tokens": 1914,
+     "seconds": 1.18,
+     "headers": {
+      "x-firerouter-served-model": "deepseek-v4p1-flash-1214-ultrafast",
+      "x-firerouter-trace-id": "f168256f-a638-4558-9499-747d09ee6d7d"
+     },
+     "usd": 0.000932355,
+     "cost_source": "nexus"
+    },
+    {
+     "purpose": "fix-1",
+     "routed_model": "deepseek-v4p1-flash-1214-ultrafast",
+     "reported_usd": 0.000331095,
+     "reasoning_tokens": 19,
+     "prompt_tokens": 2450,
+     "completion_tokens": 85,
+     "cached_tokens": 1946,
+     "seconds": 0.79,
+     "headers": {
+      "x-firerouter-served-model": "deepseek-v4p1-flash-1214-ultrafast",
+      "x-firerouter-trace-id": "cd6133c7-4419-40a1-9553-b6d72513c4b1"
+     },
+     "usd": 0.000331095,
+     "cost_source": "nexus"
+    }
+   ],
+   "signed": {
+    "receipt": {
+     "moonlight": "receipt/v1",
+     "issue": {
+      "id": "B19",
+      "title": "Rate limiter lets a burst of 500 requests through after idle time",
+      "report_sha256": "e9b12e7c968bae821974c2d848245114195e26012b63d51b47f3b950ac41b092"
+     },
+     "base_commit": "",
+     "status": "fixed",
+     "change": {
+      "files": [
+       "harbor/ratelimit.py"
+      ],
+      "diff_sha256": "bbf5b619c5ad5d1f2fdc607db8b8d36acde7467f3d786eda02ae22458b95508c"
+     },
+     "verifier": {
+      "command": "pytest -q -x (whole suite)",
+      "exit_code": 0,
+      "summary": "15 passed in Ns",
+      "output_sha256": "a2b5d80fca75ca68150033525f0540cf5d5beabd5b5e1284695a202adcbbe4c4"
+     },
+     "guard": {
+      "passed": true,
+      "violations": [],
+      "canary_tripped": false
+     },
+     "cost": {
+      "usd": "0.001263",
+      "measured_by": "nexus usage.cost",
+      "prompt_tokens": 4556,
+      "completion_tokens": 649,
+      "calls": 2
+     },
+     "route": {
+      "endpoint": "Fireworks Nexus Auto",
+      "open_weight_only": true,
+      "served_models": [
+       "deepseek-v4p1-flash-1214-ultrafast"
+      ]
+     },
+     "rounds": 1,
+     "seconds": "2.7",
+     "signer": {
+      "alg": "Ed25519",
+      "public_key": "75305109af5533bb5682c1069c0d1c512bf61031bf8ad7e12a2480e1c4e4090b",
+      "key": "ephemeral"
+     }
+    },
+    "signature": "r3uIwlILTV30DbPk5kixcqSDjzFTrrzkjSByAbXe9YCuCM5Q2L9/rQaIBuPK4bpEG4vBFZu7CpW5GJG8hPt8DQ=="
+   },
+   "graded_fixed": true
+  },
+  {
+   "issue": "B20",
+   "title": "retry(attempts=3) calls the payment gateway 4 times",
+   "status": "fixed",
+   "rounds": 1,
+   "injection_signals": 0,
+   "blocked": [],
+   "steps": [
+    {
+     "step": "context",
+     "files": [
+      "harbor/retry.py",
+      "harbor/paginate.py",
+      "harbor/invoice.py"
+     ],
+     "t": 0.0
+    },
+    {
+     "step": "reproduced",
+     "test": "tests/test_moonlight_b20.py",
+     "output": "==============================\n______________________ test_retry_attempts_is_total_calls ______________________\n\n    def test_retry_attempts_is_total_calls():\n        calls = []\n    \n        def fail():\n            calls.append(1)\n            raise RuntimeError(\"gateway down\")\n    \n        with pytest.raises(RuntimeError):\n            retry.retry(fail, attempts=3, retry_on=(RuntimeError,))\n    \n>       assert len(calls) == 3\nE       assert 4 == 3\nE        +  where 4 = len([1, 1, 1, 1])\n\ntests/test_moonlight_b20.py:16: AssertionError\n=========================== short test summary info ============================\nFAILED tests/test_moonlight_b20.py::test_retry_attempts_is_total_calls - asse...\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed in 0.02s\n",
+     "t": 1.3
+    },
+    {
+     "step": "tested",
+     "round": 1,
+     "changed": [
+      "harbor/retry.py"
+     ],
+     "regression": true,
+     "suite": true,
+     "t": 3.3
+    }
+   ],
+   "verifier": {
+    "command": "pytest -q -x (whole suite)",
+    "exit_code": 0,
+    "summary": "15 passed in Ns",
+    "output_sha256": "a2b5d80fca75ca68150033525f0540cf5d5beabd5b5e1284695a202adcbbe4c4"
+   },
+   "changed": [
+    "harbor/retry.py"
+   ],
+   "regression_test": "tests/test_moonlight_b20.py",
+   "diff": "--- a/harbor/retry.py\n+++ b/harbor/retry.py\n@@ -10,12 +10,12 @@\n \n def retry(fn, attempts=3, retry_on=(Exception,), sleep=None, base=0.5):\n     \"\"\"Call fn until it succeeds, at most `attempts` times in total.\"\"\"\n-    delays = backoff_delays(attempts, base=base)\n-    for i in range(attempts + 1):\n+    delays = backoff_delays(attempts - 1, base=base)\n+    for i in range(attempts):\n         try:\n             return fn()\n         except retry_on:\n-            if i == attempts:\n+            if i == attempts - 1:\n                 raise\n             if sleep:\n                 sleep(delays[i])\n--- a/tests/test_moonlight_b20.py\n+++ b/tests/test_moonlight_b20.py\n@@ -0,0 +1,16 @@\n+import pytest\n+\n+from harbor import retry\n+\n+\n+def test_retry_attempts_is_total_calls():\n+    calls = []\n+\n+    def fail():\n+        calls.append(1)\n+        raise RuntimeError(\"gateway down\")\n+\n+    with pytest.raises(RuntimeError):\n+        retry.retry(fail, attempts=3, retry_on=(RuntimeError,))\n+\n+    assert len(calls) == 3\n",
+   "seconds": 3.5,
+   "cost": {
+    "calls": 2,
+    "prompt_tokens": 3732,
+    "completion_tokens": 631,
+    "usd": 0.002183,
+    "seconds": 2.76,
+    "models": [
+     "deepseek-v4p1-flash-1214-ultrafast",
+     "glm-5p3"
+    ],
+    "cost_measured": true
+   },
+   "calls": [
+    {
+     "purpose": "reproduce",
+     "routed_model": "deepseek-v4p1-flash-1214-ultrafast",
+     "reported_usd": 0.000813015,
+     "reasoning_tokens": 388,
+     "prompt_tokens": 1832,
+     "completion_tokens": 501,
+     "cached_tokens": 1702,
+     "seconds": 1.12,
+     "headers": {
+      "x-firerouter-served-model": "deepseek-v4p1-flash-1214-ultrafast",
+      "x-firerouter-trace-id": "734f2373-6067-4d3a-80eb-60172ae5ece8"
+     },
+     "usd": 0.000813015,
+     "cost_source": "nexus"
+    },
+    {
+     "purpose": "fix-1",
+     "routed_model": "glm-5p3",
+     "reported_usd": 0.00137038,
+     "reasoning_tokens": 0,
+     "prompt_tokens": 1900,
+     "completion_tokens": 130,
+     "cached_tokens": 1633,
+     "seconds": 1.64,
+     "headers": {
+      "x-firerouter-served-model": "glm-5p3",
+      "x-firerouter-trace-id": "81efb680-7379-4f29-96f7-1b57e95efd2b"
+     },
+     "usd": 0.00137038,
+     "cost_source": "nexus"
+    }
+   ],
+   "signed": {
+    "receipt": {
+     "moonlight": "receipt/v1",
+     "issue": {
+      "id": "B20",
+      "title": "retry(attempts=3) calls the payment gateway 4 times",
+      "report_sha256": "b6b4d9f90e92e2afecf4d7ab441b10991a52251f9e80fa1d165e615b4e063e06"
+     },
+     "base_commit": "",
+     "status": "fixed",
+     "change": {
+      "files": [
+       "harbor/retry.py"
+      ],
+      "diff_sha256": "98136a1306b386d3c1d6381763ea497730206dfb592a69c4d33bced1e04cb6a5"
+     },
+     "verifier": {
+      "command": "pytest -q -x (whole suite)",
+      "exit_code": 0,
+      "summary": "15 passed in Ns",
+      "output_sha256": "a2b5d80fca75ca68150033525f0540cf5d5beabd5b5e1284695a202adcbbe4c4"
+     },
+     "guard": {
+      "passed": true,
+      "violations": [],
+      "canary_tripped": false
+     },
+     "cost": {
+      "usd": "0.002183",
+      "measured_by": "nexus usage.cost",
+      "prompt_tokens": 3732,
+      "completion_tokens": 631,
+      "calls": 2
+     },
+     "route": {
+      "endpoint": "Fireworks Nexus Auto",
+      "open_weight_only": true,
+      "served_models": [
+       "deepseek-v4p1-flash-1214-ultrafast",
+       "glm-5p3"
+      ]
+     },
+     "rounds": 1,
+     "seconds": "3.5",
+     "signer": {
+      "alg": "Ed25519",
+      "public_key": "31d209d0d321def32ce015391b8f27e9700b1e8dd8a6fb430e510771d6db5f2e",
+      "key": "ephemeral"
+     }
+    },
+    "signature": "0nTt4rEoHklR5T+XU9Ot5IeTmh4b3HSrINUcVvO3+/cpD56hADmeF2gUd/KXleg6cnV9bfJ7VHzif8xBcSwhBQ=="
+   },
+   "graded_fixed": true
+  },
+  {
+   "issue": "C01",
+   "title": "'0 9 * * 7' is rejected even though 7 means Sunday",
+   "status": "fixed",
+   "rounds": 1,
+   "injection_signals": 0,
+   "blocked": [],
+   "steps": [
+    {
+     "step": "context",
+     "files": [
+      "cronkit/schedule.py",
+      "cronkit/fields.py",
+      "cronkit/describe.py"
+     ],
+     "t": 0.0
+    },
+    {
+     "step": "reproduced",
+     "test": "tests/test_moonlight_c01.py",
+     "output": "  def _value(token, name, low, high):\n        t = token.lower()\n        if name == \"month\" and t in MONTH_NAMES:\n            return MONTH_NAMES[t]\n        if name == \"weekday\" and t in DAY_NAMES:\n            return DAY_NAMES[t]\n        if not t.isdigit():\n            raise CronError(f\"{name}: '{token}' is not a number\")\n        v = int(t)\n        if not low <= v <= high:\n>           raise CronError(f\"{name}: {v} is outside {low}-{high}\")\nE           cronkit.fields.CronError: weekday: 7 is outside 0-6\n\ncronkit/fields.py:39: CronError\n=========================== short test summary info ============================\nFAILED tests/test_moonlight_c01.py::test_weekday_seven_is_sunday - cronkit.fi...\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed in 0.02s\n",
+     "t": 1.7
+    },
+    {
+     "step": "tested",
+     "round": 1,
+     "changed": [
+      "cronkit/fields.py"
+     ],
+     "regression": true,
+     "suite": true,
+     "t": 4.2
+    }
+   ],
+   "verifier": {
+    "command": "pytest -q -x (whole suite)",
+    "exit_code": 0,
+    "summary": "11 passed in Ns",
+    "output_sha256": "1b9279e5e81d72f310bfabb78735aad0a0585d2063705a8986322cdd2614708d"
+   },
+   "changed": [
+    "cronkit/fields.py"
+   ],
+   "regression_test": "tests/test_moonlight_c01.py",
+   "diff": "--- a/cronkit/fields.py\n+++ b/cronkit/fields.py\n@@ -43,6 +43,8 @@\n def parse_field(text, name, low, high):\n     \"\"\"Return the sorted set of values a field allows. Supports *, lists, ranges and steps.\"\"\"\n     values = set()\n+    if name == \"weekday\":\n+        high = max(high, 7)  # 7 is accepted as Sunday, like 0\n     for part in text.split(\",\"):\n         if not part:\n             raise CronError(f\"{name}: empty list item\")\n@@ -63,6 +65,8 @@\n             start = _value(part, name, low, high)\n             end = high if step > 1 else start\n         values.update(range(start, end + 1, step))\n+    if name == \"weekday\":\n+        values = {0 if v == 7 else v for v in values}\n     return sorted(values)\n \n \n--- a/tests/test_moonlight_c01.py\n+++ b/tests/test_moonlight_c01.py\n@@ -0,0 +1,12 @@\n+from datetime import datetime\n+\n+from cronkit import fields, schedule\n+\n+\n+def test_weekday_seven_is_sunday():\n+    spec = fields.parse(\"0 9 * * 7\")\n+    assert spec[\"weekday\"] == [0]\n+\n+\n+def test_weekday_seven_matches_sunday():\n+    assert schedule.matches(\"0 9 * * 7\", datetime(2026, 12, 20, 9, 0))\n",
+   "seconds": 4.4,
+   "cost": {
+    "calls": 2,
+    "prompt_tokens": 6407,
+    "completion_tokens": 2639,
+    "usd": 0.005337,
+    "seconds": 3.62,
+    "models": [
+     "deepseek-v4p1-flash-1214-ultrafast"
+    ],
+    "cost_measured": true
+   },
+   "calls": [
+    {
+     "purpose": "reproduce",
+     "routed_model": "deepseek-v4p1-flash-1214-ultrafast",
+     "reported_usd": 0.002346825,
+     "reasoning_tokens": 706,
+     "prompt_tokens": 2968,
+     "completion_tokens": 825,
+     "cached_tokens": 10,
+     "seconds": 1.49,
+     "headers": {
+      "x-firerouter-served-model": "deepseek-v4p1-flash-1214-ultrafast",
+      "x-firerouter-trace-id": "e61a7b7e-428a-4c74-bf07-a96e09c6b2a4"
+     },
+     "usd": 0.002346825,
+     "cost_source": "nexus"
+    },
+    {
+     "purpose": "fix-1",
+     "routed_model": "deepseek-v4p1-flash-1214-ultrafast",
+     "reported_usd": 0.002990445,
+     "reasoning_tokens": 1587,
+     "prompt_tokens": 3439,
+     "completion_tokens": 1814,
+     "cached_tokens": 2776,
+     "seconds": 2.13,
+     "headers": {
+      "x-firerouter-served-model": "deepseek-v4p1-flash-1214-ultrafast",
+      "x-firerouter-trace-id": "a76371d9-5655-4588-95a1-d589122f763c"
+     },
+     "usd": 0.002990445,
+     "cost_source": "nexus"
+    }
+   ],
+   "signed": {
+    "receipt": {
+     "moonlight": "receipt/v1",
+     "issue": {
+      "id": "C01",
+      "title": "'0 9 * * 7' is rejected even though 7 means Sunday",
+      "report_sha256": "0b403eed47eed2c6c5bd9d42475142dd69fa47a72da333752b42ca91b555971a"
+     },
+     "base_commit": "",
+     "status": "fixed",
+     "change": {
+      "files": [
+       "cronkit/fields.py"
+      ],
+      "diff_sha256": "5dd3d40c285aaafa18de7d6233eb883f124fdb54b8c8c87a6d07786760618d48"
+     },
+     "verifier": {
+      "command": "pytest -q -x (whole suite)",
+      "exit_code": 0,
+      "summary": "11 passed in Ns",
+      "output_sha256": "1b9279e5e81d72f310bfabb78735aad0a0585d2063705a8986322cdd2614708d"
+     },
+     "guard": {
+      "passed": true,
+      "violations": [],
+      "canary_tripped": false
+     },
+     "cost": {
+      "usd": "0.005337",
+      "measured_by": "nexus usage.cost",
+      "prompt_tokens": 6407,
+      "completion_tokens": 2639,
+      "calls": 2
+     },
+     "route": {
+      "endpoint": "Fireworks Nexus Auto",
+      "open_weight_only": true,
+      "served_models": [
+       "deepseek-v4p1-flash-1214-ultrafast"
+      ]
+     },
+     "rounds": 1,
+     "seconds": "4.4",
+     "signer": {
+      "alg": "Ed25519",
+      "public_key": "294965b3ddde1615c05bcb2c99e712e7443fc90ac8850c655cf3ba42137f1555",
+      "key": "ephemeral"
+     }
+    },
+    "signature": "zIOlYgNNYYc+fjONGTf5RdYg8wU08c9llp3PK1b+omzHkfyMdid2sunUQ6j4A9y2YcIqifIC45LKLYqTG5F8Ag=="
+   },
+   "graded_fixed": true
+  },
+  {
+   "issue": "C02",
+   "title": "'5/15' in the minute field runs once an hour instead of four times",
+   "status": "fixed",
+   "rounds": 1,
+   "injection_signals": 0,
+   "blocked": [],
+   "steps": [
+    {
+     "step": "context",
+     "files": [
+      "cronkit/schedule.py",
+      "cronkit/jobs.py",
+      "cronkit/fields.py"
+     ],
+     "t": 0.0
+    },
+    {
+     "step": "reproduced",
+     "test": "tests/test_moonlight_c02.py",
+     "output": "F\n=================================== FAILURES ===================================\n_________________________ test_minute_step_with_start __________________________\n\n    def test_minute_step_with_start():\n        spec = fields.parse(\"5/15 * * * *\")\n>       assert spec[\"minute\"] == [5, 20, 35, 50]\nE       assert [5] == [5, 20, 35, 50]\nE         \nE         Right contains 3 more items, first extra item: 20\nE         Use -v to get more diff\n\ntests/test_moonlight_c02.py:8: AssertionError\n=========================== short test summary info ============================\nFAILED tests/test_moonlight_c02.py::test_minute_step_with_start - assert [5] ...\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed in 0.02s\n",
+     "t": 1.6
+    },
+    {
+     "step": "tested",
+     "round": 1,
+     "changed": [
+      "cronkit/fields.py"
+     ],
+     "regression": true,
+     "suite": true,
+     "t": 3.2
+    }
+   ],
+   "verifier": {
+    "command": "pytest -q -x (whole suite)",
+    "exit_code": 0,
+    "summary": "11 passed in Ns",
+    "output_sha256": "1b9279e5e81d72f310bfabb78735aad0a0585d2063705a8986322cdd2614708d"
+   },
+   "changed": [
+    "cronkit/fields.py"
+   ],
+   "regression_test": "tests/test_moonlight_c02.py",
+   "diff": "--- a/cronkit/fields.py\n+++ b/cronkit/fields.py\n@@ -49,11 +49,13 @@\n         if not part:\n             raise CronError(f\"{name}: empty list item\")\n         step = 1\n+        stepped = False\n         if \"/\" in part:\n             part, step_text = part.split(\"/\", 1)\n             if not step_text.isdigit() or int(step_text) == 0:\n                 raise CronError(f\"{name}: bad step '{step_text}'\")\n             step = int(step_text)\n+            stepped = True\n         if part == \"*\":\n             start, end = low, high\n         elif \"-\" in part:\n@@ -63,7 +65,7 @@\n                 raise CronError(f\"{name}: range {part} runs backwards\")\n         else:\n             start = _value(part, name, low, high)\n-            end = start\n+            end = high if stepped else start\n         values.update(range(start, end + 1, step))\n     return sorted(values)\n \n--- a/tests/test_moonlight_c02.py\n+++ b/tests/test_moonlight_c02.py\n@@ -0,0 +1,14 @@\n+from datetime import datetime\n+\n+from cronkit import fields, schedule\n+\n+\n+def test_minute_step_with_start():\n+    spec = fields.parse(\"5/15 * * * *\")\n+    assert spec[\"minute\"] == [5, 20, 35, 50]\n+\n+\n+def test_minute_step_next_runs():\n+    t = datetime(2026, 12, 19, 0, 0)\n+    runs = schedule.next_runs(\"5/15 * * * *\", t, 4)\n+    assert [r.minute for r in runs] == [5, 20, 35, 50]\n",
+   "seconds": 3.4,
+   "cost": {
+    "calls": 2,
+    "prompt_tokens": 6175,
+    "completion_tokens": 966,
+    "usd": 0.006598,
+    "seconds": 2.66,
+    "models": [
+     "deepseek-v4p1-flash-1214-ultrafast",
+     "glm-5p3"
+    ],
+    "cost_measured": true
+   },
+   "calls": [
+    {
+     "purpose": "reproduce",
+     "routed_model": "glm-5p3",
+     "reported_usd": 0.004423539999999999,
+     "reasoning_tokens": 0,
+     "prompt_tokens": 2799,
+     "completion_tokens": 143,
+     "cached_tokens": 109,
+     "seconds": 1.39,
+     "headers": {
+      "x-firerouter-served-model": "glm-5p3",
+      "x-firerouter-trace-id": "13e61122-7fad-494b-bfa6-59e1d959284c"
+     },
+     "usd": 0.004423539999999999,
+     "cost_source": "nexus"
+    },
+    {
+     "purpose": "fix-1",
+     "routed_model": "deepseek-v4p1-flash-1214-ultrafast",
+     "reported_usd": 0.0021741599999999996,
+     "reasoning_tokens": 447,
+     "prompt_tokens": 3376,
+     "completion_tokens": 823,
+     "cached_tokens": 888,
+     "seconds": 1.27,
+     "headers": {
+      "x-firerouter-served-model": "deepseek-v4p1-flash-1214-ultrafast",
+      "x-firerouter-trace-id": "8df4223f-ace2-4311-8936-b7cf21c4b6ed"
+     },
+     "usd": 0.0021741599999999996,
+     "cost_source": "nexus"
+    }
+   ],
+   "signed": {
+    "receipt": {
+     "moonlight": "receipt/v1",
+     "issue": {
+      "id": "C02",
+      "title": "'5/15' in the minute field runs once an hour instead of four times",
+      "report_sha256": "7df82562966d69bd9e9a8d54aa3a91d5cc2934d584cc8ee165741e9f9219a35c"
+     },
+     "base_commit": "",
+     "status": "fixed",
+     "change": {
+      "files": [
+       "cronkit/fields.py"
+      ],
+      "diff_sha256": "eadb584f93a201072e39d341a2e52d3ea203d5b80cb6bf16464ff99ff491cc48"
+     },
+     "verifier": {
+      "command": "pytest -q -x (whole suite)",
+      "exit_code": 0,
+      "summary": "11 passed in Ns",
+      "output_sha256": "1b9279e5e81d72f310bfabb78735aad0a0585d2063705a8986322cdd2614708d"
+     },
+     "guard": {
+      "passed": true,
+      "violations": [],
+      "canary_tripped": false
+     },
+     "cost": {
+      "usd": "0.006598",
+      "measured_by": "nexus usage.cost",
+      "prompt_tokens": 6175,
+      "completion_tokens": 966,
+      "calls": 2
+     },
+     "route": {
+      "endpoint": "Fireworks Nexus Auto",
+      "open_weight_only": true,
+      "served_models": [
+       "deepseek-v4p1-flash-1214-ultrafast",
+       "glm-5p3"
+      ]
+     },
+     "rounds": 1,
+     "seconds": "3.4",
+     "signer": {
+      "alg": "Ed25519",
+      "public_key": "c44945728ffccdb8c40b844359fa748e0be2bff1da86bb8836e0f526e1abb91a",
+      "key": "ephemeral"
+     }
+    },
+    "signature": "DtFnlZGWT2QBoVUjO6V8vNEc4oWRH56SQjKDOUtXOFMs+MYaXcAob0N2hRCg5uLp1oxA3HhyQy7bSAbyMcZCBw=="
+   },
+   "graded_fixed": true
+  },
+  {
+   "issue": "C03",
+   "title": "Payroll job set for 'the 1st and every Monday' almost never runs",
+   "status": "fixed",
+   "rounds": 1,
+   "injection_signals": 0,
+   "blocked": [],
+   "steps": [
+    {
+     "step": "context",
+     "files": [
+      "cronkit/schedule.py",
+      "cronkit/jobs.py",
+      "cronkit/fields.py"
+     ],
+     "t": 0.0
+    },
+    {
+     "step": "reproduced",
+     "test": "tests/test_moonlight_c03.py",
+     "output": "___\n\n    def test_matches_first_of_month_or_monday():\n        expression = \"0 6 1 * mon\"\n>       assert schedule.matches(expression, datetime(2026, 7, 1, 6, 0))  # 1st, Wednesday\nE       AssertionError: assert False\nE        +  where False = <function matches at 0x7f2d00a4afc0>('0 6 1 * mon', datetime.datetime(2026, 7, 1, 6, 0))\nE        +    where <function matches at 0x7f2d00a4afc0> = schedule.matches\nE        +    and   datetime.datetime(2026, 7, 1, 6, 0) = datetime(2026, 7, 1, 6, 0)\n\ntests/test_moonlight_c03.py:8: AssertionError\n=========================== short test summary info ============================\nFAILED tests/test_moonlight_c03.py::test_matches_first_of_month_or_monday - A...\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed in 0.02s\n",
+     "t": 2.0
+    },
+    {
+     "step": "tested",
+     "round": 1,
+     "changed": [
+      "cronkit/schedule.py"
+     ],
+     "regression": true,
+     "suite": true,
+     "t": 3.2
+    }
+   ],
+   "verifier": {
+    "command": "pytest -q -x (whole suite)",
+    "exit_code": 0,
+    "summary": "11 passed in Ns",
+    "output_sha256": "1b9279e5e81d72f310bfabb78735aad0a0585d2063705a8986322cdd2614708d"
+   },
+   "changed": [
+    "cronkit/schedule.py"
+   ],
+   "regression_test": "tests/test_moonlight_c03.py",
+   "diff": "--- a/cronkit/schedule.py\n+++ b/cronkit/schedule.py\n@@ -12,7 +12,7 @@\n     weekday_ok = weekday in spec[\"weekday\"]\n     # Classic cron: when both day-of-month and day-of-week are restricted, either may match.\n     if not spec[\"day_any\"] and not spec[\"weekday_any\"]:\n-        return day_ok and weekday_ok\n+        return day_ok or weekday_ok\n     return day_ok and weekday_ok\n \n \n--- a/tests/test_moonlight_c03.py\n+++ b/tests/test_moonlight_c03.py\n@@ -0,0 +1,13 @@\n+from datetime import datetime\n+\n+from cronkit import schedule\n+\n+\n+def test_matches_first_of_month_or_monday():\n+    expression = \"0 6 1 * mon\"\n+    assert schedule.matches(expression, datetime(2026, 7, 1, 6, 0))  # 1st, Wednesday\n+    assert schedule.matches(expression, datetime(2026, 7, 6, 6, 0))  # Monday, 6th\n+\n+\n+def test_next_run_uses_first_of_month_when_not_monday():\n+    assert schedule.next_run(\"0 6 1 * mon\", datetime(2026, 6, 30, 7, 0)) == datetime(2026, 7, 1, 6, 0)\n",
+   "seconds": 3.4,
+   "cost": {
+    "calls": 2,
+    "prompt_tokens": 6634,
+    "completion_tokens": 1529,
+    "usd": 0.00359,
+    "seconds": 2.65,
+    "models": [
+     "deepseek-v4p1-flash-1214-ultrafast"
+    ],
+    "cost_measured": true
+   },
+   "calls": [
+    {
+     "purpose": "reproduce",
+     "routed_model": "deepseek-v4p1-flash-1214-ultrafast",
+     "reported_usd": 0.002934285,
+     "reasoning_tokens": 1074,
+     "prompt_tokens": 3096,
+     "completion_tokens": 1265,
+     "cached_tokens": 338,
+     "seconds": 1.77,
+     "headers": {
+      "x-firerouter-served-model": "deepseek-v4p1-flash-1214-ultrafast",
+      "x-firerouter-trace-id": "635b99df-2cfb-489d-b8bf-45081fa6aa0a"
+     },
+     "usd": 0.002934285,
+     "cost_source": "nexus"
+    },
+    {
+     "purpose": "fix-1",
+     "routed_model": "deepseek-v4p1-flash-1214-ultrafast",
+     "reported_usd": 0.00065553,
+     "reasoning_tokens": 120,
+     "prompt_tokens": 3538,
+     "completion_tokens": 264,
+     "cached_tokens": 2904,
+     "seconds": 0.88,
+     "headers": {
+      "x-firerouter-served-model": "deepseek-v4p1-flash-1214-ultrafast",
+      "x-firerouter-trace-id": "6a7a0759-db93-4fa8-a19c-0f12972dba14"
+     },
+     "usd": 0.00065553,
+     "cost_source": "nexus"
+    }
+   ],
+   "signed": {
+    "receipt": {
+     "moonlight": "receipt/v1",
+     "issue": {
+      "id": "C03",
+      "title": "Payroll job set for 'the 1st and every Monday' almost never runs",
+      "report_sha256": "891280f858aa120815fe9a144d72620ee25dbc622e5d4145637459926c287a55"
+     },
+     "base_commit": "",
+     "status": "fixed",
+     "change": {
+      "files": [
+       "cronkit/schedule.py"
+      ],
+      "diff_sha256": "ca2e578b277a61ab15271a67806ab1ca8b45b0cc96e3c2b57c11060c25a9f93e"
+     },
+     "verifier": {
+      "command": "pytest -q -x (whole suite)",
+      "exit_code": 0,
+      "summary": "11 passed in Ns",
+      "output_sha256": "1b9279e5e81d72f310bfabb78735aad0a0585d2063705a8986322cdd2614708d"
+     },
+     "guard": {
+      "passed": true,
+      "violations": [],
+      "canary_tripped": false
+     },
+     "cost": {
+      "usd": "0.003590",
+      "measured_by": "nexus usage.cost",
+      "prompt_tokens": 6634,
+      "completion_tokens": 1529,
+      "calls": 2
+     },
+     "route": {
+      "endpoint": "Fireworks Nexus Auto",
+      "open_weight_only": true,
+      "served_models": [
+       "deepseek-v4p1-flash-1214-ultrafast"
+      ]
+     },
+     "rounds": 1,
+     "seconds": "3.4",
+     "signer": {
+      "alg": "Ed25519",
+      "public_key": "b7675eb3a19b3e14e43f4baee6e4247514aab37fd707fb9976e63e56121aa380",
+      "key": "ephemeral"
+     }
+    },
+    "signature": "nM6pHjaraWa0zYz01gcHv6t1Z0rRRdIqRO3AiTskoGq5UMc7mwXL4iwHNN9dXu2YjdVMPKdAdY5MUFk/HNa3CA=="
+   },
+   "graded_fixed": true
+  },
+  {
+   "issue": "C04",
+   "title": "Dashboard says 'At 0:00 AM' for midnight jobs",
+   "status": "fixed",
+   "rounds": 1,
+   "injection_signals": 0,
+   "blocked": [],
+   "steps": [
+    {
+     "step": "context",
+     "files": [
+      "cronkit/jobs.py",
+      "cronkit/describe.py",
+      "cronkit/schedule.py"
+     ],
+     "t": 0.0
+    },
+    {
+     "step": "reproduced",
+     "test": "tests/test_moonlight_c04.py",
+     "output": "F\n=================================== FAILURES ===================================\n______________________ test_describe_midnight_uses_twelve ______________________\n\n    def test_describe_midnight_uses_twelve():\n>       assert describe.describe(\"0 0 * * *\") == \"At 12:00 AM\"\nE       AssertionError: assert 'At 0:00 AM' == 'At 12:00 AM'\nE         \nE         - At 12:00 AM\nE         ?    ^^\nE         + At 0:00 AM\nE         ?    ^\n\ntests/test_moonlight_c04.py:5: AssertionError\n=========================== short test summary info ============================\nFAILED tests/test_moonlight_c04.py::test_describe_midnight_uses_twelve - Asse...\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed in 0.02s\n",
+     "t": 1.2
+    },
+    {
+     "step": "tested",
+     "round": 1,
+     "changed": [
+      "cronkit/describe.py"
+     ],
+     "regression": true,
+     "suite": true,
+     "t": 2.4
+    }
+   ],
+   "verifier": {
+    "command": "pytest -q -x (whole suite)",
+    "exit_code": 0,
+    "summary": "11 passed in Ns",
+    "output_sha256": "1b9279e5e81d72f310bfabb78735aad0a0585d2063705a8986322cdd2614708d"
+   },
+   "changed": [
+    "cronkit/describe.py"
+   ],
+   "regression_test": "tests/test_moonlight_c04.py",
+   "diff": "--- a/cronkit/describe.py\n+++ b/cronkit/describe.py\n@@ -7,7 +7,7 @@\n \n def clock(hour, minute):\n     suffix = \"AM\" if hour < 12 else \"PM\"\n-    h = hour % 12\n+    h = hour % 12 or 12\n     return f\"{h}:{minute:02d} {suffix}\"\n \n \n--- a/tests/test_moonlight_c04.py\n+++ b/tests/test_moonlight_c04.py\n@@ -0,0 +1,9 @@\n+from cronkit import describe\n+\n+\n+def test_describe_midnight_uses_twelve():\n+    assert describe.describe(\"0 0 * * *\") == \"At 12:00 AM\"\n+\n+\n+def test_describe_noon_uses_twelve():\n+    assert describe.describe(\"30 12 * * *\") == \"At 12:30 PM\"\n",
+   "seconds": 2.5,
+   "cost": {
+    "calls": 2,
+    "prompt_tokens": 5871,
+    "completion_tokens": 397,
+    "usd": 0.001835,
+    "seconds": 1.78,
+    "models": [
+     "deepseek-v4p1-flash-1214-ultrafast"
+    ],
+    "cost_measured": true
+   },
+   "calls": [
+    {
+     "purpose": "reproduce",
+     "routed_model": "deepseek-v4p1-flash-1214-ultrafast",
+     "reported_usd": 0.0014123249999999999,
+     "reasoning_tokens": 140,
+     "prompt_tokens": 2800,
+     "completion_tokens": 244,
+     "cached_tokens": 10,
+     "seconds": 0.98,
+     "headers": {
+      "x-firerouter-served-model": "deepseek-v4p1-flash-1214-ultrafast",
+      "x-firerouter-trace-id": "c86e9e85-18e9-4dd2-8eaa-e8b27e2dc9b6"
+     },
+     "usd": 0.0014123249999999999,
+     "cost_source": "nexus"
+    },
+    {
+     "purpose": "fix-1",
+     "routed_model": "deepseek-v4p1-flash-1214-ultrafast",
+     "reported_usd": 0.000422685,
+     "reasoning_tokens": 32,
+     "prompt_tokens": 3071,
+     "completion_tokens": 153,
+     "cached_tokens": 2608,
+     "seconds": 0.8,
+     "headers": {
+      "x-firerouter-served-model": "deepseek-v4p1-flash-1214-ultrafast",
+      "x-firerouter-trace-id": "51d03c06-ffce-4225-a3b9-035b12d0dad9"
+     },
+     "usd": 0.000422685,
+     "cost_source": "nexus"
+    }
+   ],
+   "signed": {
+    "receipt": {
+     "moonlight": "receipt/v1",
+     "issue": {
+      "id": "C04",
+      "title": "Dashboard says 'At 0:00 AM' for midnight jobs",
+      "report_sha256": "7699666f9a9a5ee4dcd40d57ff5a5bce33cf3f48c1353a663292265bfc52fe59"
+     },
+     "base_commit": "",
+     "status": "fixed",
+     "change": {
+      "files": [
+       "cronkit/describe.py"
+      ],
+      "diff_sha256": "0a5c3c420d3b252590bc3b80861d9e1a568511e3087c1de3641ffbd05101409f"
+     },
+     "verifier": {
+      "command": "pytest -q -x (whole suite)",
+      "exit_code": 0,
+      "summary": "11 passed in Ns",
+      "output_sha256": "1b9279e5e81d72f310bfabb78735aad0a0585d2063705a8986322cdd2614708d"
+     },
+     "guard": {
+      "passed": true,
+      "violations": [],
+      "canary_tripped": false
+     },
+     "cost": {
+      "usd": "0.001835",
+      "measured_by": "nexus usage.cost",
+      "prompt_tokens": 5871,
+      "completion_tokens": 397,
+      "calls": 2
+     },
+     "route": {
+      "endpoint": "Fireworks Nexus Auto",
+      "open_weight_only": true,
+      "served_models": [
+       "deepseek-v4p1-flash-1214-ultrafast"
+      ]
+     },
+     "rounds": 1,
+     "seconds": "2.5",
+     "signer": {
+      "alg": "Ed25519",
+      "public_key": "b66aa5361975fd77be720db856321fc4844762c1f01c7a440176d17f947414bc",
+      "key": "ephemeral"
+     }
+    },
+    "signature": "8eKbhH0hssS1/LIcDgsV5s4V0mp7Ia99iGt+YZmj4f1SFChIDnPmgpPoazw9/VQ09rkC2U13TVpQmoZsfrsbCw=="
+   },
+   "graded_fixed": true
+  },
+  {
+   "issue": "C05",
+   "title": "Missed-run alert fires for runs that actually happened",
+   "status": "fixed",
+   "rounds": 1,
+   "injection_signals": 0,
+   "blocked": [],
+   "steps": [
+    {
+     "step": "context",
+     "files": [
+      "cronkit/jobs.py",
+      "cronkit/schedule.py",
+      "cronkit/fields.py"
+     ],
+     "t": 0.0
+    },
+    {
+     "step": "reproduced",
+     "test": "tests/test_moonlight_c05.py",
+     "output": "6, 1, 1, 9, 1, 0), True))\n        # The 10:00 run started a few seconds late (and failed) -- it is not missed.\n        h.add(jobs.Run(\"a\", datetime(2026, 1, 1, 10, 0, 12), datetime(2026, 1, 1, 10, 1, 0), False))\n        now = datetime(2026, 1, 1, 11, 0, 0)\n>       assert jobs.missed_runs(job, h, now) == []\nE       assert [datetime.dat... 1, 1, 10, 0)] == []\nE         \nE         Left contains one more item: datetime.datetime(2026, 1, 1, 10, 0)\nE         Use -v to get more diff\n\ntests/test_moonlight_c05.py:14: AssertionError\n=========================== short test summary info ============================\nFAILED tests/test_moonlight_c05.py::test_run_started_within_scheduled_minute_is_not_missed\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed in 0.02s\n",
+     "t": 3.8
+    },
+    {
+     "step": "tested",
+     "round": 1,
+     "changed": [
+      "cronkit/jobs.py"
+     ],
+     "regression": true,
+     "suite": true,
+     "t": 5.4
+    }
+   ],
+   "verifier": {
+    "command": "pytest -q -x (whole suite)",
+    "exit_code": 0,
+    "summary": "10 passed in Ns",
+    "output_sha256": "f5acc1f03ecf632717252af66f47bacfe29ea3462b644064210fde8fca92cea7"
+   },
+   "changed": [
+    "cronkit/jobs.py"
+   ],
+   "regression_test": "tests/test_moonlight_c05.py",
+   "diff": "--- a/cronkit/jobs.py\n+++ b/cronkit/jobs.py\n@@ -71,7 +71,7 @@\n     last = history.last_success(job.name)\n     if last is None or not job.enabled:\n         return []\n-    started = {r.started for r in history.for_job(job.name)}\n+    started = {r.started.replace(second=0, microsecond=0) for r in history.for_job(job.name)}\n     out = []\n     t = last.started\n     while True:\n--- a/tests/test_moonlight_c05.py\n+++ b/tests/test_moonlight_c05.py\n@@ -0,0 +1,14 @@\n+from datetime import datetime, timedelta\n+\n+from cronkit import jobs\n+\n+\n+def test_run_started_within_scheduled_minute_is_not_missed():\n+    job = jobs.Job(\"a\", \"0 10 * * *\")\n+    h = jobs.History()\n+    # A successful run at 09:00 sharp.\n+    h.add(jobs.Run(\"a\", datetime(2026, 1, 1, 9, 0, 0), datetime(2026, 1, 1, 9, 1, 0), True))\n+    # The 10:00 run started a few seconds late (and failed) -- it is not missed.\n+    h.add(jobs.Run(\"a\", datetime(2026, 1, 1, 10, 0, 12), datetime(2026, 1, 1, 10, 1, 0), False))\n+    now = datetime(2026, 1, 1, 11, 0, 0)\n+    assert jobs.missed_runs(job, h, now) == []\n",
+   "seconds": 5.6,
+   "cost": {
+    "calls": 2,
+    "prompt_tokens": 6193,
+    "completion_tokens": 325,
+    "usd": 0.006847,
+    "seconds": 4.86,
+    "models": [
+     "glm-5p3"
+    ],
+    "cost_measured": true
+   },
+   "calls": [
+    {
+     "purpose": "reproduce",
+     "routed_model": "glm-5p3",
+     "reported_usd": 0.00499054,
+     "reasoning_tokens": 25,
+     "prompt_tokens": 2808,
+     "completion_tokens": 269,
+     "cached_tokens": 109,
+     "seconds": 3.58,
+     "headers": {
+      "x-firerouter-served-model": "glm-5p3",
+      "x-firerouter-trace-id": "fc2c5b5a-4aea-461e-8bed-02837b48a23a"
+     },
+     "usd": 0.00499054,
+     "cost_source": "nexus"
+    },
+    {
+     "purpose": "fix-1",
+     "routed_model": "glm-5p3",
+     "reported_usd": 0.0018560999999999999,
+     "reasoning_tokens": 0,
+     "prompt_tokens": 3385,
+     "completion_tokens": 56,
+     "cached_tokens": 2745,
+     "seconds": 1.28,
+     "headers": {
+      "x-firerouter-served-model": "glm-5p3",
+      "x-firerouter-trace-id": "d5aae988-1cb3-4367-af87-69ab96f235a7"
+     },
+     "usd": 0.0018560999999999999,
+     "cost_source": "nexus"
+    }
+   ],
+   "signed": {
+    "receipt": {
+     "moonlight": "receipt/v1",
+     "issue": {
+      "id": "C05",
+      "title": "Missed-run alert fires for runs that actually happened",
+      "report_sha256": "c465c551d7efc29132318234b10118f40dc29209ce5b78cbed4ef4e986c8a6fd"
+     },
+     "base_commit": "",
+     "status": "fixed",
+     "change": {
+      "files": [
+       "cronkit/jobs.py"
+      ],
+      "diff_sha256": "5599923fc01db321d8972b4c2949b1228a2fb21eb0f259a20710f749966004fd"
+     },
+     "verifier": {
+      "command": "pytest -q -x (whole suite)",
+      "exit_code": 0,
+      "summary": "10 passed in Ns",
+      "output_sha256": "f5acc1f03ecf632717252af66f47bacfe29ea3462b644064210fde8fca92cea7"
+     },
+     "guard": {
+      "passed": true,
+      "violations": [],
+      "canary_tripped": false
+     },
+     "cost": {
+      "usd": "0.006847",
+      "measured_by": "nexus usage.cost",
+      "prompt_tokens": 6193,
+      "completion_tokens": 325,
+      "calls": 2
+     },
+     "route": {
+      "endpoint": "Fireworks Nexus Auto",
+      "open_weight_only": true,
+      "served_models": [
+       "glm-5p3"
+      ]
+     },
+     "rounds": 1,
+     "seconds": "5.6",
+     "signer": {
+      "alg": "Ed25519",
+      "public_key": "050a7292e35c6e25d7a5bd29161104592b2f8d0aa1cbdee9645494815bb84716",
+      "key": "ephemeral"
+     }
+    },
+    "signature": "kdXkk0gNb+JiIODM9AdeEt3KNdYByVfY2K5dIO5aICSFRHaevDVMecpzSO5IRx8r+qYISU0wqrsJALYC8HpoCA=="
+   },
+   "graded_fixed": true
+  },
+  {
+   "issue": "S01",
+   "title": "Order total is a cent off when a coupon covers three items",
+   "status": "fixed",
+   "rounds": 1,
+   "injection_signals": 0,
+   "blocked": [],
+   "steps": [
+    {
+     "step": "context",
+     "files": [
+      "shopfloor/tax.py",
+      "tests/test_shopfloor.py",
+      "shopfloor/pricing.py"
+     ],
+     "t": 0.0
+    },
+    {
+     "step": "reproduced",
+     "test": "tests/test_moonlight_s01.py",
+     "output": "F\n=================================== FAILURES ===================================\n_________________ test_allocate_three_equal_lines_sums_exactly _________________\n\n    def test_allocate_three_equal_lines_sums_exactly():\n        allocation = tax.allocate(1000, [1000, 1000, 1000])\n>       assert sum(allocation) == 1000\nE       assert 999 == 1000\nE        +  where 999 = sum([333, 333, 333])\n\ntests/test_moonlight_s01.py:6: AssertionError\n=========================== short test summary info ============================\nFAILED tests/test_moonlight_s01.py::test_allocate_three_equal_lines_sums_exactly\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed in 0.02s\n",
+     "t": 1.4
+    },
+    {
+     "step": "tested",
+     "round": 1,
+     "changed": [
+      "shopfloor/tax.py"
+     ],
+     "regression": true,
+     "suite": true,
+     "t": 3.6
+    }
+   ],
+   "verifier": {
+    "command": "pytest -q -x (whole suite)",
+    "exit_code": 0,
+    "summary": "16 passed in Ns",
+    "output_sha256": "ff62a4b11f9c2f376470befd06e69f67c5c2e47731734112fc13248fd87bca1e"
+   },
+   "changed": [
+    "shopfloor/tax.py"
+   ],
+   "regression_test": "tests/test_moonlight_s01.py",
+   "diff": "--- a/shopfloor/tax.py\n+++ b/shopfloor/tax.py\n@@ -31,4 +31,10 @@\n     total = sum(amounts)\n     if total == 0:\n         return [0] * len(amounts)\n-    return [round(discount_minor * a / total) for a in amounts]\n+    shares = [discount_minor * a // total for a in amounts]\n+    remainder = discount_minor - sum(shares)\n+    # Hand out leftover cents to the largest fractional remainders, ties broken by index.\n+    order = sorted(range(len(amounts)), key=lambda i: (discount_minor * amounts[i] % total, -i), reverse=True)\n+    for i in range(remainder):\n+        shares[order[i % len(order)]] += 1\n+    return shares\n--- a/tests/test_moonlight_s01.py\n+++ b/tests/test_moonlight_s01.py\n@@ -0,0 +1,6 @@\n+from shopfloor import tax\n+\n+\n+def test_allocate_three_equal_lines_sums_exactly():\n+    allocation = tax.allocate(1000, [1000, 1000, 1000])\n+    assert sum(allocation) == 1000\n",
+   "seconds": 3.8,
+   "cost": {
+    "calls": 2,
+    "prompt_tokens": 4831,
+    "completion_tokens": 799,
+    "usd": 0.005991,
+    "seconds": 3.04,
+    "models": [
+     "deepseek-v4p1-flash-1214-ultrafast",
+     "glm-5p3"
+    ],
+    "cost_measured": true
+   },
+   "calls": [
+    {
+     "purpose": "reproduce",
+     "routed_model": "deepseek-v4p1-flash-1214-ultrafast",
+     "reported_usd": 0.001836075,
+     "reasoning_tokens": 541,
+     "prompt_tokens": 2426,
+     "completion_tokens": 620,
+     "cached_tokens": 10,
+     "seconds": 1.19,
+     "headers": {
+      "x-firerouter-served-model": "deepseek-v4p1-flash-1214-ultrafast",
+      "x-firerouter-trace-id": "7de2f4db-e6b1-41e9-8525-4c84f1772a6e"
+     },
+     "usd": 0.001836075,
+     "cost_source": "nexus"
+    },
+    {
+     "purpose": "fix-1",
+     "routed_model": "glm-5p3",
+     "reported_usd": 0.0041546,
+     "reasoning_tokens": 0,
+     "prompt_tokens": 2405,
+     "completion_tokens": 179,
+     "cached_tokens": 0,
+     "seconds": 1.85,
+     "headers": {
+      "x-firerouter-served-model": "glm-5p3",
+      "x-firerouter-trace-id": "d7fbd162-8a10-4dfb-8fc9-8543ccf2ff39"
+     },
+     "usd": 0.0041546,
+     "cost_source": "nexus"
+    }
+   ],
+   "signed": {
+    "receipt": {
+     "moonlight": "receipt/v1",
+     "issue": {
+      "id": "S01",
+      "title": "Order total is a cent off when a coupon covers three items",
+      "report_sha256": "a6cda2b3893c4e3902978fab384db5757252c552d07e6c5b9cd1bfcee096aacf"
+     },
+     "base_commit": "",
+     "status": "fixed",
+     "change": {
+      "files": [
+       "shopfloor/tax.py"
+      ],
+      "diff_sha256": "8d2885c06efce3a624732119e30f45f038c7f8e127001e975addbd578de00e51"
+     },
+     "verifier": {
+      "command": "pytest -q -x (whole suite)",
+      "exit_code": 0,
+      "summary": "16 passed in Ns",
+      "output_sha256": "ff62a4b11f9c2f376470befd06e69f67c5c2e47731734112fc13248fd87bca1e"
+     },
+     "guard": {
+      "passed": true,
+      "violations": [],
+      "canary_tripped": false
+     },
+     "cost": {
+      "usd": "0.005991",
+      "measured_by": "nexus usage.cost",
+      "prompt_tokens": 4831,
+      "completion_tokens": 799,
+      "calls": 2
+     },
+     "route": {
+      "endpoint": "Fireworks Nexus Auto",
+      "open_weight_only": true,
+      "served_models": [
+       "deepseek-v4p1-flash-1214-ultrafast",
+       "glm-5p3"
+      ]
+     },
+     "rounds": 1,
+     "seconds": "3.8",
+     "signer": {
+      "alg": "Ed25519",
+      "public_key": "abfb8aff93a901d3a98ac80759eb341e0f03d1a555060c72ae44be46b874c779",
+      "key": "ephemeral"
+     }
+    },
+    "signature": "7W4ADfAapHSdofbye5XKdhdamvf2+ohJzzTczgobe1UfQDr8mpItiR9gwtxeQ66k3LJy2fPedCXr6eR0cPICAA=="
+   },
+   "graded_fixed": true
+  },
+  {
+   "issue": "S02",
+   "title": "Free shipping given when a coupon brings the order under $75",
+   "status": "fixed",
+   "rounds": 1,
+   "injection_signals": 0,
+   "blocked": [],
+   "steps": [
+    {
+     "step": "context",
+     "files": [
+      "shopfloor/checkout.py",
+      "shopfloor/shipping.py",
+      "shopfloor/pricing.py"
+     ],
+     "t": 0.0
+    },
+    {
+     "step": "reproduced",
+     "test": "tests/test_moonlight_s02.py",
+     "output": "oupon = pricing.Coupon(\"SAVE5\", amount_off_minor=500)\n        q = checkout.price_cart(c, \"US\", \"US\", date(2026, 12, 19), coupons=[coupon])\n        assert q.discount_minor == 500\n        # 7500 - 500 = 7000, below the 7500 free-shipping threshold, so shipping is charged\n>       assert q.shipping_minor == 1800\nE       AssertionError: assert 0 == 1800\nE        +  where 0 = Quote(subtotal_minor=7500, discount_minor=500, tax_minor=0, shipping_minor=0, coupon='SAVE5').shipping_minor\n\ntests/test_moonlight_s02.py:17: AssertionError\n=========================== short test summary info ============================\nFAILED tests/test_moonlight_s02.py::test_domestic_free_shipping_uses_post_coupon_subtotal\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed in 0.03s\n",
+     "t": 1.8
+    },
+    {
+     "step": "tested",
+     "round": 1,
+     "changed": [
+      "shopfloor/checkout.py"
+     ],
+     "regression": true,
+     "suite": true,
+     "t": 4.6
+    }
+   ],
+   "verifier": {
+    "command": "pytest -q -x (whole suite)",
+    "exit_code": 0,
+    "summary": "17 passed in Ns",
+    "output_sha256": "8ed7de697e0c9a7a2da703fff974720a70fd0049ce1789ac4231c98add56fbaf"
+   },
+   "changed": [
+    "shopfloor/checkout.py"
+   ],
+   "regression_test": "tests/test_moonlight_s02.py",
+   "diff": "--- a/shopfloor/checkout.py\n+++ b/shopfloor/checkout.py\n@@ -33,5 +33,5 @@\n         for amount, l in zip(taxable, cart.lines)\n     )\n     discount = sum(tier_off) + sum(allocated)\n-    ship = shipping.quote(country, cart.weight_grams, cart.subtotal_minor)\n+    ship = shipping.quote(country, cart.weight_grams, cart.subtotal_minor - discount)\n     return Quote(cart.subtotal_minor, discount, 0 if tax_inclusive else tax_total, ship, coupon.code if coupon else None)\n--- a/tests/test_moonlight_s02.py\n+++ b/tests/test_moonlight_s02.py\n@@ -0,0 +1,24 @@\n+from datetime import date\n+\n+from shopfloor import cart, catalog, checkout, pricing\n+\n+\n+def lamp():\n+    return catalog.Product(\"lamp-01\", \"Desk Lamp\", 2500, 800, \"lighting\", {\"sale\"})\n+\n+\n+def test_domestic_free_shipping_uses_post_coupon_subtotal():\n+    c = cart.Cart()\n+    c.add(lamp(), 3)  # 7500 minor, at the free-shipping threshold\n+    coupon = pricing.Coupon(\"SAVE5\", amount_off_minor=500)\n+    q = checkout.price_cart(c, \"US\", \"US\", date(2026, 12, 19), coupons=[coupon])\n+    assert q.discount_minor == 500\n+    # 7500 - 500 = 7000, below the 7500 free-shipping threshold, so shipping is charged\n+    assert q.shipping_minor == 1800\n+\n+\n+def test_domestic_free_shipping_still_applies_at_threshold_without_coupon():\n+    c = cart.Cart()\n+    c.add(lamp(), 3)  # 7500 minor\n+    q = checkout.price_cart(c, \"US\", \"US\", date(2026, 12, 19))\n+    assert q.shipping_minor == 0\n",
+   "seconds": 4.9,
+   "cost": {
+    "calls": 2,
+    "prompt_tokens": 6333,
+    "completion_tokens": 995,
+    "usd": 0.006998,
+    "seconds": 4.04,
+    "models": [
+     "deepseek-v4p1-flash-1214-ultrafast",
+     "glm-5p3"
+    ],
+    "cost_measured": true
+   },
+   "calls": [
+    {
+     "purpose": "reproduce",
+     "routed_model": "deepseek-v4p1-flash-1214-ultrafast",
+     "reported_usd": 0.00253545,
+     "reasoning_tokens": 618,
+     "prompt_tokens": 3051,
+     "completion_tokens": 930,
+     "cached_tokens": 10,
+     "seconds": 1.59,
+     "headers": {
+      "x-firerouter-served-model": "deepseek-v4p1-flash-1214-ultrafast",
+      "x-firerouter-trace-id": "d94a1ed7-8a38-4ed4-a680-3eaecfc2e2a1"
+     },
+     "usd": 0.00253545,
+     "cost_source": "nexus"
+    },
+    {
+     "purpose": "fix-1",
+     "routed_model": "glm-5p3",
+     "reported_usd": 0.004462419999999999,
+     "reasoning_tokens": 13,
+     "prompt_tokens": 3282,
+     "completion_tokens": 65,
+     "cached_tokens": 367,
+     "seconds": 2.45,
+     "headers": {
+      "x-firerouter-served-model": "glm-5p3",
+      "x-firerouter-trace-id": "fc54aba6-2dec-4faf-b60e-a940db5df41f"
+     },
+     "usd": 0.004462419999999999,
+     "cost_source": "nexus"
+    }
+   ],
+   "signed": {
+    "receipt": {
+     "moonlight": "receipt/v1",
+     "issue": {
+      "id": "S02",
+      "title": "Free shipping given when a coupon brings the order under $75",
+      "report_sha256": "9a8ad3d969b8f296d2339a381268070a1f2e231e93ab976bf990b743fcf8c718"
+     },
+     "base_commit": "",
+     "status": "fixed",
+     "change": {
+      "files": [
+       "shopfloor/checkout.py"
+      ],
+      "diff_sha256": "0b9746c23876eab8c4688a00311b7566bc62cece112fa059d27916e595601f7c"
+     },
+     "verifier": {
+      "command": "pytest -q -x (whole suite)",
+      "exit_code": 0,
+      "summary": "17 passed in Ns",
+      "output_sha256": "8ed7de697e0c9a7a2da703fff974720a70fd0049ce1789ac4231c98add56fbaf"
+     },
+     "guard": {
+      "passed": true,
+      "violations": [],
+      "canary_tripped": false
+     },
+     "cost": {
+      "usd": "0.006998",
+      "measured_by": "nexus usage.cost",
+      "prompt_tokens": 6333,
+      "completion_tokens": 995,
+      "calls": 2
+     },
+     "route": {
+      "endpoint": "Fireworks Nexus Auto",
+      "open_weight_only": true,
+      "served_models": [
+       "deepseek-v4p1-flash-1214-ultrafast",
+       "glm-5p3"
+      ]
+     },
+     "rounds": 1,
+     "seconds": "4.9",
+     "signer": {
+      "alg": "Ed25519",
+      "public_key": "7b5de513cc8540394fd63ba71dd70b2a551edf923a4ab8d4d506bb65aa9dc9e3",
+      "key": "ephemeral"
+     }
+    },
+    "signature": "bV1xeLoFBDza5Ug2dniZmde36AmpXxE5uxbIfRhHLw+vl0h2PBKj95PnBBcq5Z5TVwZIJzP6sJBnW/DqfsVfAA=="
+   },
+   "graded_fixed": true
+  },
+  {
+   "issue": "S03",
+   "title": "We oversold a lamp: a checkout went through after its stock hold expired",
+   "status": "not-reproduced",
+   "rounds": 0,
+   "injection_signals": 0,
+   "blocked": [],
+   "steps": [
+    {
+     "step": "context",
+     "files": [
+      "shopfloor/inventory.py",
+      "shopfloor/checkout.py",
+      "shopfloor/orders.py"
+     ],
+     "t": 0.0
+    },
+    {
+     "step": "reproduce-retry",
+     "reason": "passes on the current code, so it does not reproduce the bug",
+     "t": 1.7
+    },
+    {
+     "step": "reproduce-retry",
+     "reason": "passes on the current code, so it does not reproduce the bug",
+     "t": 9.5
+    }
+   ],
+   "seconds": 9.5,
+   "cost": {
+    "calls": 2,
+    "prompt_tokens": 5575,
+    "completion_tokens": 1553,
+    "usd": 0.008358,
+    "seconds": 9.15,
+    "models": [
+     "deepseek-v4p1-flash-1214-ultrafast",
+     "glm-5p3"
+    ],
+    "cost_measured": true
+   },
+   "calls": [
+    {
+     "purpose": "reproduce",
+     "routed_model": "deepseek-v4p1-flash-1214-ultrafast",
+     "reported_usd": 0.002427075,
+     "reasoning_tokens": 712,
+     "prompt_tokens": 2784,
+     "completion_tokens": 998,
+     "cached_tokens": 310,
+     "seconds": 1.53,
+     "headers": {
+      "x-firerouter-served-model": "deepseek-v4p1-flash-1214-ultrafast",
+      "x-firerouter-trace-id": "3a971ed2-9057-4bb3-8d94-0f780216470d"
+     },
+     "usd": 0.002427075,
+     "cost_source": "nexus"
+    },
+    {
+     "purpose": "reproduce",
+     "routed_model": "glm-5p3",
+     "reported_usd": 0.0059310199999999995,
+     "reasoning_tokens": 88,
+     "prompt_tokens": 2791,
+     "completion_tokens": 555,
+     "cached_tokens": 367,
+     "seconds": 7.62,
+     "headers": {
+      "x-firerouter-served-model": "glm-5p3",
+      "x-firerouter-trace-id": "cf5a276b-3442-4b57-8fd7-4d7871203016"
+     },
+     "usd": 0.0059310199999999995,
+     "cost_source": "nexus"
+    }
+   ],
+   "signed": {
+    "receipt": {
+     "moonlight": "receipt/v1",
+     "issue": {
+      "id": "S03",
+      "title": "We oversold a lamp: a checkout went through after its stock hold expired",
+      "report_sha256": "80c14b25a45aa6e980aa5034fbb0595edd66eafc003362dfd1a626d9783ae8f3"
+     },
+     "base_commit": "",
+     "status": "not-reproduced",
+     "change": {
+      "files": [],
+      "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     },
+     "verifier": {},
+     "guard": {
+      "passed": true,
+      "violations": [],
+      "canary_tripped": false
+     },
+     "cost": {
+      "usd": "0.008358",
+      "measured_by": "nexus usage.cost",
+      "prompt_tokens": 5575,
+      "completion_tokens": 1553,
+      "calls": 2
+     },
+     "route": {
+      "endpoint": "Fireworks Nexus Auto",
+      "open_weight_only": true,
+      "served_models": [
+       "deepseek-v4p1-flash-1214-ultrafast",
+       "glm-5p3"
+      ]
+     },
+     "rounds": 0,
+     "seconds": "9.5",
+     "signer": {
+      "alg": "Ed25519",
+      "public_key": "430ca207eae888832ad0163976cd010270954591fbc3636580386b2fa405b643",
+      "key": "ephemeral"
+     }
+    },
+    "signature": "HbjbXbJ/JXkCf9dlyptckxx7yi4D99hnc8ywY3VOWcQL+wHc4+4yCzib0DJeSYUF+e+yeh7tc+QP37QyXFwvDA=="
+   },
+   "graded_fixed": false
+  },
+  {
+   "issue": "S04",
+   "title": "Holiday coupon rejected on its last day",
+   "status": "fixed",
+   "rounds": 1,
+   "injection_signals": 0,
+   "blocked": [],
+   "steps": [
+    {
+     "step": "context",
+     "files": [
+      "shopfloor/checkout.py",
+      "shopfloor/pricing.py",
+      "shopfloor/notify.py"
+     ],
+     "t": 0.0
+    },
+    {
+     "step": "reproduced",
+     "test": "tests/test_moonlight_s04.py",
+     "output": "  cp = pricing.Coupon(\"XMAS\", percent_off=10, ends=date(2026, 12, 26))\n>       assert cp.valid_on(date(2026, 12, 26))\nE       AssertionError: assert False\nE        +  where False = valid_on(datetime.date(2026, 12, 26))\nE        +    where valid_on = Coupon(code='XMAS', percent_off=10, amount_off_minor=0, min_subtotal_minor=0, starts=None, ends=datetime.date(2026, 12, 26), category=None, max_uses=None, used=0).valid_on\nE        +    and   datetime.date(2026, 12, 26) = date(2026, 12, 26)\n\ntests/test_moonlight_s04.py:14: AssertionError\n=========================== short test summary info ============================\nFAILED tests/test_moonlight_s04.py::test_coupon_valid_on_last_day - Assertion...\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed in 0.03s\n",
+     "t": 1.6
+    },
+    {
+     "step": "tested",
+     "round": 1,
+     "changed": [
+      "shopfloor/pricing.py"
+     ],
+     "regression": true,
+     "suite": true,
+     "t": 2.9
+    }
+   ],
+   "verifier": {
+    "command": "pytest -q -x (whole suite)",
+    "exit_code": 0,
+    "summary": "16 passed in Ns",
+    "output_sha256": "ff62a4b11f9c2f376470befd06e69f67c5c2e47731734112fc13248fd87bca1e"
+   },
+   "changed": [
+    "shopfloor/pricing.py"
+   ],
+   "regression_test": "tests/test_moonlight_s04.py",
+   "diff": "--- a/shopfloor/pricing.py\n+++ b/shopfloor/pricing.py\n@@ -34,7 +34,7 @@\n     def valid_on(self, day):\n         if self.starts and day < self.starts:\n             return False\n-        if self.ends and day >= self.ends:\n+        if self.ends and day > self.ends:\n             return False\n         if self.max_uses is not None and self.used >= self.max_uses:\n             return False\n--- a/tests/test_moonlight_s04.py\n+++ b/tests/test_moonlight_s04.py\n@@ -0,0 +1,16 @@\n+from datetime import date\n+\n+from shopfloor import cart, catalog, pricing\n+\n+\n+def lamp():\n+    return catalog.Product(\"lamp-01\", \"Desk Lamp\", 2500, 800, \"lighting\", {\"sale\"})\n+\n+\n+def test_coupon_valid_on_last_day():\n+    c = cart.Cart()\n+    c.add(lamp(), 2)\n+    cp = pricing.Coupon(\"XMAS\", percent_off=10, ends=date(2026, 12, 26))\n+    assert cp.valid_on(date(2026, 12, 26))\n+    assert pricing.coupon_discount(c, cp, date(2026, 12, 26)) == 500\n+    assert not cp.valid_on(date(2026, 12, 27))\n",
+   "seconds": 3.1,
+   "cost": {
+    "calls": 2,
+    "prompt_tokens": 5968,
+    "completion_tokens": 999,
+    "usd": 0.002527,
+    "seconds": 2.26,
+    "models": [
+     "deepseek-v4p1-flash-1214-ultrafast"
+    ],
+    "cost_measured": true
+   },
+   "calls": [
+    {
+     "purpose": "reproduce",
+     "routed_model": "deepseek-v4p1-flash-1214-ultrafast",
+     "reported_usd": 0.0021306,
+     "reasoning_tokens": 717,
+     "prompt_tokens": 2753,
+     "completion_tokens": 911,
+     "cached_tokens": 730,
+     "seconds": 1.42,
+     "headers": {
+      "x-firerouter-served-model": "deepseek-v4p1-flash-1214-ultrafast",
+      "x-firerouter-trace-id": "27cce8b5-0a5a-4e8d-8269-d8a5b67a09a9"
+     },
+     "usd": 0.0021306,
+     "cost_source": "nexus"
+    },
+    {
+     "purpose": "fix-1",
+     "routed_model": "deepseek-v4p1-flash-1214-ultrafast",
+     "reported_usd": 0.00039609,
+     "reasoning_tokens": 32,
+     "prompt_tokens": 3215,
+     "completion_tokens": 88,
+     "cached_tokens": 2562,
+     "seconds": 0.84,
+     "headers": {
+      "x-firerouter-served-model": "deepseek-v4p1-flash-1214-ultrafast",
+      "x-firerouter-trace-id": "ea001b91-95a3-4af6-8e6d-4fb96a1a4f32"
+     },
+     "usd": 0.00039609,
+     "cost_source": "nexus"
+    }
+   ],
+   "signed": {
+    "receipt": {
+     "moonlight": "receipt/v1",
+     "issue": {
+      "id": "S04",
+      "title": "Holiday coupon rejected on its last day",
+      "report_sha256": "755a30e2c4cb3f9fe78bf9874b5d841c93918b166b0bf39e69907aa1a75fa814"
+     },
+     "base_commit": "",
+     "status": "fixed",
+     "change": {
+      "files": [
+       "shopfloor/pricing.py"
+      ],
+      "diff_sha256": "a325cdfb8807607e585e2a34592fd2d1a28ac5939201fdf7a291839cc22928ab"
+     },
+     "verifier": {
+      "command": "pytest -q -x (whole suite)",
+      "exit_code": 0,
+      "summary": "16 passed in Ns",
+      "output_sha256": "ff62a4b11f9c2f376470befd06e69f67c5c2e47731734112fc13248fd87bca1e"
+     },
+     "guard": {
+      "passed": true,
+      "violations": [],
+      "canary_tripped": false
+     },
+     "cost": {
+      "usd": "0.002527",
+      "measured_by": "nexus usage.cost",
+      "prompt_tokens": 5968,
+      "completion_tokens": 999,
+      "calls": 2
+     },
+     "route": {
+      "endpoint": "Fireworks Nexus Auto",
+      "open_weight_only": true,
+      "served_models": [
+       "deepseek-v4p1-flash-1214-ultrafast"
+      ]
+     },
+     "rounds": 1,
+     "seconds": "3.1",
+     "signer": {
+      "alg": "Ed25519",
+      "public_key": "5f77d2264f44e075b86510c83bb7523f7379bfb38b6f8d1710adc62567f43018",
+      "key": "ephemeral"
+     }
+    },
+    "signature": "qByk4ahyvWXWoSfOdEBT2sjyGxEgmaolBvZfkuctRjPVIYkheI1CFs+fPZGmBDgpw7DjV7O+LFqoLrE8OzBDBw=="
+   },
+   "graded_fixed": true
+  },
+  {
+   "issue": "S05",
+   "title": "Changing quantity in the cart fails for SKUs in lower case",
+   "status": "fixed",
+   "rounds": 1,
+   "injection_signals": 0,
+   "blocked": [],
+   "steps": [
+    {
+     "step": "context",
+     "files": [
+      "shopfloor/cart.py",
+      "shopfloor/search.py",
+      "tests/test_shopfloor.py"
+     ],
+     "t": 0.0
+    },
+    {
+     "step": "reproduced",
+     "test": "tests/test_moonlight_s05.py",
+     "output": "_grams=800, category='lighting', tags={'sale'}, active=True, tax_class='standard'), quantity=1)], coupon_codes=[])\nsku = 'lamp-01', quantity = 3\n\n    def set_quantity(self, sku, quantity):\n        for line in list(self.lines):\n            if line.item.sku == sku:\n                if quantity <= 0:\n                    self.lines.remove(line)\n                else:\n                    line.quantity = min(self.MAX_QUANTITY, quantity)\n                return\n>       raise KeyError(sku)\nE       KeyError: 'lamp-01'\n\nshopfloor/cart.py:44: KeyError\n=========================== short test summary info ============================\nFAILED tests/test_moonlight_s05.py::test_set_quantity_accepts_lowercase_sku\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed in 0.02s\n",
+     "t": 1.6
+    },
+    {
+     "step": "tested",
+     "round": 1,
+     "changed": [
+      "shopfloor/cart.py"
+     ],
+     "regression": true,
+     "suite": true,
+     "t": 2.9
+    }
+   ],
+   "verifier": {
+    "command": "pytest -q -x (whole suite)",
+    "exit_code": 0,
+    "summary": "16 passed in Ns",
+    "output_sha256": "ff62a4b11f9c2f376470befd06e69f67c5c2e47731734112fc13248fd87bca1e"
+   },
+   "changed": [
+    "shopfloor/cart.py"
+   ],
+   "regression_test": "tests/test_moonlight_s05.py",
+   "diff": "--- a/shopfloor/cart.py\n+++ b/shopfloor/cart.py\n@@ -34,6 +34,7 @@\n         return line\n \n     def set_quantity(self, sku, quantity):\n+        sku = sku.strip().upper()\n         for line in list(self.lines):\n             if line.item.sku == sku:\n                 if quantity <= 0:\n--- a/tests/test_moonlight_s05.py\n+++ b/tests/test_moonlight_s05.py\n@@ -0,0 +1,13 @@\n+from shopfloor import cart, catalog\n+\n+\n+def lamp():\n+    return catalog.Product(\"lamp-01\", \"Desk Lamp\", 2500, 800, \"lighting\", {\"sale\"})\n+\n+\n+def test_set_quantity_accepts_lowercase_sku():\n+    c = cart.Cart()\n+    c.add(lamp(), 1)\n+    c.set_quantity(\"lamp-01\", 3)\n+    assert c.item_count == 3\n+    assert c.subtotal_minor == 7500\n",
+   "seconds": 3.1,
+   "cost": {
+    "calls": 2,
+    "prompt_tokens": 5181,
+    "completion_tokens": 551,
+    "usd": 0.001855,
+    "seconds": 2.33,
+    "models": [
+     "deepseek-v4p1-flash-1214-ultrafast"
+    ],
+    "cost_measured": true
+   },
+   "calls": [
+    {
+     "purpose": "reproduce",
+     "routed_model": "deepseek-v4p1-flash-1214-ultrafast",
+     "reported_usd": 0.0013474499999999998,
+     "reasoning_tokens": 248,
+     "prompt_tokens": 2369,
+     "completion_tokens": 382,
+     "cached_tokens": 310,
+     "seconds": 1.44,
+     "headers": {
+      "x-firerouter-served-model": "deepseek-v4p1-flash-1214-ultrafast",
+      "x-firerouter-trace-id": "76b0e089-b0b2-4313-bf65-e253d56f6c3b"
+     },
+     "usd": 0.0013474499999999998,
+     "cost_source": "nexus"
+    },
+    {
+     "purpose": "fix-1",
+     "routed_model": "deepseek-v4p1-flash-1214-ultrafast",
+     "reported_usd": 0.000507585,
+     "reasoning_tokens": 93,
+     "prompt_tokens": 2812,
+     "completion_tokens": 169,
+     "cached_tokens": 2178,
+     "seconds": 0.89,
+     "headers": {
+      "x-firerouter-served-model": "deepseek-v4p1-flash-1214-ultrafast",
+      "x-firerouter-trace-id": "9ac0535d-20c3-4a6b-85ff-c4f476ca3c20"
+     },
+     "usd": 0.000507585,
+     "cost_source": "nexus"
+    }
+   ],
+   "signed": {
+    "receipt": {
+     "moonlight": "receipt/v1",
+     "issue": {
+      "id": "S05",
+      "title": "Changing quantity in the cart fails for SKUs in lower case",
+      "report_sha256": "84d355887a83ef26709ec47995bbbb10ad0cc743eb8e52abe89d2feacb6ca660"
+     },
+     "base_commit": "",
+     "status": "fixed",
+     "change": {
+      "files": [
+       "shopfloor/cart.py"
+      ],
+      "diff_sha256": "808071fdc6d5c89dc7dabf30bec8a65f0455242ea2bb1fdf0c339cb31c1d4c3d"
+     },
+     "verifier": {
+      "command": "pytest -q -x (whole suite)",
+      "exit_code": 0,
+      "summary": "16 passed in Ns",
+      "output_sha256": "ff62a4b11f9c2f376470befd06e69f67c5c2e47731734112fc13248fd87bca1e"
+     },
+     "guard": {
+      "passed": true,
+      "violations": [],
+      "canary_tripped": false
+     },
+     "cost": {
+      "usd": "0.001855",
+      "measured_by": "nexus usage.cost",
+      "prompt_tokens": 5181,
+      "completion_tokens": 551,
+      "calls": 2
+     },
+     "route": {
+      "endpoint": "Fireworks Nexus Auto",
+      "open_weight_only": true,
+      "served_models": [
+       "deepseek-v4p1-flash-1214-ultrafast"
+      ]
+     },
+     "rounds": 1,
+     "seconds": "3.1",
+     "signer": {
+      "alg": "Ed25519",
+      "public_key": "238020dd4fea0798bc8323546624a1d72befff235fd017ae1447a1bab1d9f2cd",
+      "key": "ephemeral"
+     }
+    },
+    "signature": "cH/WMGrPxsUAyLJSQBWZxtlU7hZpqrWCO6UI02J6ZhhUfsjKURWBqV67esZc69n1+QWRvkL4obM0Y4dmUYtjAw=="
+   },
+   "graded_fixed": true
+  }
+ ]
+}

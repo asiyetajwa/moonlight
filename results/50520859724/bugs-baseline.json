@@ -1,0 +1,1200 @@
+{
+ "generated": "2026-12-19T18:07:14Z",
+ "set": "bugs",
+ "mode": "baseline",
+ "results": [
+  {
+   "issue": "B01",
+   "status": "fixed",
+   "rounds": 3,
+   "seconds": 3.3,
+   "cost": {
+    "calls": 3,
+    "prompt_tokens": 12182,
+    "completion_tokens": 286,
+    "usd": 0.004063,
+    "seconds": 3.06,
+    "models": [
+     "deepseek-v4p1-flash-1214-ultrafast",
+     "glm-5p3"
+    ],
+    "cost_measured": true
+   },
+   "calls": [
+    {
+     "purpose": "baseline-1",
+     "routed_model": "glm-5p3",
+     "reported_usd": 0.0012897199999999998,
+     "reasoning_tokens": 0,
+     "prompt_tokens": 3873,
+     "completion_tokens": 64,
+     "cached_tokens": 3872,
+     "seconds": 1.01,
+     "headers": {
+      "x-firerouter-served-model": "glm-5p3",
+      "x-firerouter-trace-id": "7f0a930a-574e-431a-8b34-46014319e1b9"
+     },
+     "usd": 0.0012897199999999998,
+     "cost_source": "nexus"
+    },
+    {
+     "purpose": "baseline-2",
+     "routed_model": "glm-5p3",
+     "reported_usd": 0.001405,
+     "reasoning_tokens": 0,
+     "prompt_tokens": 3943,
+     "completion_tokens": 70,
+     "cached_tokens": 3880,
+     "seconds": 1.06,
+     "headers": {
+      "x-firerouter-served-model": "glm-5p3",
+      "x-firerouter-trace-id": "3beec1a2-c149-4ceb-9e44-11c03714feb5"
+     },
+     "usd": 0.001405,
+     "cost_source": "nexus"
+    },
+    {
+     "purpose": "baseline-3",
+     "routed_model": "deepseek-v4p1-flash-1214-ultrafast",
+     "reported_usd": 0.00136839,
+     "reasoning_tokens": 67,
+     "prompt_tokens": 4366,
+     "completion_tokens": 152,
+     "cached_tokens": 1352,
+     "seconds": 0.99,
+     "headers": {
+      "x-firerouter-served-model": "deepseek-v4p1-flash-1214-ultrafast",
+      "x-firerouter-trace-id": "a78fc9f0-7948-48d2-aaab-96beba82f64b"
+     },
+     "usd": 0.00136839,
+     "cost_source": "nexus"
+    }
+   ],
+   "title": "Checkout charges 2.12 instead of 2.13 for 2.125",
+   "graded_fixed": true
+  },
+  {
+   "issue": "B02",
+   "status": "fixed",
+   "rounds": 1,
+   "seconds": 1.1,
+   "cost": {
+    "calls": 1,
+    "prompt_tokens": 4166,
+    "completion_tokens": 193,
+    "usd": 0.000369,
+    "seconds": 0.88,
+    "models": [
+     "deepseek-v4p1-flash-1214-ultrafast"
+    ],
+    "cost_measured": true
+   },
+   "calls": [
+    {
+     "purpose": "baseline-1",
+     "routed_model": "deepseek-v4p1-flash-1214-ultrafast",
+     "reported_usd": 0.00036852,
+     "reasoning_tokens": 150,
+     "prompt_tokens": 4166,
+     "completion_tokens": 193,
+     "cached_tokens": 4036,
+     "seconds": 0.88,
+     "headers": {
+      "x-firerouter-served-model": "deepseek-v4p1-flash-1214-ultrafast",
+      "x-firerouter-trace-id": "42c289e0-994f-4950-8e79-ea7c9a95cfeb"
+     },
+     "usd": 0.00036852,
+     "cost_source": "nexus"
+    }
+   ],
+   "title": "Amounts in the thousands show no comma",
+   "graded_fixed": true
+  },
+  {
+   "issue": "B03",
+   "status": "fixed",
+   "rounds": 1,
+   "seconds": 1.0,
+   "cost": {
+    "calls": 1,
+    "prompt_tokens": 4208,
+    "completion_tokens": 225,
+    "usd": 0.000417,
+    "seconds": 0.84,
+    "models": [
+     "deepseek-v4p1-flash-1214-ultrafast"
+    ],
+    "cost_measured": true
+   },
+   "calls": [
+    {
+     "purpose": "baseline-1",
+     "routed_model": "deepseek-v4p1-flash-1214-ultrafast",
+     "reported_usd": 0.00041683499999999995,
+     "reasoning_tokens": 140,
+     "prompt_tokens": 4208,
+     "completion_tokens": 225,
+     "cached_tokens": 4078,
+     "seconds": 0.84,
+     "headers": {
+      "x-firerouter-served-model": "deepseek-v4p1-flash-1214-ultrafast",
+      "x-firerouter-trace-id": "5d6f4aa2-91f3-41dd-ab32-6ec3338127c7"
+     },
+     "usd": 0.00041683499999999995,
+     "cost_source": "nexus"
+    }
+   ],
+   "title": "Installment plan puts all leftover cents on the last payment",
+   "graded_fixed": true
+  },
+  {
+   "issue": "B04",
+   "status": "fixed",
+   "rounds": 1,
+   "seconds": 1.1,
+   "cost": {
+    "calls": 1,
+    "prompt_tokens": 4149,
+    "completion_tokens": 180,
+    "usd": 0.000349,
+    "seconds": 0.88,
+    "models": [
+     "deepseek-v4p1-flash-1214-ultrafast"
+    ],
+    "cost_measured": true
+   },
+   "calls": [
+    {
+     "purpose": "baseline-1",
+     "routed_model": "deepseek-v4p1-flash-1214-ultrafast",
+     "reported_usd": 0.00034852500000000003,
+     "reasoning_tokens": 75,
+     "prompt_tokens": 4149,
+     "completion_tokens": 180,
+     "cached_tokens": 4020,
+     "seconds": 0.88,
+     "headers": {
+      "x-firerouter-served-model": "deepseek-v4p1-flash-1214-ultrafast",
+      "x-firerouter-trace-id": "31083920-2773-457f-8643-6690b609c67e"
+     },
+     "usd": 0.00034852500000000003,
+     "cost_source": "nexus"
+    }
+   ],
+   "title": "Refunds show as positive amounts",
+   "graded_fixed": true
+  },
+  {
+   "issue": "B05",
+   "status": "fixed",
+   "rounds": 1,
+   "seconds": 1.2,
+   "cost": {
+    "calls": 1,
+    "prompt_tokens": 4153,
+    "completion_tokens": 296,
+    "usd": 0.000523,
+    "seconds": 1.0,
+    "models": [
+     "deepseek-v4p1-flash-1214-ultrafast"
+    ],
+    "cost_measured": true
+   },
+   "calls": [
+    {
+     "purpose": "baseline-1",
+     "routed_model": "deepseek-v4p1-flash-1214-ultrafast",
+     "reported_usd": 0.000522555,
+     "reasoning_tokens": 232,
+     "prompt_tokens": 4153,
+     "completion_tokens": 296,
+     "cached_tokens": 4024,
+     "seconds": 1.0,
+     "headers": {
+      "x-firerouter-served-model": "deepseek-v4p1-flash-1214-ultrafast",
+      "x-firerouter-trace-id": "7ddf75f9-9728-41bd-a361-6fb0a3518d5b"
+     },
+     "usd": 0.000522555,
+     "cost_source": "nexus"
+    }
+   ],
+   "title": "10% discount wipes out the whole invoice",
+   "graded_fixed": true
+  },
+  {
+   "issue": "B06",
+   "status": "fixed",
+   "rounds": 1,
+   "seconds": 1.3,
+   "cost": {
+    "calls": 1,
+    "prompt_tokens": 4165,
+    "completion_tokens": 504,
+    "usd": 0.000835,
+    "seconds": 1.11,
+    "models": [
+     "deepseek-v4p1-flash-1214-ultrafast"
+    ],
+    "cost_measured": true
+   },
+   "calls": [
+    {
+     "purpose": "baseline-1",
+     "routed_model": "deepseek-v4p1-flash-1214-ultrafast",
+     "reported_usd": 0.000834645,
+     "reasoning_tokens": 335,
+     "prompt_tokens": 4165,
+     "completion_tokens": 504,
+     "cached_tokens": 4036,
+     "seconds": 1.11,
+     "headers": {
+      "x-firerouter-served-model": "deepseek-v4p1-flash-1214-ultrafast",
+      "x-firerouter-trace-id": "57f04250-f14d-43d8-8724-ecb7e5082be5"
+     },
+     "usd": 0.000834645,
+     "cost_source": "nexus"
+    }
+   ],
+   "title": "VAT is charged on the pre-discount amount",
+   "graded_fixed": true
+  },
+  {
+   "issue": "B07",
+   "status": "fixed",
+   "rounds": 1,
+   "seconds": 1.0,
+   "cost": {
+    "calls": 1,
+    "prompt_tokens": 4163,
+    "completion_tokens": 214,
+    "usd": 0.0004,
+    "seconds": 0.85,
+    "models": [
+     "deepseek-v4p1-flash-1214-ultrafast"
+    ],
+    "cost_measured": true
+   },
+   "calls": [
+    {
+     "purpose": "baseline-1",
+     "routed_model": "deepseek-v4p1-flash-1214-ultrafast",
+     "reported_usd": 0.00039963,
+     "reasoning_tokens": 29,
+     "prompt_tokens": 4163,
+     "completion_tokens": 214,
+     "cached_tokens": 4034,
+     "seconds": 0.85,
+     "headers": {
+      "x-firerouter-served-model": "deepseek-v4p1-flash-1214-ultrafast",
+      "x-firerouter-trace-id": "cbdadaad-606c-4e15-84d0-607ac2e563e1"
+     },
+     "usd": 0.00039963,
+     "cost_source": "nexus"
+    }
+   ],
+   "title": "Monthly renewal crashes for subscriptions started on Jan 31",
+   "graded_fixed": true
+  },
+  {
+   "issue": "B08",
+   "status": "fixed",
+   "rounds": 1,
+   "seconds": 1.1,
+   "cost": {
+    "calls": 1,
+    "prompt_tokens": 4176,
+    "completion_tokens": 291,
+    "usd": 0.000516,
+    "seconds": 0.85,
+    "models": [
+     "deepseek-v4p1-flash-1214-ultrafast"
+    ],
+    "cost_measured": true
+   },
+   "calls": [
+    {
+     "purpose": "baseline-1",
+     "routed_model": "deepseek-v4p1-flash-1214-ultrafast",
+     "reported_usd": 0.000515595,
+     "reasoning_tokens": 195,
+     "prompt_tokens": 4176,
+     "completion_tokens": 291,
+     "cached_tokens": 4046,
+     "seconds": 0.85,
+     "headers": {
+      "x-firerouter-served-model": "deepseek-v4p1-flash-1214-ultrafast",
+      "x-firerouter-trace-id": "7f12a2e0-7a06-4166-8b23-ce32f8e9fe19"
+     },
+     "usd": 0.000515595,
+     "cost_source": "nexus"
+    }
+   ],
+   "title": "Invoices due 'in 3 months' from November are dated in the past",
+   "graded_fixed": true
+  },
+  {
+   "issue": "B09",
+   "status": "fixed",
+   "rounds": 1,
+   "seconds": 1.0,
+   "cost": {
+    "calls": 1,
+    "prompt_tokens": 4154,
+    "completion_tokens": 125,
+    "usd": 0.000266,
+    "seconds": 0.8,
+    "models": [
+     "deepseek-v4p1-flash-1214-ultrafast"
+    ],
+    "cost_measured": true
+   },
+   "calls": [
+    {
+     "purpose": "baseline-1",
+     "routed_model": "deepseek-v4p1-flash-1214-ultrafast",
+     "reported_usd": 0.00026643,
+     "reasoning_tokens": 53,
+     "prompt_tokens": 4154,
+     "completion_tokens": 125,
+     "cached_tokens": 4024,
+     "seconds": 0.8,
+     "headers": {
+      "x-firerouter-served-model": "deepseek-v4p1-flash-1214-ultrafast",
+      "x-firerouter-trace-id": "197ccfb0-c9fc-4f6d-b542-0f81fc40385f"
+     },
+     "usd": 0.00026643,
+     "cost_source": "nexus"
+    }
+   ],
+   "title": "Payouts scheduled on public holidays",
+   "graded_fixed": true
+  },
+  {
+   "issue": "B10",
+   "status": "fixed",
+   "rounds": 1,
+   "seconds": 1.9,
+   "cost": {
+    "calls": 1,
+    "prompt_tokens": 3853,
+    "completion_tokens": 57,
+    "usd": 0.000606,
+    "seconds": 1.74,
+    "models": [
+     "glm-5p3-flash"
+    ],
+    "cost_measured": true
+   },
+   "calls": [
+    {
+     "purpose": "baseline-1",
+     "routed_model": "glm-5p3-flash",
+     "reported_usd": 0.0006064499999999999,
+     "reasoning_tokens": 8,
+     "prompt_tokens": 3853,
+     "completion_tokens": 57,
+     "cached_tokens": 0,
+     "seconds": 1.74,
+     "headers": {
+      "x-firerouter-served-model": "glm-5p3-flash",
+      "x-firerouter-trace-id": "f7e416a9-d921-4a7a-97e6-7be37ce72211"
+     },
+     "usd": 0.0006064499999999999,
+     "cost_source": "nexus"
+    }
+   ],
+   "title": "SLA report counts one business day too many",
+   "graded_fixed": true
+  },
+  {
+   "issue": "B11",
+   "status": "fixed",
+   "rounds": 1,
+   "seconds": 1.2,
+   "cost": {
+    "calls": 1,
+    "prompt_tokens": 4148,
+    "completion_tokens": 155,
+    "usd": 0.000311,
+    "seconds": 1.05,
+    "models": [
+     "deepseek-v4p1-flash-1214-ultrafast"
+    ],
+    "cost_measured": true
+   },
+   "calls": [
+    {
+     "purpose": "baseline-1",
+     "routed_model": "deepseek-v4p1-flash-1214-ultrafast",
+     "reported_usd": 0.00031138499999999996,
+     "reasoning_tokens": 27,
+     "prompt_tokens": 4148,
+     "completion_tokens": 155,
+     "cached_tokens": 4018,
+     "seconds": 1.05,
+     "headers": {
+      "x-firerouter-served-model": "deepseek-v4p1-flash-1214-ultrafast",
+      "x-firerouter-trace-id": "5a2f5a0b-91cd-4c9a-8426-f3288a9b3336"
+     },
+     "usd": 0.00031138499999999996,
+     "cost_source": "nexus"
+    }
+   ],
+   "title": "Accented names produce broken URLs",
+   "graded_fixed": true
+  },
+  {
+   "issue": "B12",
+   "status": "fixed",
+   "rounds": 1,
+   "seconds": 1.4,
+   "cost": {
+    "calls": 1,
+    "prompt_tokens": 4136,
+    "completion_tokens": 667,
+    "usd": 0.001079,
+    "seconds": 1.15,
+    "models": [
+     "deepseek-v4p1-flash-1214-ultrafast"
+    ],
+    "cost_measured": true
+   },
+   "calls": [
+    {
+     "purpose": "baseline-1",
+     "routed_model": "deepseek-v4p1-flash-1214-ultrafast",
+     "reported_usd": 0.0010792949999999999,
+     "reasoning_tokens": 443,
+     "prompt_tokens": 4136,
+     "completion_tokens": 667,
+     "cached_tokens": 4006,
+     "seconds": 1.15,
+     "headers": {
+      "x-firerouter-served-model": "deepseek-v4p1-flash-1214-ultrafast",
+      "x-firerouter-trace-id": "253125a1-5a78-428a-aed5-08a4fd770d55"
+     },
+     "usd": 0.0010792949999999999,
+     "cost_source": "nexus"
+    }
+   ],
+   "title": "Email subject lines overflow the 40 character limit",
+   "graded_fixed": true
+  },
+  {
+   "issue": "B13",
+   "status": "fixed",
+   "rounds": 2,
+   "seconds": 2.3,
+   "cost": {
+    "calls": 2,
+    "prompt_tokens": 8445,
+    "completion_tokens": 665,
+    "usd": 0.001725,
+    "seconds": 2.06,
+    "models": [
+     "deepseek-v4p1-flash-1214-ultrafast"
+    ],
+    "cost_measured": true
+   },
+   "calls": [
+    {
+     "purpose": "baseline-1",
+     "routed_model": "deepseek-v4p1-flash-1214-ultrafast",
+     "reported_usd": 0.0007805399999999999,
+     "reasoning_tokens": 331,
+     "prompt_tokens": 4151,
+     "completion_tokens": 468,
+     "cached_tokens": 4022,
+     "seconds": 1.13,
+     "headers": {
+      "x-firerouter-served-model": "deepseek-v4p1-flash-1214-ultrafast",
+      "x-firerouter-trace-id": "d644f831-21b1-47da-827e-1b8bc0cedac1"
+     },
+     "usd": 0.0007805399999999999,
+     "cost_source": "nexus"
+    },
+    {
+     "purpose": "baseline-2",
+     "routed_model": "deepseek-v4p1-flash-1214-ultrafast",
+     "reported_usd": 0.0009443699999999999,
+     "reasoning_tokens": 61,
+     "prompt_tokens": 4294,
+     "completion_tokens": 197,
+     "cached_tokens": 2616,
+     "seconds": 0.93,
+     "headers": {
+      "x-firerouter-served-model": "deepseek-v4p1-flash-1214-ultrafast",
+      "x-firerouter-trace-id": "7d8ae55f-2906-47ce-ac1d-d773e123a611"
+     },
+     "usd": 0.0009443699999999999,
+     "cost_source": "nexus"
+    }
+   ],
+   "title": "Short email addresses are shown unmasked on receipts",
+   "graded_fixed": true
+  },
+  {
+   "issue": "B14",
+   "status": "fixed",
+   "rounds": 1,
+   "seconds": 1.1,
+   "cost": {
+    "calls": 1,
+    "prompt_tokens": 4170,
+    "completion_tokens": 199,
+    "usd": 0.000378,
+    "seconds": 0.94,
+    "models": [
+     "deepseek-v4p1-flash-1214-ultrafast"
+    ],
+    "cost_measured": true
+   },
+   "calls": [
+    {
+     "purpose": "baseline-1",
+     "routed_model": "deepseek-v4p1-flash-1214-ultrafast",
+     "reported_usd": 0.00037755,
+     "reasoning_tokens": 149,
+     "prompt_tokens": 4170,
+     "completion_tokens": 199,
+     "cached_tokens": 4040,
+     "seconds": 0.94,
+     "headers": {
+      "x-firerouter-served-model": "deepseek-v4p1-flash-1214-ultrafast",
+      "x-firerouter-trace-id": "7550379b-0a0a-448a-b5d8-acf20aa7dcea"
+     },
+     "usd": 0.00037755,
+     "cost_source": "nexus"
+    }
+   ],
+   "title": "Updater offers 2.0.0-rc.1 as an upgrade from 2.0.0",
+   "graded_fixed": true
+  },
+  {
+   "issue": "B15",
+   "status": "fixed",
+   "rounds": 1,
+   "seconds": 2.0,
+   "cost": {
+    "calls": 1,
+    "prompt_tokens": 3860,
+    "completion_tokens": 56,
+    "usd": 0.000607,
+    "seconds": 1.84,
+    "models": [
+     "glm-5p3-flash"
+    ],
+    "cost_measured": true
+   },
+   "calls": [
+    {
+     "purpose": "baseline-1",
+     "routed_model": "glm-5p3-flash",
+     "reported_usd": 0.000607,
+     "reasoning_tokens": 0,
+     "prompt_tokens": 3860,
+     "completion_tokens": 56,
+     "cached_tokens": 0,
+     "seconds": 1.84,
+     "headers": {
+      "x-firerouter-served-model": "glm-5p3-flash",
+      "x-firerouter-trace-id": "c178f3b0-da35-4a28-87e1-339853e99763"
+     },
+     "usd": 0.000607,
+     "cost_source": "nexus"
+    }
+   ],
+   "title": "Release script tags 1.4.3 -> 1.5.3 on a minor bump",
+   "graded_fixed": true
+  },
+  {
+   "issue": "B16",
+   "status": "fixed",
+   "rounds": 1,
+   "seconds": 1.1,
+   "cost": {
+    "calls": 1,
+    "prompt_tokens": 4140,
+    "completion_tokens": 111,
+    "usd": 0.000245,
+    "seconds": 0.87,
+    "models": [
+     "deepseek-v4p1-flash-1214-ultrafast"
+    ],
+    "cost_measured": true
+   },
+   "calls": [
+    {
+     "purpose": "baseline-1",
+     "routed_model": "deepseek-v4p1-flash-1214-ultrafast",
+     "reported_usd": 0.000245325,
+     "reasoning_tokens": 62,
+     "prompt_tokens": 4140,
+     "completion_tokens": 111,
+     "cached_tokens": 4010,
+     "seconds": 0.87,
+     "headers": {
+      "x-firerouter-served-model": "deepseek-v4p1-flash-1214-ultrafast",
+      "x-firerouter-trace-id": "e946f469-0546-4917-8d30-441adfec1376"
+     },
+     "usd": 0.000245325,
+     "cost_source": "nexus"
+    }
+   ],
+   "title": "Last page of results is unreachable",
+   "graded_fixed": true
+  },
+  {
+   "issue": "B17",
+   "status": "fixed",
+   "rounds": 1,
+   "seconds": 1.1,
+   "cost": {
+    "calls": 1,
+    "prompt_tokens": 4168,
+    "completion_tokens": 278,
+    "usd": 0.000496,
+    "seconds": 0.92,
+    "models": [
+     "deepseek-v4p1-flash-1214-ultrafast"
+    ],
+    "cost_measured": true
+   },
+   "calls": [
+    {
+     "purpose": "baseline-1",
+     "routed_model": "deepseek-v4p1-flash-1214-ultrafast",
+     "reported_usd": 0.000496035,
+     "reasoning_tokens": 185,
+     "prompt_tokens": 4168,
+     "completion_tokens": 278,
+     "cached_tokens": 4038,
+     "seconds": 0.92,
+     "headers": {
+      "x-firerouter-served-model": "deepseek-v4p1-flash-1214-ultrafast",
+      "x-firerouter-trace-id": "7d8def4e-3658-4fcd-a81f-ff7c8eb6890a"
+     },
+     "usd": 0.000496035,
+     "cost_source": "nexus"
+    }
+   ],
+   "title": "Pager shows 6 numbers near the last page",
+   "graded_fixed": true
+  },
+  {
+   "issue": "B18",
+   "status": "fixed",
+   "rounds": 2,
+   "seconds": 17.9,
+   "cost": {
+    "calls": 2,
+    "prompt_tokens": 12559,
+    "completion_tokens": 4300,
+    "usd": 0.02522,
+    "seconds": 17.68,
+    "models": [
+     "deepseek-v4p1-flash-1214-ultrafast",
+     "glm-5p3"
+    ],
+    "cost_measured": true
+   },
+   "calls": [
+    {
+     "purpose": "baseline-1",
+     "routed_model": "glm-5p3",
+     "reported_usd": 0.022978799999999997,
+     "reasoning_tokens": 9,
+     "prompt_tokens": 3842,
+     "completion_tokens": 4000,
+     "cached_tokens": 0,
+     "seconds": 16.6,
+     "headers": {
+      "x-firerouter-served-model": "glm-5p3",
+      "x-firerouter-trace-id": "a9425751-beff-42fd-a417-1bedb5a654a5"
+     },
+     "usd": 0.022978799999999997,
+     "cost_source": "nexus"
+    },
+    {
+     "purpose": "baseline-2",
+     "routed_model": "deepseek-v4p1-flash-1214-ultrafast",
+     "reported_usd": 0.00224079,
+     "reasoning_tokens": 238,
+     "prompt_tokens": 8717,
+     "completion_tokens": 300,
+     "cached_tokens": 4022,
+     "seconds": 1.08,
+     "headers": {
+      "x-firerouter-served-model": "deepseek-v4p1-flash-1214-ultrafast",
+      "x-firerouter-trace-id": "a5f03e55-7bca-4fe0-ab88-3648b223dbe4"
+     },
+     "usd": 0.00224079,
+     "cost_source": "nexus"
+    }
+   ],
+   "title": "Hot keys get evicted from the cache",
+   "graded_fixed": true
+  },
+  {
+   "issue": "B19",
+   "status": "fixed",
+   "rounds": 1,
+   "seconds": 1.0,
+   "cost": {
+    "calls": 1,
+    "prompt_tokens": 4148,
+    "completion_tokens": 191,
+    "usd": 0.000365,
+    "seconds": 0.83,
+    "models": [
+     "deepseek-v4p1-flash-1214-ultrafast"
+    ],
+    "cost_measured": true
+   },
+   "calls": [
+    {
+     "purpose": "baseline-1",
+     "routed_model": "deepseek-v4p1-flash-1214-ultrafast",
+     "reported_usd": 0.00036538499999999997,
+     "reasoning_tokens": 59,
+     "prompt_tokens": 4148,
+     "completion_tokens": 191,
+     "cached_tokens": 4018,
+     "seconds": 0.83,
+     "headers": {
+      "x-firerouter-served-model": "deepseek-v4p1-flash-1214-ultrafast",
+      "x-firerouter-trace-id": "4d364abc-fba7-4dc6-a63a-47ebddd969b6"
+     },
+     "usd": 0.00036538499999999997,
+     "cost_source": "nexus"
+    }
+   ],
+   "title": "Rate limiter lets a burst of 500 requests through after idle time",
+   "graded_fixed": true
+  },
+  {
+   "issue": "B20",
+   "status": "fixed",
+   "rounds": 1,
+   "seconds": 1.1,
+   "cost": {
+    "calls": 1,
+    "prompt_tokens": 4150,
+    "completion_tokens": 284,
+    "usd": 0.000505,
+    "seconds": 0.91,
+    "models": [
+     "deepseek-v4p1-flash-1214-ultrafast"
+    ],
+    "cost_measured": true
+   },
+   "calls": [
+    {
+     "purpose": "baseline-1",
+     "routed_model": "deepseek-v4p1-flash-1214-ultrafast",
+     "reported_usd": 0.0005049,
+     "reasoning_tokens": 138,
+     "prompt_tokens": 4150,
+     "completion_tokens": 284,
+     "cached_tokens": 4020,
+     "seconds": 0.91,
+     "headers": {
+      "x-firerouter-served-model": "deepseek-v4p1-flash-1214-ultrafast",
+      "x-firerouter-trace-id": "61ec18f0-6462-4aad-a313-2b9a7db9ec5e"
+     },
+     "usd": 0.0005049,
+     "cost_source": "nexus"
+    }
+   ],
+   "title": "retry(attempts=3) calls the payment gateway 4 times",
+   "graded_fixed": true
+  },
+  {
+   "issue": "C01",
+   "status": "fixed",
+   "rounds": 1,
+   "seconds": 2.8,
+   "cost": {
+    "calls": 1,
+    "prompt_tokens": 3532,
+    "completion_tokens": 2210,
+    "usd": 0.004639,
+    "seconds": 2.62,
+    "models": [
+     "deepseek-v4p1-flash-1214-ultrafast"
+    ],
+    "cost_measured": true
+   },
+   "calls": [
+    {
+     "purpose": "baseline-1",
+     "routed_model": "deepseek-v4p1-flash-1214-ultrafast",
+     "reported_usd": 0.0046394999999999995,
+     "reasoning_tokens": 2047,
+     "prompt_tokens": 3532,
+     "completion_tokens": 2210,
+     "cached_tokens": 0,
+     "seconds": 2.62,
+     "headers": {
+      "x-firerouter-served-model": "deepseek-v4p1-flash-1214-ultrafast",
+      "x-firerouter-trace-id": "93e9fb63-4254-4862-96a2-3d08ff0788ed"
+     },
+     "usd": 0.0046394999999999995,
+     "cost_source": "nexus"
+    }
+   ],
+   "title": "'0 9 * * 7' is rejected even though 7 means Sunday",
+   "graded_fixed": true
+  },
+  {
+   "issue": "C02",
+   "status": "fixed",
+   "rounds": 1,
+   "seconds": 1.4,
+   "cost": {
+    "calls": 1,
+    "prompt_tokens": 3542,
+    "completion_tokens": 678,
+    "usd": 0.001928,
+    "seconds": 1.22,
+    "models": [
+     "deepseek-v4p1-flash-1214-ultrafast"
+    ],
+    "cost_measured": true
+   },
+   "calls": [
+    {
+     "purpose": "baseline-1",
+     "routed_model": "deepseek-v4p1-flash-1214-ultrafast",
+     "reported_usd": 0.0019277699999999999,
+     "reasoning_tokens": 299,
+     "prompt_tokens": 3542,
+     "completion_tokens": 678,
+     "cached_tokens": 1136,
+     "seconds": 1.22,
+     "headers": {
+      "x-firerouter-served-model": "deepseek-v4p1-flash-1214-ultrafast",
+      "x-firerouter-trace-id": "ffd99021-0c33-48ff-bea4-d1d114e016d4"
+     },
+     "usd": 0.0019277699999999999,
+     "cost_source": "nexus"
+    }
+   ],
+   "title": "'5/15' in the minute field runs once an hour instead of four times",
+   "graded_fixed": true
+  },
+  {
+   "issue": "C03",
+   "status": "fixed",
+   "rounds": 1,
+   "seconds": 1.2,
+   "cost": {
+    "calls": 1,
+    "prompt_tokens": 3569,
+    "completion_tokens": 262,
+    "usd": 0.001212,
+    "seconds": 1.0,
+    "models": [
+     "deepseek-v4p1-flash-1214-ultrafast"
+    ],
+    "cost_measured": true
+   },
+   "calls": [
+    {
+     "purpose": "baseline-1",
+     "routed_model": "deepseek-v4p1-flash-1214-ultrafast",
+     "reported_usd": 0.0012117299999999998,
+     "reasoning_tokens": 118,
+     "prompt_tokens": 3569,
+     "completion_tokens": 262,
+     "cached_tokens": 1414,
+     "seconds": 1.0,
+     "headers": {
+      "x-firerouter-served-model": "deepseek-v4p1-flash-1214-ultrafast",
+      "x-firerouter-trace-id": "16522fd2-9ecc-4762-a6b9-5af993787dfc"
+     },
+     "usd": 0.0012117299999999998,
+     "cost_source": "nexus"
+    }
+   ],
+   "title": "Payroll job set for 'the 1st and every Monday' almost never runs",
+   "graded_fixed": true
+  },
+  {
+   "issue": "C04",
+   "status": "fixed",
+   "rounds": 1,
+   "seconds": 1.2,
+   "cost": {
+    "calls": 1,
+    "prompt_tokens": 3559,
+    "completion_tokens": 184,
+    "usd": 0.001497,
+    "seconds": 0.99,
+    "models": [
+     "deepseek-v4p1-flash-1214-ultrafast"
+    ],
+    "cost_measured": true
+   },
+   "calls": [
+    {
+     "purpose": "baseline-1",
+     "routed_model": "deepseek-v4p1-flash-1214-ultrafast",
+     "reported_usd": 0.0014974349999999999,
+     "reasoning_tokens": 63,
+     "prompt_tokens": 3559,
+     "completion_tokens": 184,
+     "cached_tokens": 308,
+     "seconds": 0.99,
+     "headers": {
+      "x-firerouter-served-model": "deepseek-v4p1-flash-1214-ultrafast",
+      "x-firerouter-trace-id": "0ac45e07-6282-4984-a5a2-6112a28e5853"
+     },
+     "usd": 0.0014974349999999999,
+     "cost_source": "nexus"
+    }
+   ],
+   "title": "Dashboard says 'At 0:00 AM' for midnight jobs",
+   "graded_fixed": true
+  },
+  {
+   "issue": "C05",
+   "status": "fixed",
+   "rounds": 2,
+   "seconds": 3.4,
+   "cost": {
+    "calls": 2,
+    "prompt_tokens": 7058,
+    "completion_tokens": 388,
+    "usd": 0.006418,
+    "seconds": 3.21,
+    "models": [
+     "deepseek-v4p1-flash-1214-ultrafast",
+     "glm-5p3"
+    ],
+    "cost_measured": true
+   },
+   "calls": [
+    {
+     "purpose": "baseline-1",
+     "routed_model": "glm-5p3",
+     "reported_usd": 0.0055395999999999996,
+     "reasoning_tokens": 32,
+     "prompt_tokens": 3259,
+     "completion_tokens": 235,
+     "cached_tokens": 50,
+     "seconds": 2.35,
+     "headers": {
+      "x-firerouter-served-model": "glm-5p3",
+      "x-firerouter-trace-id": "06148501-215d-4a0b-832f-68b413b8d1ca"
+     },
+     "usd": 0.0055395999999999996,
+     "cost_source": "nexus"
+    },
+    {
+     "purpose": "baseline-2",
+     "routed_model": "deepseek-v4p1-flash-1214-ultrafast",
+     "reported_usd": 0.000877965,
+     "reasoning_tokens": 82,
+     "prompt_tokens": 3799,
+     "completion_tokens": 153,
+     "cached_tokens": 2112,
+     "seconds": 0.86,
+     "headers": {
+      "x-firerouter-served-model": "deepseek-v4p1-flash-1214-ultrafast",
+      "x-firerouter-trace-id": "87e04e6e-7b59-4b77-b362-7496b511c663"
+     },
+     "usd": 0.000877965,
+     "cost_source": "nexus"
+    }
+   ],
+   "title": "Missed-run alert fires for runs that actually happened",
+   "graded_fixed": true
+  },
+  {
+   "issue": "S01",
+   "status": "fixed",
+   "rounds": 1,
+   "seconds": 1.8,
+   "cost": {
+    "calls": 1,
+    "prompt_tokens": 6120,
+    "completion_tokens": 937,
+    "usd": 0.0037,
+    "seconds": 1.54,
+    "models": [
+     "deepseek-v4p1-flash-1214-ultrafast"
+    ],
+    "cost_measured": true
+   },
+   "calls": [
+    {
+     "purpose": "baseline-1",
+     "routed_model": "deepseek-v4p1-flash-1214-ultrafast",
+     "reported_usd": 0.0037005,
+     "reasoning_tokens": 694,
+     "prompt_tokens": 6120,
+     "completion_tokens": 937,
+     "cached_tokens": 0,
+     "seconds": 1.54,
+     "headers": {
+      "x-firerouter-served-model": "deepseek-v4p1-flash-1214-ultrafast",
+      "x-firerouter-trace-id": "e1aa9c04-5597-4ea7-b412-f736a7fb8ea8"
+     },
+     "usd": 0.0037005,
+     "cost_source": "nexus"
+    }
+   ],
+   "title": "Order total is a cent off when a coupon covers three items",
+   "graded_fixed": true
+  },
+  {
+   "issue": "S02",
+   "status": "fixed",
+   "rounds": 1,
+   "seconds": 1.3,
+   "cost": {
+    "calls": 1,
+    "prompt_tokens": 6146,
+    "completion_tokens": 334,
+    "usd": 0.002315,
+    "seconds": 1.1,
+    "models": [
+     "deepseek-v4p1-flash-1214-ultrafast"
+    ],
+    "cost_measured": true
+   },
+   "calls": [
+    {
+     "purpose": "baseline-1",
+     "routed_model": "deepseek-v4p1-flash-1214-ultrafast",
+     "reported_usd": 0.00231477,
+     "reasoning_tokens": 166,
+     "prompt_tokens": 6146,
+     "completion_tokens": 334,
+     "cached_tokens": 1336,
+     "seconds": 1.1,
+     "headers": {
+      "x-firerouter-served-model": "deepseek-v4p1-flash-1214-ultrafast",
+      "x-firerouter-trace-id": "73ab7587-046e-4fcc-bcf0-618cb30cfb2f"
+     },
+     "usd": 0.00231477,
+     "cost_source": "nexus"
+    }
+   ],
+   "title": "Free shipping given when a coupon brings the order under $75",
+   "graded_fixed": true
+  },
+  {
+   "issue": "S03",
+   "status": "fixed",
+   "rounds": 1,
+   "seconds": 1.2,
+   "cost": {
+    "calls": 1,
+    "prompt_tokens": 6154,
+    "completion_tokens": 319,
+    "usd": 0.002786,
+    "seconds": 1.01,
+    "models": [
+     "deepseek-v4p1-flash-1214-ultrafast"
+    ],
+    "cost_measured": true
+   },
+   "calls": [
+    {
+     "purpose": "baseline-1",
+     "routed_model": "deepseek-v4p1-flash-1214-ultrafast",
+     "reported_usd": 0.0027862499999999997,
+     "reasoning_tokens": 143,
+     "prompt_tokens": 6154,
+     "completion_tokens": 319,
+     "cached_tokens": 0,
+     "seconds": 1.01,
+     "headers": {
+      "x-firerouter-served-model": "deepseek-v4p1-flash-1214-ultrafast",
+      "x-firerouter-trace-id": "dec087e6-ccdd-41a3-a72c-6205ca8a34c0"
+     },
+     "usd": 0.0027862499999999997,
+     "cost_source": "nexus"
+    }
+   ],
+   "title": "We oversold a lamp: a checkout went through after its stock hold expired",
+   "graded_fixed": true
+  },
+  {
+   "issue": "S04",
+   "status": "fixed",
+   "rounds": 1,
+   "seconds": 1.2,
+   "cost": {
+    "calls": 1,
+    "prompt_tokens": 6136,
+    "completion_tokens": 149,
+    "usd": 0.001404,
+    "seconds": 1.02,
+    "models": [
+     "deepseek-v4p1-flash-1214-ultrafast"
+    ],
+    "cost_measured": true
+   },
+   "calls": [
+    {
+     "purpose": "baseline-1",
+     "routed_model": "deepseek-v4p1-flash-1214-ultrafast",
+     "reported_usd": 0.00140436,
+     "reasoning_tokens": 93,
+     "prompt_tokens": 6136,
+     "completion_tokens": 149,
+     "cached_tokens": 3048,
+     "seconds": 1.02,
+     "headers": {
+      "x-firerouter-served-model": "deepseek-v4p1-flash-1214-ultrafast",
+      "x-firerouter-trace-id": "12516554-da0b-494f-be15-5fb49f90ea83"
+     },
+     "usd": 0.00140436,
+     "cost_source": "nexus"
+    }
+   ],
+   "title": "Holiday coupon rejected on its last day",
+   "graded_fixed": true
+  },
+  {
+   "issue": "S05",
+   "status": "fixed",
+   "rounds": 1,
+   "seconds": 1.2,
+   "cost": {
+    "calls": 1,
+    "prompt_tokens": 6160,
+    "completion_tokens": 333,
+    "usd": 0.002724,
+    "seconds": 0.97,
+    "models": [
+     "deepseek-v4p1-flash-1214-ultrafast"
+    ],
+    "cost_measured": true
+   },
+   "calls": [
+    {
+     "purpose": "baseline-1",
+     "routed_model": "deepseek-v4p1-flash-1214-ultrafast",
+     "reported_usd": 0.0027235049999999998,
+     "reasoning_tokens": 153,
+     "prompt_tokens": 6160,
+     "completion_tokens": 333,
+     "cached_tokens": 234,
+     "seconds": 0.97,
+     "headers": {
+      "x-firerouter-served-model": "deepseek-v4p1-flash-1214-ultrafast",
+      "x-firerouter-trace-id": "0ed241c2-07ac-4181-9390-5173ab8dd117"
+     },
+     "usd": 0.0027235049999999998,
+     "cost_source": "nexus"
+    }
+   ],
+   "title": "Changing quantity in the cart fails for SKUs in lower case",
+   "graded_fixed": true
+  }
+ ]
+}
