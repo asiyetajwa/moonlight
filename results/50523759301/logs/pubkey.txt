@@ -1,0 +1,7 @@
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+  File "/home/runner/work/moonlight/moonlight/moonlight/receipt.py", line 36, in public_hex
+    return private_key.public_key().public_bytes(serialization.Encoding.Raw, serialization.PublicFormat.Raw).hex()
+           ^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'tuple' object has no attribute 'public_key'
+NO SIGNING KEY
