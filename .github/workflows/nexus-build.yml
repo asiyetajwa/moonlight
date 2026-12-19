@@ -1,0 +1,58 @@
+name: nexus-build
+# A build task done by a coding agent connected through Fireworks Nexus: `nexus claude` points
+# Claude Code at Nexus Auto, restricted to Fireworks-hosted open-weight models. The agent's
+# change lands on a branch for review; nothing merges automatically.
+on:
+  push:
+    branches: ["build/**"]
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pytest==8.3.4 cryptography==44.0.0
+      - name: Install Nexus CLI and Claude Code
+        run: |
+          npm install -g @anthropic-ai/claude-code
+          curl -fsSL https://nexus.fireworks.ai/install.sh | bash
+          echo "$HOME/.nexus/bin" >> "$GITHUB_PATH"
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+      - name: Connect Claude Code to Nexus Auto (open-weight only)
+        env:
+          FIREWORKS_API_KEY: ${{ secrets.FIREWORKS_API_KEY }}
+        run: |
+          command -v nexus || ls -la "$HOME/.nexus" "$HOME/.local/bin" || true
+          printf '%s' "$FIREWORKS_API_KEY" | nexus login --with-token
+          nexus auto --providers fireworks
+          nexus auto
+          nexus claude on --model auto || nexus claude --model auto </dev/null || true
+          nexus claude status || true
+          nexus status --json | python -c "import json,sys; d=json.load(sys.stdin); print({k: v for k, v in d.items() if 'key' not in k.lower() and 'token' not in k.lower()})" || true
+      - name: Build task
+        run: |
+          TASK=$(cat BUILD_TASK)
+          claude -p "$TASK" --model auto --permission-mode acceptEdits --allowedTools "Read,Edit,Write,Glob,Grep,Bash(python -m pytest*)" --output-format json > agent-run.json || true
+          python - <<'PY'
+          import json
+          d = json.load(open("agent-run.json"))
+          print({k: d.get(k) for k in ("subtype", "num_turns", "duration_ms", "total_cost_usd", "is_error")})
+          print((d.get("result") or "")[:2000])
+          PY
+          python -m pytest -q tests | tail -3
+      - name: Push the agent's change for review
+        run: |
+          git config user.name "Brian Simiyu"
+          git config user.email "foundermode.press@gmail.com"
+          git add -A
+          git reset -q agent-run.json
+          git commit -m "Nexus build: $(head -c 60 BUILD_TASK) (Claude Code via nexus claude, Nexus Auto open-weight)" || echo "no change"
+          git push origin "HEAD:${GITHUB_REF_NAME}-result" -f
