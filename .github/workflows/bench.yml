@@ -31,7 +31,7 @@ jobs:
             [ -z "$suite" ] && continue
             case "$suite" in
               probe) python scripts/probe.py 2>&1 | tee logs/probe.txt ;;
-              pubkey) python -c "import os;from moonlight import receipt as r;print('pinned' if os.environ.get('MOONLIGHT_SIGNING_KEY','').strip() else 'NO SIGNING KEY');print(r.public_hex(r._key()))" 2>&1 | tee logs/pubkey.txt ;;
+              pubkey) python -c "import os;from moonlight import receipt as r;print('pinned' if os.environ.get('MOONLIGHT_SIGNING_KEY','').strip() else 'NO SIGNING KEY');print(r.public_hex(r._key()[0]))" 2>&1 | tee logs/pubkey.txt ;;
               offline) python -m pytest -q tests 2>&1 | tee logs/offline.txt ;;
               bugs|unsafe)
                 tag=""; [ -n "$ids" ] && tag="--ids $ids"
