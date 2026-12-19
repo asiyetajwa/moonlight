@@ -59,11 +59,13 @@ class Nexus:
         if self.ledger is not None:
             self.ledger.record(
                 purpose=purpose,
-                routed_model=data.get("model", MODEL),
+                routed_model=headers.get("X-Firerouter-Served-Model") or data.get("model", MODEL),
+                reported_usd=usage.get("cost"),
+                reasoning_tokens=int((usage.get("completion_tokens_details") or {}).get("reasoning_tokens", 0) or 0),
                 prompt_tokens=int(usage.get("prompt_tokens", 0)),
                 completion_tokens=int(usage.get("completion_tokens", 0)),
                 cached_tokens=int((usage.get("prompt_tokens_details") or {}).get("cached_tokens", 0) or 0),
                 seconds=round(elapsed, 2),
-                headers={k: v for k, v in headers.items() if k.lower().startswith(("fireworks-", "x-fireworks", "x-nexus"))},
+                headers={k: v for k, v in headers.items() if k.lower().startswith(("fireworks-", "x-fireworks", "x-nexus", "x-firerouter"))},
             )
         return text

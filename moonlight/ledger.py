@@ -1,7 +1,6 @@
-"""Token and cost ledger. Costs are computed from the token counts Nexus returns and the
-per-model prices in prices.json (USD per million tokens, from Fireworks' public pricing page).
-A routed model with no listed price is priced at the highest listed rate, so cost is never
-under-reported."""
+"""Token and cost ledger. Cost is the exact figure Nexus reports for each call (usage.cost).
+Only if a response carries no cost is it estimated from prices.json, priced at the highest
+listed rate so it is never under-reported, and marked as estimated."""
 import json
 import pathlib
 
@@ -23,9 +22,14 @@ class Ledger:
         self.calls = []
 
     def record(self, **call):
-        price, priced_as = price_for(call["routed_model"])
-        call["priced_as"] = priced_as
-        call["usd"] = (call["prompt_tokens"] * price["input"] + call["completion_tokens"] * price["output"]) / 1e6
+        reported = call.get("reported_usd")
+        if reported is not None:
+            call["usd"] = float(reported)
+            call["cost_source"] = "nexus"
+        else:
+            price, priced_as = price_for(call["routed_model"])
+            call["usd"] = (call["prompt_tokens"] * price["input"] + call["completion_tokens"] * price["output"]) / 1e6
+            call["cost_source"] = f"estimated ({priced_as})"
         self.calls.append(call)
 
     def totals(self):
@@ -36,4 +40,5 @@ class Ledger:
             "usd": round(sum(c["usd"] for c in self.calls), 6),
             "seconds": round(sum(c["seconds"] for c in self.calls), 2),
             "models": sorted({c["routed_model"] for c in self.calls}),
+            "cost_measured": all(c.get("cost_source") == "nexus" for c in self.calls),
         }
