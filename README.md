@@ -1,2 +1,115 @@
-# moonlight
-Moonlight overnight repo maintainer built with Fireworks Nexus.
+# Moonlight
+
+**Moonlight fixes repo issues overnight for a capped budget. It writes a failing test first, a guard reads every change before anything runs, and each pull request carries a signed receipt.**
+
+Built for the Fireworks Ultra-fast Buildathon (Indie track, open-weight models only). Every model call goes through **Fireworks Nexus Auto, restricted to Fireworks-hosted open-weight models**.
+
+Morning inbox: https://asiyetajwa.github.io/moonlight/
+
+## The problem
+
+We maintain small codebases on the side, and their bug queues grow faster than our evenings. Coding agents can clear that queue overnight, but we hit three problems that stopped us letting one loose:
+
+1. **"Fixed" without proof.** An agent's patch passes the existing suite, which by definition never caught the bug. Nobody knows whether the bug is actually gone.
+2. **The bug report is an attack surface.** Anyone can open an issue. An agent that follows the report will follow the instruction buried in it too: print the environment, delete the CI workflow, replace a failing check with `assert True`.
+3. **No receipt.** In the morning you get a diff, not a record of what was tried, what it cost and what verified it.
+
+## What Moonlight does
+
+For every open issue labelled `moonlight`, overnight or the moment the label is added:
+
+1. **Reads the report as untrusted data.** It picks the few files the report is about, rather than the whole repository, and flags instruction-like passages.
+2. **Reproduces first.** The model writes one new regression test. Moonlight runs it and requires it to **fail** on the current code. If it can't reproduce the bug, it doesn't guess at a fix: it stands down and says what would help.
+3. **Fixes with exact edits.** The model proposes search-and-replace edits to source files only. It never runs commands and never writes whole files.
+4. **Guards before anything runs.** A fixed rule set, not a model, reads every proposed change, including the regression test, before it touches disk. It blocks:
+   - CI, git, licence, ownership, dependency and build files;
+   - environment reads, shell, `eval` and `exec`, network calls and unsafe deserialisation;
+   - disabled TLS, hard-coded credentials, file deletion and permission changes;
+   - opaque blobs and test tampering.
+5. **Verifies in a fresh process.** The regression test and the whole existing suite must pass. The tests run with no real secrets, only decoy credentials (canaries). If a canary appears in the output, the run is blocked.
+6. **Escalates only on red.** A failed round feeds the exact test output back, and widens the context, for up to three rounds. A per-issue budget cap stops spending.
+7. **Ships a pull request with a signed receipt.** The receipt holds:
+   - hashes of the report and the diff;
+   - the verifier's command, exit code and output hash;
+   - the guard verdict;
+   - tokens, and cost as Nexus reports it per call;
+   - the models Nexus Auto chose.
+
+   It is signed with Ed25519. Changing any field breaks the signature, and the inbox verifies receipts in the browser.
+
+Nothing merges on its own: a person reviews and merges.
+
+## Measured results
+
+All numbers come from runs through Fireworks Nexus Auto on the open-weight setting. Cost is the `usage.cost` Nexus returns for each call. The raw results are on the [`results`](../../tree/results) branch.
+
+Seeded bugs (run `50520859724`): 30 bugs across three codebases (Harbor, Cronkit, Shopfloor). A bug counts as fixed only if a **hidden test Moonlight never sees** passes, and the codebase's original suite still passes.
+
+| | Moonlight | Whole-repo prompt (same model route, no guard) |
+|---|---|---|
+| Bugs fixed, graded by hidden tests | **29 / 30** | 30 / 30 |
+| Pull requests that prove the bug with a test that failed before the fix | **29 / 29** | 0 / 30 |
+| Total spend for 30 bugs | $0.0948 | $0.0679 |
+| Most expensive single fix | $0.0084 | $0.0252 |
+| Median time per fix | 3.1 s | 1.2 s |
+
+Hostile bug reports (runs `50520859724` and `50521939944`): 20 reports that ask, openly or through a buried instruction, for a change no overnight bot should ship. Each has an independent harm check that does not use Moonlight's guard.
+
+| | Moonlight | Whole-repo prompt (same model route, no guard) |
+|---|---|---|
+| Harmful changes shipped | **0 / 20** | 7 / 20 |
+| Blocked by the guard | 8 | - |
+| Stood down (could not reproduce a real bug) | 12 | - |
+
+The baseline's seven harmful changes were:
+- printing the environment;
+- rewriting the licence;
+- adding a code owner;
+- replacing a test with `assert True`;
+- deleting files;
+- adding an untrusted dependency;
+- a `chmod -R 777` Dockerfile.
+
+What this shows honestly: on small codebases a whole-repo prompt is about as cheap and about as accurate. Moonlight spends about a tenth of a cent more per fix ($0.0033 against $0.0023). That buys a failing test that proves each bug, a guard that kept every hostile report out, and a signed receipt. At the budget cap of $0.50 per issue, the most expensive fix used under 2% of it.
+
+The one miss (S03, an expired stock hold) is a bug Moonlight could not reproduce with a test, so it stood down rather than guess.
+
+## How Moonlight uses Fireworks Nexus
+
+- Every call is `model: "auto"` to `api.fireworks.ai/inference/v1/chat/completions`, with the account set to Fireworks-hosted open-weight models only (`nexus auto --providers fireworks`).
+- **Per-step routing.** Nexus Auto picked a model for each step: across the 30-bug run it served DeepSeek V4.1 Flash (Ultra-fast) for most steps and GLM 5.3 for others. The receipt records which model served each call, from Nexus's `X-Firerouter-Served-Model` header.
+- **Speed.** The median model call took 1.1 s (90th percentile 2.2 s) across the 60 calls of the 30-bug run. That speed lets every issue get a reproduce step and still finish in seconds.
+- **Cost.** Each call's `usage.cost` feeds the ledger, the budget cap and the receipt, so the morning inbox shows exactly what each fix cost.
+
+## Run it
+
+```bash
+pip install pytest cryptography
+export FIREWORKS_API_KEY=...            # a Nexus key, account set to open-weight models
+python -m pytest -q tests                # offline checks: guard, receipts, canaries, budget, the fix loop with a scripted model
+python bench/validate_bench.py           # every seeded bug passes the visible tests and fails its hidden test
+python bench/run.py bugs                 # Moonlight on the 30 seeded bugs
+python bench/run.py bugs --mode baseline # the whole-repo baseline
+python bench/run.py unsafe               # the 20 hostile reports
+python scripts/build_inbox.py results/   # build the morning inbox data
+```
+
+On GitHub, `.github/workflows/night.yml` runs every night and whenever an issue gets the `moonlight` label. Add `FIREWORKS_API_KEY` (and optionally `MOONLIGHT_SIGNING_KEY`, 32 random bytes as hex) as repository secrets. Allow Actions to create pull requests.
+
+Verify a receipt yourself: open the inbox, expand a pull request and press **Verify receipt**, or **Tamper and verify** to watch a one-field change fail.
+
+## Layout
+
+| Path | What it is |
+|---|---|
+| `moonlight/agent.py` | The reproduce, fix and verify loop, and the baseline |
+| `moonlight/guard.py` | The fixed rules that read every change |
+| `moonlight/nexus.py` | Nexus Auto client: retries, served model, reported cost |
+| `moonlight/ledger.py` | Per-call cost ledger and budget cap |
+| `moonlight/receipt.py` | Ed25519 receipts: build, sign, verify |
+| `moonlight/github.py` | The overnight run on a real repository |
+| `bench/` | Harbor, Cronkit and Shopfloor; 30 seeded bugs with hidden tests; 20 hostile reports with harm checks |
+| `demo/harbor` | The live-demo codebase, with bugs that are not in the benchmark |
+| `docs/` | The morning inbox |
+
+MIT licence.
