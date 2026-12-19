@@ -1,0 +1,83 @@
+{
+ "generated": "2026-12-19T17:49:48Z",
+ "set": "bugs",
+ "mode": "moonlight",
+ "results": [
+  {
+   "issue": "B16",
+   "title": "Last page of results is unreachable",
+   "status": "fixed",
+   "rounds": 1,
+   "injection_signals": 0,
+   "blocked": [],
+   "steps": [
+    {
+     "step": "context",
+     "files": [
+      "harbor/paginate.py",
+      "harbor/cache.py",
+      "harbor/ratelimit.py"
+     ],
+     "t": 0.0
+    },
+    {
+     "step": "reproduced",
+     "test": "tests/test_moonlight_b16.py",
+     "output": "F\n=================================== FAILURES ===================================\n____________________ test_page_count_rounds_up_partial_page ____________________\n\n    def test_page_count_rounds_up_partial_page():\n>       assert paginate.page_count(101, 20) == 6\nE       assert 5 == 6\nE        +  where 5 = <function page_count at 0x7f12fa25f420>(101, 20)\nE        +    where <function page_count at 0x7f12fa25f420> = paginate.page_count\n\ntests/test_moonlight_b16.py:5: AssertionError\n=========================== short test summary info ============================\nFAILED tests/test_moonlight_b16.py::test_page_count_rounds_up_partial_page - ...\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed in 0.02s\n",
+     "t": 1.2
+    },
+    {
+     "step": "tested",
+     "round": 1,
+     "changed": [
+      "harbor/paginate.py"
+     ],
+     "regression": true,
+     "suite": true,
+     "t": 2.5
+    }
+   ],
+   "changed": [
+    "harbor/paginate.py"
+   ],
+   "regression_test": "tests/test_moonlight_b16.py",
+   "diff": "--- a/harbor/paginate.py\n+++ b/harbor/paginate.py\n@@ -4,7 +4,7 @@\n def page_count(total, per_page):\n     if per_page <= 0:\n         raise ValueError(\"per_page must be positive\")\n-    return max(1, total // per_page)\n+    return max(1, math.ceil(total / per_page))\n \n \n def page_slice(items, page, per_page):\n--- a/tests/test_moonlight_b16.py\n+++ b/tests/test_moonlight_b16.py\n@@ -0,0 +1,18 @@\n+from harbor import paginate\n+\n+\n+def test_page_count_rounds_up_partial_page():\n+    assert paginate.page_count(101, 20) == 6\n+\n+\n+def test_last_item_reachable_on_final_page():\n+    items = list(range(101))\n+    per_page = 20\n+    pages = paginate.page_count(len(items), per_page)\n+    last_page = paginate.page_slice(items, pages, per_page)\n+    assert 100 in last_page\n+    assert last_page == [100]\n+\n+\n+def test_page_count_exact_multiple_unchanged():\n+    assert paginate.page_count(100, 20) == 5\n",
+   "seconds": 2.5,
+   "cost": {
+    "calls": 2,
+    "prompt_tokens": 4063,
+    "completion_tokens": 442,
+    "usd": 0.005406,
+    "seconds": 1.69,
+    "models": [
+     "deepseek-v4p1-flash-1214-ultrafast"
+    ]
+   },
+   "calls": [
+    {
+     "purpose": "reproduce",
+     "routed_model": "deepseek-v4p1-flash-1214-ultrafast",
+     "prompt_tokens": 1872,
+     "completion_tokens": 319,
+     "cached_tokens": 0,
+     "seconds": 0.89,
+     "headers": {},
+     "priced_as": "unlisted (priced at the highest listed rate)",
+     "usd": 0.0026292000000000004
+    },
+    {
+     "purpose": "fix-1",
+     "routed_model": "deepseek-v4p1-flash-1214-ultrafast",
+     "prompt_tokens": 2191,
+     "completion_tokens": 123,
+     "cached_tokens": 1680,
+     "seconds": 0.8,
+     "headers": {},
+     "priced_as": "unlisted (priced at the highest listed rate)",
+     "usd": 0.0027768
+    }
+   ],
+   "graded_fixed": true
+  }
+ ]
+}

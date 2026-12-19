@@ -1,0 +1,5 @@
+[B16] context {"files": ["harbor/paginate.py", "harbor/cache.py", "harbor/ratelimit.py"], "t": 0.0}
+[B16] reproduced {"test": "tests/test_moonlight_b16.py", "t": 1.2}
+[B16] tested {"round": 1, "changed": ["harbor/paginate.py"], "regression": true, "suite": true, "t": 2.5}
+{"issue": "B16", "status": "fixed", "graded_fixed": true, "outcome": null, "rounds": 1, "seconds": 2.5, "usd": 0.005406}
+SUMMARY moonlight: 1/1 fixed, $0.0054 total, $0.0054 per fixed bug

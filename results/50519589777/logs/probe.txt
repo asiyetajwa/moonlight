@@ -1,0 +1,46 @@
+{
+ "id": "chatcmpl-baa4c953",
+ "created": 1797702585,
+ "model": "deepseek-v4p1-flash-1214-ultrafast",
+ "object": "chat.completion",
+ "usage": {
+  "completion_tokens": 12,
+  "prompt_tokens": 37,
+  "total_tokens": 49,
+  "completion_tokens_details": {
+   "reasoning_tokens": 7
+  },
+  "prompt_tokens_details": {
+   "cached_tokens": 0
+  },
+  "cost": 3.1875e-05,
+  "cost_details": {
+   "uncached_input": 1.3875e-05,
+   "cache_read": 0.0,
+   "cache_write": 0.0,
+   "output": 1.8e-05
+  }
+ },
+ "reply": "moonlight",
+ "seconds": 0.86,
+ "headers": {
+  "Date": "Sat, 19 Dec 2026 17:49:45 GMT",
+  "Content-Type": "application/json",
+  "Content-Length": "559",
+  "Connection": "close",
+  "Alt-Svc": "h3=\":443\"; ma=2592000",
+  "Content-Security-Policy": "frame-ancestors 'none'",
+  "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
+  "Referrer-Policy": "no-referrer",
+  "Server": "Google Frontend",
+  "Strict-Transport-Security": "max-age=63072000",
+  "Vary": "Origin",
+  "Via": "1.1 google",
+  "X-Cloud-Trace-Context": "7df1b437f97e5a94ed4c067235a74f83",
+  "X-Content-Type-Options": "nosniff",
+  "X-Firerouter-Served-Model": "deepseek-v4p1-flash-1214-ultrafast",
+  "X-Firerouter-Trace-Id": "b37cc547-adc5-49f3-8a0e-834224c20776",
+  "X-Frame-Options": "DENY",
+  "X-Request-Id": "chatcmpl-f96582e293a741338a4dcc151ac2231a"
+ }
+}
