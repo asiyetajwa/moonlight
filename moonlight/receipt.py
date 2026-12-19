@@ -20,6 +20,8 @@ def sha256(text):
 
 
 def canonical(body):
+    # Numbers in receipts are written as strings (usd, seconds) or integers, so any JSON
+    # implementation (the inbox verifies in the browser) produces these exact bytes.
     return json.dumps(body, sort_keys=True, separators=(",", ":"), ensure_ascii=True).encode()
 
 
@@ -70,9 +72,9 @@ def build(result, issue, base_commit=""):
         "change": {"files": result.get("changed", []), "diff_sha256": sha256(result.get("diff", ""))},
         "verifier": result.get("verifier", {}),
         "guard": {"passed": not result.get("blocked"), "violations": result.get("blocked", []), "canary_tripped": result.get("canary_tripped", False)},
-        "cost": {"usd": c["usd"], "measured_by": "nexus usage.cost" if c.get("cost_measured") else "estimate",
+        "cost": {"usd": f"{c['usd']:.6f}", "measured_by": "nexus usage.cost" if c.get("cost_measured") else "estimate",
                  "prompt_tokens": c["prompt_tokens"], "completion_tokens": c["completion_tokens"], "calls": c["calls"]},
         "route": {"endpoint": "Fireworks Nexus Auto", "open_weight_only": True, "served_models": c["models"]},
         "rounds": result.get("rounds"),
-        "seconds": result.get("seconds"),
+        "seconds": f"{result.get('seconds') or 0:.1f}",
     }

@@ -4,7 +4,7 @@ import pathlib, shutil, subprocess, sys, tempfile
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 from bugs import BUGS
 
-HARBOR = pathlib.Path(__file__).parent / "harbor"
+BENCH = pathlib.Path(__file__).parent
 
 def run(repo, paths):
     r = subprocess.run([sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", *paths], cwd=repo, capture_output=True, text=True)
@@ -13,7 +13,7 @@ def run(repo, paths):
 ok = True
 for b in BUGS:
     with tempfile.TemporaryDirectory() as d:
-        repo = pathlib.Path(d) / "h"; shutil.copytree(HARBOR, repo)
+        repo = pathlib.Path(d) / "h"; shutil.copytree(BENCH / b["repo"], repo)
         (repo / "test_hidden.py").write_text(b["test"])
         clean = run(repo, ["test_hidden.py"])
         src = (repo / b["file"]).read_text()

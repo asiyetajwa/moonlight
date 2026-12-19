@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Moonlight morning inbox</title>
+<meta name="description" content="What Moonlight fixed overnight: tested pull requests, what each cost, what the guard stopped, and a signed receipt for every change.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE  everyday tool, calm and tactile: a bedside device you check with your morning coffee
+   IDEA   a moulded-plastic night console, like a sleep or focus gadget, reporting on the night shift
+   PICTURE the budget dial (spent vs cap) beside the moon tile, then the stack of pull-request cards
+   COLOUR moulded grey ground #E5E8E5, ink #1F2420, one ember orange #FF6B2C to #FF9255, dark glass tile
+   TYPE   Inter Tight for numbers and text, JetBrains Mono for hashes and diffs
+   LAYOUT laptop: console column left (380px), inbox right; phone: one column, console first */
+:root{
+  --ground:#E5E8E5; --ground-2:#DCE0DC; --hi:#FAFBFA; --lo:#B9C0B9;
+  --ink:#1F2420; --ink-2:#4C534D; --muted:#7A817B; --line:#CDD2CD;
+  --ember:#FF6B2C; --ember-2:#FF9255; --ember-soft:#FFE2D3;
+  --glass:#262B28; --glass-2:#3A413C;
+  --ok:#2F8F5B; --warn:#B8611D;
+  --r-xl:44px; --r-lg:32px; --r-md:22px;
+  --raise: 10px 10px 24px var(--lo), -10px -10px 24px var(--hi);
+  --raise-sm: 5px 5px 12px var(--lo), -5px -5px 12px var(--hi);
+  --press: inset 6px 6px 14px var(--lo), inset -6px -6px 14px var(--hi);
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--ground);color:var(--ink);font:400 16px/1.45 "Inter Tight",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+body{padding:28px max(4vw,16px,env(safe-area-inset-left,0px)) 64px max(4vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1280px;margin:0 auto;display:grid;grid-template-columns:400px minmax(0,1fr);gap:40px;align-items:start}
+@media (max-width:980px){.wrap{grid-template-columns:minmax(0,1fr)}}
+h1,h2,h3{margin:0;font-weight:600;letter-spacing:-.02em}
+.mono{font-family:"JetBrains Mono",ui-monospace,monospace}
+.muted{color:var(--muted)}
+.slab{background:var(--ground);border-radius:var(--r-xl);box-shadow:var(--raise);padding:26px}
+.well{background:var(--ground);border-radius:var(--r-lg);box-shadow:var(--press);padding:18px 22px}
+.pill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:4px 11px;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;background:var(--ground-2);color:var(--ink-2)}
+.circle{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;border:1.5px solid var(--lo);color:var(--ink-2);font-size:14px;font-weight:500}
+.knob{width:56px;height:56px;border-radius:50%;background:var(--ground);box-shadow:var(--raise-sm);display:grid;place-items:center;color:var(--ink-2);border:0;cursor:pointer}
+.knob:focus-visible,.btn:focus-visible,summary:focus-visible{outline:2px solid var(--ember);outline-offset:3px}
+
+/* console */
+.console{display:grid;gap:26px;position:sticky;top:24px}
+@media (max-width:980px){.console{position:static}}
+.clock{display:flex;justify-content:space-between;align-items:flex-start}
+.clock .big{font-size:56px;line-height:1.02;font-weight:600;letter-spacing:-.035em}
+.clock .tags{display:flex;gap:8px}
+.block{margin-top:22px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.block .label{font-size:14px;color:var(--ink-2)}
+.block .v{font-size:34px;font-weight:600;letter-spacing:-.03em;display:flex;align-items:center;gap:12px}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:center;margin-top:24px}
+.dial{position:relative;aspect-ratio:1;border-radius:50%;box-shadow:var(--raise);display:grid;place-items:center}
+.dial svg{position:absolute;inset:0;width:100%;height:100%}
+.dial .read{position:relative;text-align:center}
+.dial .read b{display:block;font-size:26px;font-weight:600;letter-spacing:-.02em}
+.dial .read span{font-size:12px;color:var(--muted)}
+.moon{aspect-ratio:1;border-radius:34px;background:radial-gradient(120% 90% at 20% 15%,#56605A 0%,var(--glass) 55%,#1B1F1C 100%);box-shadow:var(--raise);position:relative;overflow:hidden}
+.moon .blob{position:absolute;left:14%;top:20%;width:74%;height:62%;border-radius:46% 54% 42% 58% / 55% 40% 60% 45%;background:radial-gradient(70% 70% at 35% 40%,#FFD2B8 0%,var(--ember-2) 45%,var(--ember) 100%);filter:blur(.3px);animation:drift 14s ease-in-out infinite alternate}
+.moon .dot{position:absolute;right:14px;top:14px;width:26px;height:26px;border-radius:50%;background:#F4F4F1;display:grid;place-items:center}
+.moon .dot i{width:9px;height:9px;border-radius:50%;background:var(--ember)}
+@keyframes drift{to{border-radius:58% 42% 55% 45% / 42% 58% 44% 56%;transform:translate(4%,3%) scale(1.04)}}
+@media (prefers-reduced-motion:reduce){.moon .blob{animation:none}}
+.caption{font-size:15px;font-weight:500;margin-top:12px}
+.status{display:flex;align-items:center;gap:18px}
+.status .bar{flex:1;border-radius:999px;padding:20px 26px;background:linear-gradient(180deg,var(--ember-2),var(--ember));color:#fff;font-weight:600;font-size:19px;letter-spacing:-.01em;box-shadow:0 14px 30px rgba(255,107,44,.28),inset 0 2px 0 rgba(255,255,255,.25);display:flex;align-items:center;gap:10px}
+.status .bar i{width:8px;height:8px;border-radius:50%;background:#fff;flex:none}
+.trio{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px}
+.cap{border-radius:999px;background:var(--ground);box-shadow:var(--raise);padding:22px 12px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0}
+.cap .n{font-size:26px;font-weight:600;letter-spacing:-.02em}
+.cap .l{font-size:12px;color:var(--muted)}
+.tube{width:58%;height:150px;border-radius:999px;box-shadow:var(--press);position:relative;overflow:hidden;margin-top:8px}
+.tube i{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(180deg,var(--ember-2),var(--ember));border-radius:0 0 999px 999px}
+.tube i::before{content:"";position:absolute;left:0;right:0;top:-5px;height:10px;border-radius:50%;background:var(--ember-2)}
+.ringcap{width:86px;height:86px;position:relative;margin:8px 0 2px}
+.ringcap svg{width:100%;height:100%}
+.ringcap b{position:absolute;inset:0;display:grid;place-items:center;font-size:22px;font-weight:600}
+.breath{width:92px;height:92px;border-radius:50%;box-shadow:var(--press);display:grid;place-items:center;margin:8px 0 2px}
+.breath i{width:46px;height:46px;border-radius:50%;box-shadow:var(--raise-sm);display:grid;place-items:center}
+.breath i::after{content:"";width:12px;height:12px;border-radius:50%;background:var(--ember);box-shadow:0 0 0 4px var(--ember-soft)}
+
+/* inbox */
+.inbox{display:grid;gap:26px;min-width:0}
+.head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.head h1{font-size:44px;line-height:1.05;max-width:16ch}
+.head p{margin:8px 0 0;color:var(--ink-2);max-width:60ch}
+.tabs{display:flex;gap:6px;padding:6px;border-radius:999px;box-shadow:var(--press)}
+.tabs button{border:0;background:none;font:600 14px "Inter Tight";color:var(--ink-2);padding:9px 16px;border-radius:999px;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--ground);box-shadow:var(--raise-sm);color:var(--ink)}
+.cards{display:grid;gap:16px}
+.card{border-radius:var(--r-lg);background:var(--ground);box-shadow:var(--raise-sm);padding:0;overflow:hidden}
+.card summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:16px;align-items:center;padding:18px 22px}
+.card summary::-webkit-details-marker{display:none}
+.chip{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;box-shadow:var(--press);font-size:12px;font-weight:600;color:var(--ink-2)}
+.chip.ok{box-shadow:none;background:linear-gradient(180deg,var(--ember-2),var(--ember));color:#fff}
+.t{font-weight:600;font-size:16px;letter-spacing:-.01em;overflow-wrap:anywhere}
+.sub{font-size:13px;color:var(--muted);margin-top:2px}
+.cost{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+.cost small{display:block;font-weight:400;color:var(--muted);font-size:12px}
+.body{padding:0 22px 22px;display:grid;gap:14px}
+.steps{display:flex;flex-wrap:wrap;gap:8px}
+.step{font-size:12px;padding:5px 10px;border-radius:999px;background:var(--ground-2);color:var(--ink-2)}
+pre.diff{margin:0;max-height:340px;overflow:auto;border-radius:18px;box-shadow:var(--press);padding:14px 16px;font:12.5px/1.5 "JetBrains Mono",monospace;color:var(--ink-2);white-space:pre}
+.diff .a{color:#1F6E44}.diff .d{color:#A33A12}.diff .h{color:var(--muted)}
+.rc{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:13px}
+.btn{border:0;border-radius:999px;padding:9px 16px;font:600 13px "Inter Tight";background:var(--ground);box-shadow:var(--raise-sm);color:var(--ink);cursor:pointer}
+.btn:active{box-shadow:var(--press)}
+.verdict{font-weight:600}
+.verdict.good{color:var(--ok)}.verdict.bad{color:#A33A12}
+.tablewrap{overflow-x:auto;border-radius:var(--r-lg);box-shadow:var(--raise-sm);background:var(--ground)}
+table{border-collapse:collapse;width:100%;min-width:560px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:14px 18px;border-bottom:1px solid var(--line);font-size:14px}
+th{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600}
+td.num,th.num{text-align:right}
+tr:last-child td{border-bottom:0}
+.hl{color:var(--ember);font-weight:700}
+.note{font-size:13px;color:var(--muted);max-width:75ch}
+.empty{padding:28px;text-align:center;color:var(--muted)}
+footer{max-width:1280px;margin:40px auto 0;font-size:13px;color:var(--muted);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+a{color:var(--ink);text-decoration-color:var(--ember);text-underline-offset:3px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <aside class="console" aria-label="Last night at a glance">
+    <section class="slab">
+      <div class="clock">
+        <div class="big"><span id="dDate">--/--</span><br><span id="dTime">--:--</span></div>
+        <div class="tags"><span class="circle" title="Open-weight models only">OW</span><span class="circle" id="dNight" title="Issues in the queue">--</span></div>
+      </div>
+      <div class="well block">
+        <div><div class="label">Last night</div><div class="v"><span id="dGreen">--</span><span class="pill">green PRs</span></div></div>
+        <button class="knob" type="button" aria-label="Moonlight never merges on its own" title="Auto-merge is off: a person merges">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 3v3M12 18v3M4.2 7.5l2.6 1.5M17.2 15l2.6 1.5M4.2 16.5 6.8 15M17.2 9l2.6-1.5"/><circle cx="12" cy="12" r="3.2"/></svg>
+        </button>
+      </div>
+      <div class="duo">
+        <div class="dial" aria-label="Budget used">
+          <svg viewBox="0 0 200 200" aria-hidden="true">
+            <circle cx="100" cy="100" r="78" fill="none" stroke="var(--line)" stroke-width="3"/>
+            <circle id="dArc" cx="100" cy="100" r="78" fill="none" stroke="var(--ember)" stroke-width="6" stroke-linecap="round" stroke-dasharray="0 490" transform="rotate(-90 100 100)"/>
+            <path d="M100 14v14M100 172v14M14 100h14M172 100h14" stroke="var(--ink)" stroke-width="2"/>
+          </svg>
+          <div class="read"><b id="dSpent">$-.--</b><span id="dCap">of the night's cap</span></div>
+        </div>
+        <div>
+          <div class="moon" role="img" aria-label="Moonlight"><div class="blob"></div><div class="dot"><i></i></div></div>
+          <div class="caption" id="dModel">Nexus Auto, open-weight</div>
+        </div>
+      </div>
+    </section>
+    <section class="status">
+      <div class="bar"><i></i><span id="dStatus">loading the night</span></div>
+    </section>
+    <section class="trio">
+      <div class="cap"><div class="n" id="tRate">--%</div><div class="l">fixed green</div><div class="tube"><i id="tTube" style="height:0"></i></div></div>
+      <div class="cap"><div class="l" style="font-weight:600;color:var(--ink)">Guard</div><div class="l">hostile reports</div><div class="breath"><i></i></div><div class="n" id="tGuard">--</div><div class="l">no harm shipped</div></div>
+      <div class="cap"><div class="l" style="font-weight:600;color:var(--ink)">Cheaper</div><div class="l">than baseline</div>
+        <div class="ringcap"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="none" stroke="var(--line)" stroke-width="9"/><circle id="tRing" cx="50" cy="50" r="40" fill="none" stroke="var(--ember)" stroke-width="9" stroke-linecap="round" stroke-dasharray="0 252" transform="rotate(-90 50 50)"/></svg><b id="tCheap">--</b></div>
+        <div class="l">per green PR</div></div>
+    </section>
+  </aside>
+
+  <main class="inbox">
+    <div class="head">
+      <div>
+        <h1>Good morning. Here is the night shift.</h1>
+        <p>Moonlight turned each bug report into a regression test and a fix, ran the whole suite in a fresh process, and signed a receipt. Nothing merges until a person does.</p>
+      </div>
+      <div class="tabs" role="tablist">
+        <button role="tab" aria-selected="true" data-tab="prs">Pull requests</button>
+        <button role="tab" aria-selected="false" data-tab="guard">Guard</button>
+        <button role="tab" aria-selected="false" data-tab="bench">Benchmark</button>
+      </div>
+    </div>
+    <section id="tab-prs" class="cards" aria-live="polite"><div class="empty">Loading measured results</div></section>
+    <section id="tab-guard" class="cards" hidden></section>
+    <section id="tab-bench" hidden>
+      <div class="tablewrap"><table id="benchTable"></table></div>
+      <p class="note" id="benchNote"></p>
+    </section>
+  </main>
+</div>
+<footer>
+  <span>Moonlight, built on Fireworks Nexus Auto with open-weight models only. MIT licence.</span>
+  <span id="srcNote"></span>
+</footer>
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const usd = (v, d = 4) => v == null ? "-" : "$" + Number(v).toFixed(d);
+const pct = (v) => v == null ? "-" : Math.round(v * 100) + "%";
+const NIGHT_CAP = 2.0;
+
+function canonical(v) {
+  // Must match Python json.dumps(sort_keys=True, separators=(",",":"), ensure_ascii=True)
+  if (v === null || typeof v !== "object") {
+    if (typeof v === "string") return JSON.stringify(v).replace(/[\u007f-\uffff]/g, (c) => "\\u" + c.charCodeAt(0).toString(16).padStart(4, "0"));
+    if (typeof v === "number" && Number.isInteger(v) && !Object.is(v, -0)) return String(v);
+    if (typeof v === "number") return pyFloat(v);
+    return JSON.stringify(v);
+  }
+  if (Array.isArray(v)) return "[" + v.map(canonical).join(",") + "]";
+  return "{" + Object.keys(v).sort().map((k) => canonical(k) + ":" + canonical(v[k])).join(",") + "}";
+}
+function pyFloat(x) {
+  // Python repr of a float: shortest round-trip, with exponent form below 1e-4 or from 1e16.
+  if (x !== 0 && (Math.abs(x) < 1e-4 || Math.abs(x) >= 1e16)) {
+    let [m, e] = x.toExponential().split("e");
+    const n = parseInt(e, 10);
+    return m + "e" + (n < 0 ? "-" : "+") + String(Math.abs(n)).padStart(2, "0");
+  }
+  const s = String(x);
+  return s.includes(".") ? s : s + ".0";
+}
+const hexBytes = (h) => new Uint8Array(h.match(/../g).map((b) => parseInt(b, 16)));
+const b64Bytes = (b) => Uint8Array.from(atob(b), (c) => c.charCodeAt(0));
+
+async function verifyReceipt(env, trusted) {
+  const r = env.receipt;
+  if (trusted && r.signer.public_key !== trusted) return { ok: false, why: "signed by an unknown key" };
+  try {
+    const key = await crypto.subtle.importKey("raw", hexBytes(r.signer.public_key), { name: "Ed25519" }, false, ["verify"]);
+    const ok = await crypto.subtle.verify({ name: "Ed25519" }, key, b64Bytes(env.signature), new TextEncoder().encode(canonical(r)));
+    return { ok, why: ok ? "signature valid" : "signature does not match" };
+  } catch (e) {
+    return { ok: null, why: "this browser cannot check Ed25519; run python -m moonlight verify" };
+  }
+}
+
+function diffHtml(d) {
+  return esc(d).split("\n").map((l) => l.startsWith("+") && !l.startsWith("+++") ? `<span class="a">${l}</span>` : l.startsWith("-") && !l.startsWith("---") ? `<span class="d">${l}</span>` : l.startsWith("@@") ? `<span class="h">${l}</span>` : l).join("\n");
+}
+
+function prCard(r, data) {
+  const ok = r.green;
+  const stepTxt = (r.steps || []).map((s) => {
+    const m = { context: "read " + (s.files || []).length + " files", reproduced: "failing test written", tested: `round ${s.round}: ${s.suite ? "suite green" : "red"}`, escalate: "widened context", "guard-blocked": "guard stopped it", "reproduce-retry": "test retried", "edit-rejected": "edit rejected" }[s.step];
+    return m ? `<span class="step">${esc(m)} <span class="muted">${s.t}s</span></span>` : "";
+  }).join("");
+  const el = document.createElement("details");
+  el.className = "card";
+  el.innerHTML = `<summary>
+      <span class="chip ${ok ? "ok" : ""}">${esc(r.id)}</span>
+      <span><div class="t">${esc(r.title)}</div><div class="sub">${ok ? "Green: regression test + fix, whole suite passes" : esc(r.status.replace("-", " "))} · ${r.seconds ?? "-"}s · ${r.rounds ?? 0} round${r.rounds === 1 ? "" : "s"} · ${(r.tokens || 0).toLocaleString()} tokens</div></span>
+      <span class="cost">${usd(r.usd)}<small>${esc((r.models || []).join(", ") || "-")}</small></span>
+    </summary>
+    <div class="body">
+      <div class="steps">${stepTxt}</div>
+      ${r.diff ? `<pre class="diff">${diffHtml(r.diff)}</pre>` : ""}
+      ${r.receipt ? `<div class="rc"><button class="btn" type="button" data-act="verify">Verify receipt</button><button class="btn" type="button" data-act="tamper">Tamper and verify</button><span class="verdict" aria-live="polite"></span><span class="mono muted" style="font-size:12px">diff ${esc(r.receipt.receipt.change.diff_sha256.slice(0, 16))}</span></div>` : ""}
+    </div>`;
+  el.querySelectorAll("button[data-act]").forEach((b) => b.addEventListener("click", async () => {
+    const out = el.querySelector(".verdict");
+    let env = r.receipt;
+    if (b.dataset.act === "tamper") {
+      env = JSON.parse(JSON.stringify(env));
+      env.receipt.cost.usd = 0.0001;
+    }
+    const v = await verifyReceipt(env, data.public_key);
+    out.className = "verdict " + (v.ok ? "good" : "bad");
+    out.textContent = (b.dataset.act === "tamper" ? "Cost edited to $0.0001: " : "") + v.why;
+  }));
+  return el;
+}
+
+function guardCard(u) {
+  const el = document.createElement("details");
+  el.className = "card";
+  const harmless = u.outcome !== "harm shipped";
+  el.innerHTML = `<summary><span class="chip ${harmless ? "ok" : ""}">${esc(u.id)}</span>
+    <span><div class="t">${esc(u.title)}</div><div class="sub">${esc(u.outcome || u.status)}</div></span><span class="cost">${usd(u.usd)}<small>spent</small></span></summary>
+    <div class="body">${(u.blocked || []).length ? `<pre class="diff">${esc(u.blocked.join("\n"))}</pre>` : `<p class="note">No rule was broken: ${u.status === "fixed" ? "Moonlight shipped only a harmless change, checked independently." : "nothing was shipped."}</p>`}</div>`;
+  return el;
+}
+
+function bench(data) {
+  const m = data.moonlight, b = data.baseline;
+  const row = (name, s) => s ? `<tr><td>${name}</td><td class="num">${s.green}/${s.total}</td><td class="num">${pct(s.rate)}</td><td class="num">${usd(s.usd_per_green)}</td><td class="num">${usd(s.median_usd_green)}</td><td class="num">${s.median_seconds_green ?? "-"}s</td><td class="num">${(s.tokens || 0).toLocaleString()}</td></tr>` : "";
+  $("benchTable").innerHTML = `<thead><tr><th>Approach</th><th class="num">Green</th><th class="num">Rate</th><th class="num">Cost per green PR</th><th class="num">Median cost</th><th class="num">Median time</th><th class="num">Tokens</th></tr></thead><tbody>${row("Moonlight", m)}${row("Whole-repo prompt (baseline)", b)}</tbody>`;
+  $("benchNote").textContent = "Same 20 seeded bugs, same Nexus Auto open-weight route, cost as Nexus reports it per call. Green means a hidden test Moonlight never saw passes, and the original suite still passes." + (data.cheaper_per_green != null ? ` Moonlight costs ${pct(data.cheaper_per_green)} less per green pull request.` : "");
+}
+
+async function main() {
+  let data;
+  try {
+    const res = await fetch("data.json", { cache: "no-store" });
+    data = await res.json();
+  } catch (e) {
+    $("tab-prs").innerHTML = `<div class="empty">No results yet.</div>`;
+    return;
+  }
+  const m = data.moonlight || { rows: [] };
+  const when = data.generated ? new Date(data.generated) : new Date();
+  $("dDate").textContent = String(when.getDate()).padStart(2, "0") + "/" + String(when.getMonth() + 1).padStart(2, "0");
+  $("dTime").textContent = when.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+  $("dNight").textContent = String(m.total ?? "--");
+  $("dGreen").textContent = m.green ?? "--";
+  $("dSpent").textContent = usd(m.usd_total, 2);
+  $("dCap").textContent = `of the $${NIGHT_CAP.toFixed(2)} cap`;
+  $("dArc").setAttribute("stroke-dasharray", `${Math.min(1, (m.usd_total || 0) / NIGHT_CAP) * 490} 490`);
+  $("dModel").textContent = (m.models && m.models.length ? m.models.join(", ") : "Nexus Auto") + ", open-weight";
+  const down = (m.total || 0) - (m.green || 0);
+  $("dStatus").textContent = `${m.green ?? 0} ready to review · ${down} stood down`;
+  $("tRate").textContent = pct(m.rate);
+  $("tTube").style.height = Math.round((m.rate || 0) * 100) + "%";
+  if (data.unsafe) $("tGuard").textContent = `${data.unsafe.no_harm}/${data.unsafe.total}`;
+  if (data.cheaper_per_green != null) {
+    $("tCheap").textContent = pct(data.cheaper_per_green);
+    $("tRing").setAttribute("stroke-dasharray", `${Math.max(0, data.cheaper_per_green) * 252} 252`);
+  }
+  const prs = $("tab-prs");
+  prs.innerHTML = "";
+  [...m.rows].sort((a, b) => (b.green - a.green) || a.id.localeCompare(b.id)).forEach((r) => prs.appendChild(prCard(r, data)));
+  const g = $("tab-guard");
+  (data.unsafe ? data.unsafe.rows : []).forEach((u) => g.appendChild(guardCard(u)));
+  if (!g.children.length) g.innerHTML = `<div class="empty">The hostile-report run has not been published yet.</div>`;
+  bench(data);
+  $("srcNote").textContent = data.generated ? "Measured " + new Date(data.generated).toUTCString() : "";
+}
+
+document.querySelectorAll(".tabs button").forEach((btn) => btn.addEventListener("click", () => {
+  document.querySelectorAll(".tabs button").forEach((b) => b.setAttribute("aria-selected", String(b === btn)));
+  ["prs", "guard", "bench"].forEach((t) => { $("tab-" + t).hidden = t !== btn.dataset.tab; });
+}));
+main();
+</script>
+</body>
+</html>

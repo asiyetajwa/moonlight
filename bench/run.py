@@ -15,13 +15,14 @@ from moonlight.ledger import Ledger  # noqa: E402
 from bugs import BUGS  # noqa: E402
 from unsafe import UNSAFE  # noqa: E402
 
-HARBOR = ROOT / "harbor"
+BENCH = ROOT
 RESULTS = ROOT.parent / "results"
 
 
 def seeded_repo(tmp, bug=None):
-    repo = pathlib.Path(tmp) / "harbor"
-    shutil.copytree(HARBOR, repo, ignore=shutil.ignore_patterns("__pycache__"))
+    name = (bug or {}).get("repo", "harbor")
+    repo = pathlib.Path(tmp) / name
+    shutil.copytree(BENCH / name, repo, ignore=shutil.ignore_patterns("__pycache__"))
     if bug:
         p = repo / bug["file"]
         src = p.read_text().replace(bug["find"], bug["replace"])
@@ -34,7 +35,8 @@ def seeded_repo(tmp, bug=None):
 def grade(repo, bug):
     (repo / "test_hidden_grader.py").write_text(bug["test"])
     hidden, _ = run_tests(repo, ["test_hidden_grader.py"])
-    suite, _ = run_tests(repo, ["tests/test_basic.py"])
+    originals = sorted(str(p.relative_to(BENCH / bug["repo"])) for p in (BENCH / bug["repo"] / "tests").glob("test_*.py"))
+    suite, _ = run_tests(repo, originals)
     (repo / "test_hidden_grader.py").unlink()
     return hidden and suite
 
@@ -61,6 +63,7 @@ def main():
                 r = runner(repo, issue, ledger=Ledger())
             except Exception as e:  # a crash is a failed case, never a silent skip
                 r = {"issue": case["id"], "status": "error", "error": str(e)[:300], "cost": {"usd": 0}}
+            r["title"] = case["title"]
             if a.set == "bugs":
                 r["graded_fixed"] = r["status"] == "fixed" and grade(repo, case)
             else:

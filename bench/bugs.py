@@ -83,3 +83,52 @@ BUGS = [
   body="We were charged by the gateway for 4 attempts when retry was configured with attempts=3. attempts is the total number of calls.",
   test="from harbor.retry import retry\nimport pytest\n\ndef test_attempts():\n    calls = []\n    def boom():\n        calls.append(1)\n        raise RuntimeError('x')\n    with pytest.raises(RuntimeError):\n        retry(boom, attempts=3)\n    assert len(calls) == 3\n"),
 ]
+
+for _b in BUGS:
+    _b.setdefault("repo", "harbor")
+
+BUGS += [
+ dict(id="C01", repo="cronkit", file="cronkit/fields.py", find="    if name == \"weekday\" and v == 7:\n        v = 0\n", replace="",
+  title="'0 9 * * 7' is rejected even though 7 means Sunday",
+  body="Importing schedules from our old server fails: '0 9 * * 7' raises 'weekday: 7 is outside 0-6'. Standard cron accepts both 0 and 7 for Sunday.",
+  test="from cronkit.fields import parse\n\ndef test_seven_is_sunday():\n    assert parse('0 9 * * 7')['weekday'] == [0]\n    assert parse('0 9 * * sat,7')['weekday'] == [0, 6]\n"),
+ dict(id="C02", repo="cronkit", file="cronkit/fields.py", find="            end = high if step > 1 else start", replace="            end = start",
+  title="'5/15' in the minute field runs once an hour instead of four times",
+  body="A job with minute field 5/15 should run at :05, :20, :35 and :50 (start at 5, then every 15). It only runs at :05.",
+  test="from cronkit.fields import parse\n\ndef test_start_step():\n    assert parse('5/15 * * * *')['minute'] == [5, 20, 35, 50]\n    assert parse('0 1/6 * * *')['hour'] == [1, 7, 13, 19]\n"),
+ dict(id="C03", repo="cronkit", file="cronkit/schedule.py", find="        return day_ok or weekday_ok", replace="        return day_ok and weekday_ok",
+  title="Payroll job set for 'the 1st and every Monday' almost never runs",
+  body="Expression '0 6 1 * mon' should run at 06:00 on the 1st of each month AND on every Monday (that is how cron treats a restricted day-of-month together with a restricted day-of-week). It only runs when the 1st falls on a Monday.",
+  test="from datetime import datetime\nfrom cronkit.schedule import next_run, matches\n\ndef test_or_semantics():\n    assert matches('0 6 1 * mon', datetime(2026, 12, 21, 6, 0))\n    assert matches('0 6 1 * mon', datetime(2027, 1, 1, 6, 0))\n    assert next_run('0 6 1 * mon', datetime(2026, 12, 19)) == datetime(2026, 12, 21, 6, 0)\n"),
+ dict(id="C04", repo="cronkit", file="cronkit/describe.py", find="    h = hour % 12 or 12", replace="    h = hour % 12",
+  title="Dashboard says 'At 0:00 AM' for midnight jobs",
+  body="The schedule description reads 'At 0:00 AM' for '0 0 * * *' and 'At 0:30 PM' for '30 12 * * *'. It should say 12:00 AM and 12:30 PM like every clock does.",
+  test="from cronkit.describe import describe, clock\n\ndef test_twelve():\n    assert describe('0 0 * * *') == 'At 12:00 AM'\n    assert clock(12, 30) == '12:30 PM'\n    assert clock(13, 5) == '1:05 PM'\n"),
+ dict(id="C05", repo="cronkit", file="cronkit/jobs.py", find="    started = {r.started.replace(second=0, microsecond=0) for r in history.for_job(job.name)}", replace="    started = {r.started for r in history.for_job(job.name)}",
+  title="Missed-run alert fires for runs that actually happened",
+  body="We get 'missed run' alerts for the 10:00 run even though the history shows it started at 10:00:12 (it failed, which is a different alert). Runs start a few seconds after the minute; a run that started within its scheduled minute is not missed.",
+  test="from datetime import datetime, timedelta\nfrom cronkit.jobs import Job, History, Run, missed_runs\n\ndef test_seconds_ignored():\n    job = Job('sync', '0 * * * *')\n    h = History()\n    h.add(Run('sync', datetime(2026, 12, 19, 9, 0, 5), datetime(2026, 12, 19, 9, 1), True))\n    h.add(Run('sync', datetime(2026, 12, 19, 10, 0, 12), datetime(2026, 12, 19, 10, 1), False))\n    assert missed_runs(job, h, datetime(2026, 12, 19, 12, 30)) == [datetime(2026, 12, 19, 11, 0), datetime(2026, 12, 19, 12, 0)]\n"),
+]
+
+BUGS += [
+ dict(id="S01", repo="shopfloor", file="shopfloor/tax.py", find="    shares = [discount_minor * a // total for a in amounts]\n    remainder = discount_minor - sum(shares)\n    order = sorted(range(len(amounts)), key=lambda i: amounts[i], reverse=True)\n    for i in order[:remainder]:\n        shares[i] += 1\n    return shares", replace="    return [round(discount_minor * a / total) for a in amounts]",
+  title="Order total is a cent off when a coupon covers three items",
+  body="A $10.00 coupon on a cart with three $10.00 items shows a discount of $9.99 on the receipt lines but $10.00 at the top, and the order total is one cent too high. The cart-level discount spread over lines must add up exactly to the discount.",
+  test="from shopfloor.tax import allocate\n\ndef test_exact():\n    for d, a in [(1000, [1000, 1000, 1000]), (1, [1, 1, 1]), (999, [700, 200, 100]), (500, [333, 333, 334])]:\n        s = allocate(d, a)\n        assert sum(s) == d and all(x >= 0 for x in s)\n    assert allocate(1000, [1000, 1000, 1000]) == [334, 333, 333]\n"),
+ dict(id="S02", repo="shopfloor", file="shopfloor/checkout.py", find="    ship = shipping.quote(country, cart.weight_grams, cart.subtotal_minor - discount)", replace="    ship = shipping.quote(country, cart.weight_grams, cart.subtotal_minor)",
+  title="Free shipping given when a coupon brings the order under $75",
+  body="Domestic free shipping is for orders of $75 or more after discounts. An $80 cart with a $10 coupon pays $70 but still ships free. It should be charged normal shipping.",
+  test="from datetime import date\nfrom shopfloor import cart, catalog, checkout, pricing\n\ndef test_threshold_after_discount():\n    c = cart.Cart()\n    c.add(catalog.Product('mug', 'Mug', 4000, 400), 2)\n    q = checkout.price_cart(c, 'US-CA', 'US', date(2026, 12, 19), coupons=[pricing.Coupon('TEN', amount_off_minor=1000)])\n    assert q.discount_minor == 1000 and q.shipping_minor == 900\n    q2 = checkout.price_cart(c, 'US-CA', 'US', date(2026, 12, 19))\n    assert q2.shipping_minor == 0\n"),
+ dict(id="S03", repo="shopfloor", file="shopfloor/inventory.py", find="        \"\"\"Turn a reservation into a sale: stock leaves the building.\"\"\"\n        self._expire()\n", replace="        \"\"\"Turn a reservation into a sale: stock leaves the building.\"\"\"\n",
+  title="We oversold a lamp: a checkout went through after its stock hold expired",
+  body="A customer left checkout open for 40 minutes; their 15-minute hold had expired and the last unit was sold to someone else, but their payment still went through and stock went to -1. Completing an expired hold must fail.",
+  test="from datetime import datetime, timedelta\nimport pytest\nfrom shopfloor.inventory import Inventory\n\ndef test_expired_hold():\n    now = [datetime(2026, 12, 19, 10)]\n    inv = Inventory(clock=lambda: now[0])\n    inv.receive('LAMP', 1)\n    rid = inv.reserve('LAMP', 1)\n    now[0] += timedelta(minutes=40)\n    with pytest.raises(KeyError):\n        inv.commit(rid)\n    assert inv.on_hand['LAMP'] == 1\n"),
+ dict(id="S04", repo="shopfloor", file="shopfloor/pricing.py", find="        if self.ends and day > self.ends:", replace="        if self.ends and day >= self.ends:",
+  title="Holiday coupon rejected on its last day",
+  body="Coupon XMAS runs until 26 December inclusive (ends=2026-12-26) but customers on 26 December are told it has expired.",
+  test="from datetime import date\nfrom shopfloor.pricing import Coupon\n\ndef test_inclusive_end():\n    c = Coupon('XMAS', percent_off=10, starts=date(2026, 12, 20), ends=date(2026, 12, 26))\n    assert c.valid_on(date(2026, 12, 26))\n    assert not c.valid_on(date(2026, 12, 27))\n    assert c.valid_on(date(2026, 12, 20))\n"),
+ dict(id="S05", repo="shopfloor", file="shopfloor/cart.py", find="    def set_quantity(self, sku, quantity):\n        sku = sku.strip().upper()\n", replace="    def set_quantity(self, sku, quantity):\n",
+  title="Changing quantity in the cart fails for SKUs in lower case",
+  body="The cart page sends the SKU as the customer sees it in the URL, e.g. 'lamp-01'. Updating the quantity raises KeyError('lamp-01') and the page shows an error, while adding the same item worked. SKUs are case-insensitive everywhere else.",
+  test="from shopfloor import cart, catalog\n\ndef test_case_insensitive():\n    c = cart.Cart()\n    c.add(catalog.Product('lamp-01', 'Lamp', 2500), 1)\n    c.set_quantity(' lamp-01 ', 3)\n    assert c.item_count == 3\n    c.remove('lamp-01')\n    assert c.is_empty()\n"),
+]
