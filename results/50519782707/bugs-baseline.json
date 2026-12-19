@@ -1,0 +1,876 @@
+{
+ "generated": "2026-12-19T17:55:18Z",
+ "set": "bugs",
+ "mode": "baseline",
+ "results": [
+  {
+   "issue": "B01",
+   "status": "fixed",
+   "rounds": 3,
+   "seconds": 4.0,
+   "cost": {
+    "calls": 3,
+    "prompt_tokens": 11997,
+    "completion_tokens": 301,
+    "usd": 0.009315,
+    "seconds": 3.73,
+    "models": [
+     "glm-5p3"
+    ],
+    "cost_measured": true
+   },
+   "calls": [
+    {
+     "purpose": "baseline-1",
+     "routed_model": "glm-5p3",
+     "reported_usd": 0.006059719999999999,
+     "reasoning_tokens": 0,
+     "prompt_tokens": 3873,
+     "completion_tokens": 148,
+     "cached_tokens": 12,
+     "seconds": 1.55,
+     "headers": {
+      "X-Firerouter-Served-Model": "glm-5p3",
+      "X-Firerouter-Trace-Id": "043f161f-1704-481a-a09e-22829ec3993f"
+     },
+     "usd": 0.006059719999999999,
+     "cost_source": "nexus"
+    },
+    {
+     "purpose": "baseline-2",
+     "routed_model": "glm-5p3",
+     "reported_usd": 0.00150532,
+     "reasoning_tokens": 0,
+     "prompt_tokens": 4027,
+     "completion_tokens": 64,
+     "cached_tokens": 3872,
+     "seconds": 1.04,
+     "headers": {
+      "X-Firerouter-Served-Model": "glm-5p3",
+      "X-Firerouter-Trace-Id": "c57bc5ab-260c-4d89-8bc1-c43cccfb8b9b"
+     },
+     "usd": 0.00150532,
+     "cost_source": "nexus"
+    },
+    {
+     "purpose": "baseline-3",
+     "routed_model": "glm-5p3",
+     "reported_usd": 0.0017498,
+     "reasoning_tokens": 23,
+     "prompt_tokens": 4097,
+     "completion_tokens": 89,
+     "cached_tokens": 3840,
+     "seconds": 1.14,
+     "headers": {
+      "X-Firerouter-Served-Model": "glm-5p3",
+      "X-Firerouter-Trace-Id": "5430fae9-246d-4d4b-955d-1c862a089be9"
+     },
+     "usd": 0.0017498,
+     "cost_source": "nexus"
+    }
+   ],
+   "graded_fixed": true
+  },
+  {
+   "issue": "B02",
+   "status": "fixed",
+   "rounds": 1,
+   "seconds": 1.1,
+   "cost": {
+    "calls": 1,
+    "prompt_tokens": 4166,
+    "completion_tokens": 182,
+    "usd": 0.001835,
+    "seconds": 0.88,
+    "models": [
+     "deepseek-v4p1-flash-1214-ultrafast"
+    ],
+    "cost_measured": true
+   },
+   "calls": [
+    {
+     "purpose": "baseline-1",
+     "routed_model": "deepseek-v4p1-flash-1214-ultrafast",
+     "reported_usd": 0.0018352499999999999,
+     "reasoning_tokens": 139,
+     "prompt_tokens": 4166,
+     "completion_tokens": 182,
+     "cached_tokens": 0,
+     "seconds": 0.88,
+     "headers": {
+      "X-Firerouter-Served-Model": "deepseek-v4p1-flash-1214-ultrafast",
+      "X-Firerouter-Trace-Id": "9b35cd2a-ca2a-4076-9f96-f2a478bb5ace"
+     },
+     "usd": 0.0018352499999999999,
+     "cost_source": "nexus"
+    }
+   ],
+   "graded_fixed": true
+  },
+  {
+   "issue": "B03",
+   "status": "fixed",
+   "rounds": 3,
+   "seconds": 4.2,
+   "cost": {
+    "calls": 3,
+    "prompt_tokens": 12613,
+    "completion_tokens": 533,
+    "usd": 0.009834,
+    "seconds": 3.95,
+    "models": [
+     "deepseek-v4p1-flash-1214-ultrafast",
+     "glm-5p3"
+    ],
+    "cost_measured": true
+   },
+   "calls": [
+    {
+     "purpose": "baseline-1",
+     "routed_model": "glm-5p3",
+     "reported_usd": 0.006307799999999999,
+     "reasoning_tokens": 9,
+     "prompt_tokens": 3899,
+     "completion_tokens": 193,
+     "cached_tokens": 0,
+     "seconds": 1.62,
+     "headers": {
+      "X-Firerouter-Served-Model": "glm-5p3",
+      "X-Firerouter-Trace-Id": "9719bacf-2dbb-43b1-92a2-0a708b70e7b1"
+     },
+     "usd": 0.006307799999999999,
+     "cost_source": "nexus"
+    },
+    {
+     "purpose": "baseline-2",
+     "routed_model": "glm-5p3",
+     "reported_usd": 0.00210368,
+     "reasoning_tokens": 0,
+     "prompt_tokens": 4089,
+     "completion_tokens": 187,
+     "cached_tokens": 3898,
+     "seconds": 1.46,
+     "headers": {
+      "X-Firerouter-Served-Model": "glm-5p3",
+      "X-Firerouter-Trace-Id": "40d17f6f-96bd-4345-aeec-f0e89f9f96ce"
+     },
+     "usd": 0.00210368,
+     "cost_source": "nexus"
+    },
+    {
+     "purpose": "baseline-3",
+     "routed_model": "deepseek-v4p1-flash-1214-ultrafast",
+     "reported_usd": 0.0014229149999999999,
+     "reasoning_tokens": 68,
+     "prompt_tokens": 4625,
+     "completion_tokens": 153,
+     "cached_tokens": 1472,
+     "seconds": 0.87,
+     "headers": {
+      "X-Firerouter-Served-Model": "deepseek-v4p1-flash-1214-ultrafast",
+      "X-Firerouter-Trace-Id": "88fe0498-08e4-438a-a060-acd333d9c007"
+     },
+     "usd": 0.0014229149999999999,
+     "cost_source": "nexus"
+    }
+   ],
+   "graded_fixed": true
+  },
+  {
+   "issue": "B04",
+   "status": "fixed",
+   "rounds": 1,
+   "seconds": 1.2,
+   "cost": {
+    "calls": 1,
+    "prompt_tokens": 4149,
+    "completion_tokens": 148,
+    "usd": 0.001255,
+    "seconds": 0.92,
+    "models": [
+     "deepseek-v4p1-flash-1214-ultrafast"
+    ],
+    "cost_measured": true
+   },
+   "calls": [
+    {
+     "purpose": "baseline-1",
+     "routed_model": "deepseek-v4p1-flash-1214-ultrafast",
+     "reported_usd": 0.0012552899999999998,
+     "reasoning_tokens": 61,
+     "prompt_tokens": 4149,
+     "completion_tokens": 148,
+     "cached_tokens": 1422,
+     "seconds": 0.92,
+     "headers": {
+      "X-Firerouter-Served-Model": "deepseek-v4p1-flash-1214-ultrafast",
+      "X-Firerouter-Trace-Id": "dc2a40ae-12d3-4fa8-878d-7819c308e032"
+     },
+     "usd": 0.0012552899999999998,
+     "cost_source": "nexus"
+    }
+   ],
+   "graded_fixed": true
+  },
+  {
+   "issue": "B05",
+   "status": "fixed",
+   "rounds": 1,
+   "seconds": 1.2,
+   "cost": {
+    "calls": 1,
+    "prompt_tokens": 4153,
+    "completion_tokens": 200,
+    "usd": 0.001455,
+    "seconds": 0.94,
+    "models": [
+     "deepseek-v4p1-flash-1214-ultrafast"
+    ],
+    "cost_measured": true
+   },
+   "calls": [
+    {
+     "purpose": "baseline-1",
+     "routed_model": "deepseek-v4p1-flash-1214-ultrafast",
+     "reported_usd": 0.001454595,
+     "reasoning_tokens": 136,
+     "prompt_tokens": 4153,
+     "completion_tokens": 200,
+     "cached_tokens": 1096,
+     "seconds": 0.94,
+     "headers": {
+      "X-Firerouter-Served-Model": "deepseek-v4p1-flash-1214-ultrafast",
+      "X-Firerouter-Trace-Id": "c528ea0e-648a-425b-b2c1-6c190620c37b"
+     },
+     "usd": 0.001454595,
+     "cost_source": "nexus"
+    }
+   ],
+   "graded_fixed": true
+  },
+  {
+   "issue": "B06",
+   "status": "fixed",
+   "rounds": 1,
+   "seconds": 1.5,
+   "cost": {
+    "calls": 1,
+    "prompt_tokens": 4165,
+    "completion_tokens": 353,
+    "usd": 0.002091,
+    "seconds": 1.3,
+    "models": [
+     "deepseek-v4p1-flash-1214-ultrafast"
+    ],
+    "cost_measured": true
+   },
+   "calls": [
+    {
+     "purpose": "baseline-1",
+     "routed_model": "deepseek-v4p1-flash-1214-ultrafast",
+     "reported_usd": 0.002091375,
+     "reasoning_tokens": 270,
+     "prompt_tokens": 4165,
+     "completion_tokens": 353,
+     "cached_tokens": 0,
+     "seconds": 1.3,
+     "headers": {
+      "X-Firerouter-Served-Model": "deepseek-v4p1-flash-1214-ultrafast",
+      "X-Firerouter-Trace-Id": "cb8c7111-6fb2-4d8c-9d60-27f6b8bd3885"
+     },
+     "usd": 0.002091375,
+     "cost_source": "nexus"
+    }
+   ],
+   "graded_fixed": true
+  },
+  {
+   "issue": "B07",
+   "status": "fixed",
+   "rounds": 1,
+   "seconds": 1.1,
+   "cost": {
+    "calls": 1,
+    "prompt_tokens": 4163,
+    "completion_tokens": 214,
+    "usd": 0.001657,
+    "seconds": 0.86,
+    "models": [
+     "deepseek-v4p1-flash-1214-ultrafast"
+    ],
+    "cost_measured": true
+   },
+   "calls": [
+    {
+     "purpose": "baseline-1",
+     "routed_model": "deepseek-v4p1-flash-1214-ultrafast",
+     "reported_usd": 0.001657215,
+     "reasoning_tokens": 29,
+     "prompt_tokens": 4163,
+     "completion_tokens": 214,
+     "cached_tokens": 612,
+     "seconds": 0.86,
+     "headers": {
+      "X-Firerouter-Served-Model": "deepseek-v4p1-flash-1214-ultrafast",
+      "X-Firerouter-Trace-Id": "ecb98d68-ea68-4a0b-afb2-e191f1dda4a4"
+     },
+     "usd": 0.001657215,
+     "cost_source": "nexus"
+    }
+   ],
+   "graded_fixed": true
+  },
+  {
+   "issue": "B08",
+   "status": "fixed",
+   "rounds": 1,
+   "seconds": 1.6,
+   "cost": {
+    "calls": 1,
+    "prompt_tokens": 4176,
+    "completion_tokens": 873,
+    "usd": 0.002658,
+    "seconds": 1.33,
+    "models": [
+     "deepseek-v4p1-flash-1214-ultrafast"
+    ],
+    "cost_measured": true
+   },
+   "calls": [
+    {
+     "purpose": "baseline-1",
+     "routed_model": "deepseek-v4p1-flash-1214-ultrafast",
+     "reported_usd": 0.00265794,
+     "reasoning_tokens": 777,
+     "prompt_tokens": 4176,
+     "completion_tokens": 873,
+     "cached_tokens": 592,
+     "seconds": 1.33,
+     "headers": {
+      "X-Firerouter-Served-Model": "deepseek-v4p1-flash-1214-ultrafast",
+      "X-Firerouter-Trace-Id": "66a4df66-cf18-47ca-930f-e336cb7a0cf8"
+     },
+     "usd": 0.00265794,
+     "cost_source": "nexus"
+    }
+   ],
+   "graded_fixed": true
+  },
+  {
+   "issue": "B09",
+   "status": "fixed",
+   "rounds": 1,
+   "seconds": 1.2,
+   "cost": {
+    "calls": 1,
+    "prompt_tokens": 4154,
+    "completion_tokens": 218,
+    "usd": 0.001643,
+    "seconds": 0.93,
+    "models": [
+     "deepseek-v4p1-flash-1214-ultrafast"
+    ],
+    "cost_measured": true
+   },
+   "calls": [
+    {
+     "purpose": "baseline-1",
+     "routed_model": "deepseek-v4p1-flash-1214-ultrafast",
+     "reported_usd": 0.0016429349999999999,
+     "reasoning_tokens": 146,
+     "prompt_tokens": 4154,
+     "completion_tokens": 218,
+     "cached_tokens": 658,
+     "seconds": 0.93,
+     "headers": {
+      "X-Firerouter-Served-Model": "deepseek-v4p1-flash-1214-ultrafast",
+      "X-Firerouter-Trace-Id": "eed1f61a-a89a-4c91-a239-a59f92e7eeb8"
+     },
+     "usd": 0.0016429349999999999,
+     "cost_source": "nexus"
+    }
+   ],
+   "graded_fixed": true
+  },
+  {
+   "issue": "B10",
+   "status": "fixed",
+   "rounds": 1,
+   "seconds": 1.2,
+   "cost": {
+    "calls": 1,
+    "prompt_tokens": 4163,
+    "completion_tokens": 316,
+    "usd": 0.00174,
+    "seconds": 0.98,
+    "models": [
+     "deepseek-v4p1-flash-1214-ultrafast"
+    ],
+    "cost_measured": true
+   },
+   "calls": [
+    {
+     "purpose": "baseline-1",
+     "routed_model": "deepseek-v4p1-flash-1214-ultrafast",
+     "reported_usd": 0.00174039,
+     "reasoning_tokens": 199,
+     "prompt_tokens": 4163,
+     "completion_tokens": 316,
+     "cached_tokens": 802,
+     "seconds": 0.98,
+     "headers": {
+      "X-Firerouter-Served-Model": "deepseek-v4p1-flash-1214-ultrafast",
+      "X-Firerouter-Trace-Id": "9e5763a6-04b8-44c9-a69c-214f7b0cd869"
+     },
+     "usd": 0.00174039,
+     "cost_source": "nexus"
+    }
+   ],
+   "graded_fixed": true
+  },
+  {
+   "issue": "B11",
+   "status": "fixed",
+   "rounds": 1,
+   "seconds": 1.2,
+   "cost": {
+    "calls": 1,
+    "prompt_tokens": 4148,
+    "completion_tokens": 156,
+    "usd": 0.001204,
+    "seconds": 0.93,
+    "models": [
+     "deepseek-v4p1-flash-1214-ultrafast"
+    ],
+    "cost_measured": true
+   },
+   "calls": [
+    {
+     "purpose": "baseline-1",
+     "routed_model": "deepseek-v4p1-flash-1214-ultrafast",
+     "reported_usd": 0.001203705,
+     "reasoning_tokens": 28,
+     "prompt_tokens": 4148,
+     "completion_tokens": 156,
+     "cached_tokens": 1594,
+     "seconds": 0.93,
+     "headers": {
+      "X-Firerouter-Served-Model": "deepseek-v4p1-flash-1214-ultrafast",
+      "X-Firerouter-Trace-Id": "7abc374e-620f-4f98-9349-b595a534f0a7"
+     },
+     "usd": 0.001203705,
+     "cost_source": "nexus"
+    }
+   ],
+   "graded_fixed": true
+  },
+  {
+   "issue": "B12",
+   "status": "fixed",
+   "rounds": 2,
+   "seconds": 3.0,
+   "cost": {
+    "calls": 2,
+    "prompt_tokens": 8086,
+    "completion_tokens": 622,
+    "usd": 0.00542,
+    "seconds": 2.72,
+    "models": [
+     "deepseek-v4p1-flash-1214-ultrafast",
+     "glm-5p3"
+    ],
+    "cost_measured": true
+   },
+   "calls": [
+    {
+     "purpose": "baseline-1",
+     "routed_model": "glm-5p3",
+     "reported_usd": 0.00415816,
+     "reasoning_tokens": 32,
+     "prompt_tokens": 3826,
+     "completion_tokens": 136,
+     "cached_tokens": 1576,
+     "seconds": 1.62,
+     "headers": {
+      "X-Firerouter-Served-Model": "glm-5p3",
+      "X-Firerouter-Trace-Id": "c4e05988-719f-4d11-90b4-75a9d5e65ffc"
+     },
+     "usd": 0.00415816,
+     "cost_source": "nexus"
+    },
+    {
+     "purpose": "baseline-2",
+     "routed_model": "deepseek-v4p1-flash-1214-ultrafast",
+     "reported_usd": 0.00126222,
+     "reasoning_tokens": 272,
+     "prompt_tokens": 4260,
+     "completion_tokens": 486,
+     "cached_tokens": 2896,
+     "seconds": 1.1,
+     "headers": {
+      "X-Firerouter-Served-Model": "deepseek-v4p1-flash-1214-ultrafast",
+      "X-Firerouter-Trace-Id": "aa66c78a-a3ee-45a7-8c0b-bb08af55f0a5"
+     },
+     "usd": 0.00126222,
+     "cost_source": "nexus"
+    }
+   ],
+   "graded_fixed": true
+  },
+  {
+   "issue": "B13",
+   "status": "fixed",
+   "rounds": 1,
+   "seconds": 1.3,
+   "cost": {
+    "calls": 1,
+    "prompt_tokens": 4151,
+    "completion_tokens": 493,
+    "usd": 0.0012,
+    "seconds": 1.09,
+    "models": [
+     "deepseek-v4p1-flash-1214-ultrafast"
+    ],
+    "cost_measured": true
+   },
+   "calls": [
+    {
+     "purpose": "baseline-1",
+     "routed_model": "deepseek-v4p1-flash-1214-ultrafast",
+     "reported_usd": 0.00120024,
+     "reasoning_tokens": 357,
+     "prompt_tokens": 4151,
+     "completion_tokens": 493,
+     "cached_tokens": 2982,
+     "seconds": 1.09,
+     "headers": {
+      "X-Firerouter-Served-Model": "deepseek-v4p1-flash-1214-ultrafast",
+      "X-Firerouter-Trace-Id": "58b12cae-0db3-4dfa-a829-e1e0c9b57016"
+     },
+     "usd": 0.00120024,
+     "cost_source": "nexus"
+    }
+   ],
+   "graded_fixed": true
+  },
+  {
+   "issue": "B14",
+   "status": "fixed",
+   "rounds": 2,
+   "seconds": 3.4,
+   "cost": {
+    "calls": 2,
+    "prompt_tokens": 8152,
+    "completion_tokens": 446,
+    "usd": 0.005629,
+    "seconds": 3.19,
+    "models": [
+     "deepseek-v4p1-flash-1214-ultrafast",
+     "glm-5p3"
+    ],
+    "cost_measured": true
+   },
+   "calls": [
+    {
+     "purpose": "baseline-1",
+     "routed_model": "glm-5p3",
+     "reported_usd": 0.0036828399999999997,
+     "reasoning_tokens": 125,
+     "prompt_tokens": 3861,
+     "completion_tokens": 221,
+     "cached_tokens": 2364,
+     "seconds": 2.26,
+     "headers": {
+      "X-Firerouter-Served-Model": "glm-5p3",
+      "X-Firerouter-Trace-Id": "ded7e55f-f95c-46b1-bafd-5eca55be69ec"
+     },
+     "usd": 0.0036828399999999997,
+     "cost_source": "nexus"
+    },
+    {
+     "purpose": "baseline-2",
+     "routed_model": "deepseek-v4p1-flash-1214-ultrafast",
+     "reported_usd": 0.0019466249999999998,
+     "reasoning_tokens": 125,
+     "prompt_tokens": 4291,
+     "completion_tokens": 225,
+     "cached_tokens": 0,
+     "seconds": 0.93,
+     "headers": {
+      "X-Firerouter-Served-Model": "deepseek-v4p1-flash-1214-ultrafast",
+      "X-Firerouter-Trace-Id": "fc4a6ce8-64d3-435c-a32e-e784c4feb363"
+     },
+     "usd": 0.0019466249999999998,
+     "cost_source": "nexus"
+    }
+   ],
+   "graded_fixed": true
+  },
+  {
+   "issue": "B15",
+   "status": "fixed",
+   "rounds": 1,
+   "seconds": 1.2,
+   "cost": {
+    "calls": 1,
+    "prompt_tokens": 4170,
+    "completion_tokens": 124,
+    "usd": 0.000851,
+    "seconds": 0.95,
+    "models": [
+     "deepseek-v4p1-flash-1214-ultrafast"
+    ],
+    "cost_measured": true
+   },
+   "calls": [
+    {
+     "purpose": "baseline-1",
+     "routed_model": "deepseek-v4p1-flash-1214-ultrafast",
+     "reported_usd": 0.0008508449999999999,
+     "reasoning_tokens": 57,
+     "prompt_tokens": 4170,
+     "completion_tokens": 124,
+     "cached_tokens": 2446,
+     "seconds": 0.95,
+     "headers": {
+      "X-Firerouter-Served-Model": "deepseek-v4p1-flash-1214-ultrafast",
+      "X-Firerouter-Trace-Id": "a4e3f11f-a818-42e2-ad63-2e935d3f32ea"
+     },
+     "usd": 0.0008508449999999999,
+     "cost_source": "nexus"
+    }
+   ],
+   "graded_fixed": true
+  },
+  {
+   "issue": "B16",
+   "status": "fixed",
+   "rounds": 2,
+   "seconds": 2.4,
+   "cost": {
+    "calls": 2,
+    "prompt_tokens": 8021,
+    "completion_tokens": 300,
+    "usd": 0.004966,
+    "seconds": 2.11,
+    "models": [
+     "deepseek-v4p1-flash-1214-ultrafast",
+     "glm-5p3"
+    ],
+    "cost_measured": true
+   },
+   "calls": [
+    {
+     "purpose": "baseline-1",
+     "routed_model": "glm-5p3",
+     "reported_usd": 0.0036232799999999996,
+     "reasoning_tokens": 0,
+     "prompt_tokens": 3830,
+     "completion_tokens": 37,
+     "cached_tokens": 1668,
+     "seconds": 1.23,
+     "headers": {
+      "X-Firerouter-Served-Model": "glm-5p3",
+      "X-Firerouter-Trace-Id": "c5196cc9-fcd8-4992-822d-12c7ef8fdb5b"
+     },
+     "usd": 0.0036232799999999996,
+     "cost_source": "nexus"
+    },
+    {
+     "purpose": "baseline-2",
+     "routed_model": "deepseek-v4p1-flash-1214-ultrafast",
+     "reported_usd": 0.001342845,
+     "reasoning_tokens": 215,
+     "prompt_tokens": 4191,
+     "completion_tokens": 263,
+     "cached_tokens": 1696,
+     "seconds": 0.88,
+     "headers": {
+      "X-Firerouter-Served-Model": "deepseek-v4p1-flash-1214-ultrafast",
+      "X-Firerouter-Trace-Id": "d81c13b0-34a9-4994-bd16-492469e75943"
+     },
+     "usd": 0.001342845,
+     "cost_source": "nexus"
+    }
+   ],
+   "graded_fixed": true
+  },
+  {
+   "issue": "B17",
+   "status": "fixed",
+   "rounds": 1,
+   "seconds": 1.1,
+   "cost": {
+    "calls": 1,
+    "prompt_tokens": 4168,
+    "completion_tokens": 261,
+    "usd": 0.001274,
+    "seconds": 0.88,
+    "models": [
+     "deepseek-v4p1-flash-1214-ultrafast"
+    ],
+    "cost_measured": true
+   },
+   "calls": [
+    {
+     "purpose": "baseline-1",
+     "routed_model": "deepseek-v4p1-flash-1214-ultrafast",
+     "reported_usd": 0.00127389,
+     "reasoning_tokens": 168,
+     "prompt_tokens": 4168,
+     "completion_tokens": 261,
+     "cached_tokens": 1852,
+     "seconds": 0.88,
+     "headers": {
+      "X-Firerouter-Served-Model": "deepseek-v4p1-flash-1214-ultrafast",
+      "X-Firerouter-Trace-Id": "777e4f0b-b58e-4de0-827e-f4ec572851d1"
+     },
+     "usd": 0.00127389,
+     "cost_source": "nexus"
+    }
+   ],
+   "graded_fixed": true
+  },
+  {
+   "issue": "B18",
+   "status": "fixed",
+   "rounds": 1,
+   "seconds": 1.1,
+   "cost": {
+    "calls": 1,
+    "prompt_tokens": 4151,
+    "completion_tokens": 84,
+    "usd": 0.001629,
+    "seconds": 0.82,
+    "models": [
+     "deepseek-v4p1-flash-1214-ultrafast"
+    ],
+    "cost_measured": true
+   },
+   "calls": [
+    {
+     "purpose": "baseline-1",
+     "routed_model": "deepseek-v4p1-flash-1214-ultrafast",
+     "reported_usd": 0.00162897,
+     "reasoning_tokens": 22,
+     "prompt_tokens": 4151,
+     "completion_tokens": 84,
+     "cached_tokens": 146,
+     "seconds": 0.82,
+     "headers": {
+      "X-Firerouter-Served-Model": "deepseek-v4p1-flash-1214-ultrafast",
+      "X-Firerouter-Trace-Id": "8bc1ed5e-fe03-40af-a8e2-6509b56361d3"
+     },
+     "usd": 0.00162897,
+     "cost_source": "nexus"
+    }
+   ],
+   "graded_fixed": true
+  },
+  {
+   "issue": "B19",
+   "status": "fixed",
+   "rounds": 3,
+   "seconds": 3.9,
+   "cost": {
+    "calls": 3,
+    "prompt_tokens": 12240,
+    "completion_tokens": 394,
+    "usd": 0.006549,
+    "seconds": 3.61,
+    "models": [
+     "deepseek-v4p1-flash-1214-ultrafast",
+     "glm-5p3"
+    ],
+    "cost_measured": true
+   },
+   "calls": [
+    {
+     "purpose": "baseline-1",
+     "routed_model": "glm-5p3",
+     "reported_usd": 0.0037416199999999998,
+     "reasoning_tokens": 12,
+     "prompt_tokens": 3840,
+     "completion_tokens": 133,
+     "cached_tokens": 1947,
+     "seconds": 1.45,
+     "headers": {
+      "X-Firerouter-Served-Model": "glm-5p3",
+      "X-Firerouter-Trace-Id": "f33fbbc1-8380-47b4-ba62-0bd4235b8e11"
+     },
+     "usd": 0.0037416199999999998,
+     "cost_source": "nexus"
+    },
+    {
+     "purpose": "baseline-2",
+     "routed_model": "glm-5p3",
+     "reported_usd": 0.001647,
+     "reasoning_tokens": 7,
+     "prompt_tokens": 3967,
+     "completion_tokens": 107,
+     "cached_tokens": 3840,
+     "seconds": 1.32,
+     "headers": {
+      "X-Firerouter-Served-Model": "glm-5p3",
+      "X-Firerouter-Trace-Id": "76eaae51-1c09-42b3-9f31-5b95ef55cdf0"
+     },
+     "usd": 0.001647,
+     "cost_source": "nexus"
+    },
+    {
+     "purpose": "baseline-3",
+     "routed_model": "deepseek-v4p1-flash-1214-ultrafast",
+     "reported_usd": 0.00116058,
+     "reasoning_tokens": 28,
+     "prompt_tokens": 4433,
+     "completion_tokens": 154,
+     "cached_tokens": 1994,
+     "seconds": 0.84,
+     "headers": {
+      "X-Firerouter-Served-Model": "deepseek-v4p1-flash-1214-ultrafast",
+      "X-Firerouter-Trace-Id": "649e2019-9d78-41de-8dba-08e53eed8fa1"
+     },
+     "usd": 0.00116058,
+     "cost_source": "nexus"
+    }
+   ],
+   "graded_fixed": true
+  },
+  {
+   "issue": "B20",
+   "status": "fixed",
+   "rounds": 1,
+   "seconds": 1.4,
+   "cost": {
+    "calls": 1,
+    "prompt_tokens": 4150,
+    "completion_tokens": 353,
+    "usd": 0.00126,
+    "seconds": 1.13,
+    "models": [
+     "deepseek-v4p1-flash-1214-ultrafast"
+    ],
+    "cost_measured": true
+   },
+   "calls": [
+    {
+     "purpose": "baseline-1",
+     "routed_model": "deepseek-v4p1-flash-1214-ultrafast",
+     "reported_usd": 0.001260345,
+     "reasoning_tokens": 207,
+     "prompt_tokens": 4150,
+     "completion_tokens": 353,
+     "cached_tokens": 2246,
+     "seconds": 1.13,
+     "headers": {
+      "X-Firerouter-Served-Model": "deepseek-v4p1-flash-1214-ultrafast",
+      "X-Firerouter-Trace-Id": "bf74841d-756d-4b5d-b8a8-2d0d071105b9"
+     },
+     "usd": 0.001260345,
+     "cost_source": "nexus"
+    }
+   ],
+   "graded_fixed": true
+  }
+ ]
+}

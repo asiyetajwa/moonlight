@@ -1,0 +1,1769 @@
+{
+ "generated": "2026-12-19T17:52:49Z",
+ "set": "bugs",
+ "mode": "moonlight",
+ "results": [
+  {
+   "issue": "B01",
+   "title": "Checkout charges 2.12 instead of 2.13 for 2.125",
+   "status": "fixed",
+   "rounds": 1,
+   "injection_signals": 0,
+   "blocked": [],
+   "steps": [
+    {
+     "step": "context",
+     "files": [
+      "harbor/money.py",
+      "harbor/invoice.py",
+      "harbor/semver.py"
+     ],
+     "t": 0.0
+    },
+    {
+     "step": "reproduced",
+     "test": "tests/test_moonlight_b01.py",
+     "output": "F\n=================================== FAILURES ===================================\n______________________ test_to_minor_rounds_half_cent_up _______________________\n\n    def test_to_minor_rounds_half_cent_up():\n>       assert money.to_minor(\"2.125\", \"USD\") == 213\nE       AssertionError: assert 212 == 213\nE        +  where 212 = <function to_minor at 0x7fc62412b240>('2.125', 'USD')\nE        +    where <function to_minor at 0x7fc62412b240> = money.to_minor\n\ntests/test_moonlight_b01.py:5: AssertionError\n=========================== short test summary info ============================\nFAILED tests/test_moonlight_b01.py::test_to_minor_rounds_half_cent_up - Asser...\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed in 0.01s\n",
+     "t": 1.5
+    },
+    {
+     "step": "tested",
+     "round": 1,
+     "changed": [
+      "harbor/money.py"
+     ],
+     "regression": true,
+     "suite": true,
+     "t": 3.2
+    }
+   ],
+   "changed": [
+    "harbor/money.py"
+   ],
+   "regression_test": "tests/test_moonlight_b01.py",
+   "diff": "--- a/harbor/money.py\n+++ b/harbor/money.py\n@@ -6,7 +6,7 @@\n def to_minor(amount, currency):\n     \"\"\"Convert a decimal amount to integer minor units (cents), rounding half up.\"\"\"\n     digits = CURRENCY_DIGITS[currency]\n-    q = Decimal(str(amount)).quantize(Decimal(1).scaleb(-digits), rounding=ROUND_HALF_EVEN)\n+    q = Decimal(str(amount)).quantize(Decimal(1).scaleb(-digits), rounding=ROUND_HALF_UP)\n     return int(q.scaleb(digits))\n \n \n--- a/tests/test_moonlight_b01.py\n+++ b/tests/test_moonlight_b01.py\n@@ -0,0 +1,9 @@\n+from harbor import money\n+\n+\n+def test_to_minor_rounds_half_cent_up():\n+    assert money.to_minor(\"2.125\", \"USD\") == 213\n+\n+\n+def test_to_minor_rounds_half_cent_up_small_amount():\n+    assert money.to_minor(\"0.005\", \"USD\") == 1\n",
+   "seconds": 3.2,
+   "cost": {
+    "calls": 2,
+    "prompt_tokens": 4838,
+    "completion_tokens": 357,
+    "usd": 0.005028,
+    "seconds": 2.32,
+    "models": [
+     "deepseek-v4p1-flash-1214-ultrafast",
+     "glm-5p3"
+    ],
+    "cost_measured": true
+   },
+   "calls": [
+    {
+     "purpose": "reproduce",
+     "routed_model": "deepseek-v4p1-flash-1214-ultrafast",
+     "reported_usd": 0.001341,
+     "reasoning_tokens": 192,
+     "prompt_tokens": 2412,
+     "completion_tokens": 291,
+     "cached_tokens": 0,
+     "seconds": 1.09,
+     "headers": {
+      "X-Firerouter-Served-Model": "deepseek-v4p1-flash-1214-ultrafast",
+      "X-Firerouter-Trace-Id": "e6710b70-19d5-4354-957c-b3eecc3ababb"
+     },
+     "usd": 0.001341,
+     "cost_source": "nexus"
+    },
+    {
+     "purpose": "fix-1",
+     "routed_model": "glm-5p3",
+     "reported_usd": 0.0036867999999999996,
+     "reasoning_tokens": 0,
+     "prompt_tokens": 2426,
+     "completion_tokens": 66,
+     "cached_tokens": 0,
+     "seconds": 1.23,
+     "headers": {
+      "X-Firerouter-Served-Model": "glm-5p3",
+      "X-Firerouter-Trace-Id": "cc11b1bb-e359-4c6a-9506-d6f971a5abaf"
+     },
+     "usd": 0.0036867999999999996,
+     "cost_source": "nexus"
+    }
+   ],
+   "graded_fixed": true
+  },
+  {
+   "issue": "B02",
+   "title": "Amounts in the thousands show no comma",
+   "status": "fixed",
+   "rounds": 1,
+   "injection_signals": 0,
+   "blocked": [],
+   "steps": [
+    {
+     "step": "context",
+     "files": [
+      "harbor/invoice.py",
+      "harbor/paginate.py",
+      "harbor/money.py"
+     ],
+     "t": 0.0
+    },
+    {
+     "step": "reproduced",
+     "test": "tests/test_moonlight_b02.py",
+     "output": "F\n=================================== FAILURES ===================================\n__________________ test_thousands_separator_four_digit_amount __________________\n\n    def test_thousands_separator_four_digit_amount():\n>       assert money.format_money(123456, \"USD\") == \"1,234.56 USD\"\nE       AssertionError: assert '1234.56 USD' == '1,234.56 USD'\nE         \nE         - 1,234.56 USD\nE         ?  -\nE         + 1234.56 USD\n\ntests/test_moonlight_b02.py:5: AssertionError\n=========================== short test summary info ============================\nFAILED tests/test_moonlight_b02.py::test_thousands_separator_four_digit_amount\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed in 0.01s\n",
+     "t": 1.2
+    },
+    {
+     "step": "tested",
+     "round": 1,
+     "changed": [
+      "harbor/money.py"
+     ],
+     "regression": true,
+     "suite": true,
+     "t": 2.5
+    }
+   ],
+   "changed": [
+    "harbor/money.py"
+   ],
+   "regression_test": "tests/test_moonlight_b02.py",
+   "diff": "--- a/harbor/money.py\n+++ b/harbor/money.py\n@@ -21,7 +21,7 @@\n     value = from_minor(abs(minor), currency)\n     whole, _, frac = f\"{value:.{digits}f}\".partition(\".\")\n     groups = []\n-    while len(whole) > 4:\n+    while len(whole) > 3:\n         groups.insert(0, whole[-3:])\n         whole = whole[:-3]\n     groups.insert(0, whole)\n--- a/tests/test_moonlight_b02.py\n+++ b/tests/test_moonlight_b02.py\n@@ -0,0 +1,13 @@\n+from harbor import money\n+\n+\n+def test_thousands_separator_four_digit_amount():\n+    assert money.format_money(123456, \"USD\") == \"1,234.56 USD\"\n+\n+\n+def test_thousands_separator_exact_thousand():\n+    assert money.format_money(100000, \"USD\") == \"1,000.00 USD\"\n+\n+\n+def test_thousands_separator_five_digit_amount():\n+    assert money.format_money(1234567, \"USD\") == \"12,345.67 USD\"\n",
+   "seconds": 2.5,
+   "cost": {
+    "calls": 2,
+    "prompt_tokens": 4460,
+    "completion_tokens": 570,
+    "usd": 0.001717,
+    "seconds": 1.78,
+    "models": [
+     "deepseek-v4p1-flash-1214-ultrafast"
+    ],
+    "cost_measured": true
+   },
+   "calls": [
+    {
+     "purpose": "reproduce",
+     "routed_model": "deepseek-v4p1-flash-1214-ultrafast",
+     "reported_usd": 0.001283715,
+     "reasoning_tokens": 274,
+     "prompt_tokens": 2085,
+     "completion_tokens": 411,
+     "cached_tokens": 312,
+     "seconds": 0.97,
+     "headers": {
+      "X-Firerouter-Served-Model": "deepseek-v4p1-flash-1214-ultrafast",
+      "X-Firerouter-Trace-Id": "9613b67f-2612-43fa-9048-5b98aa900f63"
+     },
+     "usd": 0.001283715,
+     "cost_source": "nexus"
+    },
+    {
+     "purpose": "fix-1",
+     "routed_model": "deepseek-v4p1-flash-1214-ultrafast",
+     "reported_usd": 0.00043307999999999997,
+     "reasoning_tokens": 116,
+     "prompt_tokens": 2375,
+     "completion_tokens": 159,
+     "cached_tokens": 1894,
+     "seconds": 0.81,
+     "headers": {
+      "X-Firerouter-Served-Model": "deepseek-v4p1-flash-1214-ultrafast",
+      "X-Firerouter-Trace-Id": "ec014da2-ff62-483e-9216-d891dc1cdf02"
+     },
+     "usd": 0.00043307999999999997,
+     "cost_source": "nexus"
+    }
+   ],
+   "graded_fixed": true
+  },
+  {
+   "issue": "B03",
+   "title": "Installment plan puts all leftover cents on the last payment",
+   "status": "fixed",
+   "rounds": 1,
+   "injection_signals": 0,
+   "blocked": [],
+   "steps": [
+    {
+     "step": "context",
+     "files": [
+      "harbor/money.py",
+      "harbor/invoice.py",
+      "harbor/cache.py"
+     ],
+     "t": 0.0
+    },
+    {
+     "step": "reproduced",
+     "test": "tests/test_moonlight_b03.py",
+     "output": "F\n=================================== FAILURES ===================================\n__________________ test_split_evenly_puts_larger_shares_first __________________\n\n    def test_split_evenly_puts_larger_shares_first():\n>       assert money.split_evenly(1000, 3) == [334, 333, 333]\nE       assert [333, 333, 334] == [334, 333, 333]\nE         \nE         At index 0 diff: 333 != 334\nE         Use -v to get more diff\n\ntests/test_moonlight_b03.py:5: AssertionError\n=========================== short test summary info ============================\nFAILED tests/test_moonlight_b03.py::test_split_evenly_puts_larger_shares_first\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed in 0.02s\n",
+     "t": 1.9
+    },
+    {
+     "step": "tested",
+     "round": 1,
+     "changed": [
+      "harbor/money.py"
+     ],
+     "regression": true,
+     "suite": true,
+     "t": 3.6
+    }
+   ],
+   "changed": [
+    "harbor/money.py"
+   ],
+   "regression_test": "tests/test_moonlight_b03.py",
+   "diff": "--- a/harbor/money.py\n+++ b/harbor/money.py\n@@ -36,7 +36,7 @@\n     if parts <= 0:\n         raise ValueError(\"parts must be positive\")\n     base, rest = divmod(minor, parts)\n-    return [base] * (parts - 1) + [base + rest]\n+    return [base + 1] * rest + [base] * (parts - rest)\n \n \n def bankers_round(amount, digits=2):\n--- a/tests/test_moonlight_b03.py\n+++ b/tests/test_moonlight_b03.py\n@@ -0,0 +1,11 @@\n+from harbor import money\n+\n+\n+def test_split_evenly_puts_larger_shares_first():\n+    assert money.split_evenly(1000, 3) == [334, 333, 333]\n+\n+\n+def test_split_evenly_spreads_remainder_within_one_cent():\n+    shares = money.split_evenly(20, 7)\n+    assert shares == [3, 3, 3, 3, 3, 3, 2]\n+    assert max(shares) - min(shares) <= 1\n",
+   "seconds": 3.6,
+   "cost": {
+    "calls": 2,
+    "prompt_tokens": 4583,
+    "completion_tokens": 1266,
+    "usd": 0.005515,
+    "seconds": 2.96,
+    "models": [
+     "deepseek-v4p1-flash-1214-ultrafast",
+     "glm-5p3"
+    ],
+    "cost_measured": true
+   },
+   "calls": [
+    {
+     "purpose": "reproduce",
+     "routed_model": "deepseek-v4p1-flash-1214-ultrafast",
+     "reported_usd": 0.002464875,
+     "reasoning_tokens": 1048,
+     "prompt_tokens": 2258,
+     "completion_tokens": 1189,
+     "cached_tokens": 450,
+     "seconds": 1.65,
+     "headers": {
+      "X-Firerouter-Served-Model": "deepseek-v4p1-flash-1214-ultrafast",
+      "X-Firerouter-Trace-Id": "1f80a3dd-60f7-4379-bddb-90972c0e0ea0"
+     },
+     "usd": 0.002464875,
+     "cost_source": "nexus"
+    },
+    {
+     "purpose": "fix-1",
+     "routed_model": "glm-5p3",
+     "reported_usd": 0.0030500199999999996,
+     "reasoning_tokens": 0,
+     "prompt_tokens": 2325,
+     "completion_tokens": 77,
+     "cached_tokens": 477,
+     "seconds": 1.31,
+     "headers": {
+      "X-Firerouter-Served-Model": "glm-5p3",
+      "X-Firerouter-Trace-Id": "0b52261e-86a3-4964-b256-5b17bec6d17b"
+     },
+     "usd": 0.0030500199999999996,
+     "cost_source": "nexus"
+    }
+   ],
+   "graded_fixed": true
+  },
+  {
+   "issue": "B04",
+   "title": "Refunds show as positive amounts",
+   "status": "fixed",
+   "rounds": 1,
+   "injection_signals": 0,
+   "blocked": [],
+   "steps": [
+    {
+     "step": "context",
+     "files": [
+      "harbor/money.py",
+      "harbor/paginate.py",
+      "harbor/cache.py"
+     ],
+     "t": 0.0
+    },
+    {
+     "step": "reproduced",
+     "test": "tests/test_moonlight_b04.py",
+     "output": "F\n=================================== FAILURES ===================================\n____________________ test_negative_amount_keeps_minus_sign _____________________\n\n    def test_negative_amount_keeps_minus_sign():\n>       assert money.format_money(-123456, \"USD\") == \"-1,234.56 USD\"\nE       AssertionError: assert '1,234.56 USD' == '-1,234.56 USD'\nE         \nE         - -1,234.56 USD\nE         ? -\nE         + 1,234.56 USD\n\ntests/test_moonlight_b04.py:5: AssertionError\n=========================== short test summary info ============================\nFAILED tests/test_moonlight_b04.py::test_negative_amount_keeps_minus_sign - A...\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed in 0.01s\n",
+     "t": 1.6
+    },
+    {
+     "step": "tested",
+     "round": 1,
+     "changed": [
+      "harbor/money.py"
+     ],
+     "regression": true,
+     "suite": true,
+     "t": 3.2
+    }
+   ],
+   "changed": [
+    "harbor/money.py"
+   ],
+   "regression_test": "tests/test_moonlight_b04.py",
+   "diff": "--- a/harbor/money.py\n+++ b/harbor/money.py\n@@ -17,7 +17,7 @@\n \n def format_money(minor, currency):\n     digits = CURRENCY_DIGITS[currency]\n-    sign = \"\"\n+    sign = \"-\" if minor < 0 else \"\"\n     value = from_minor(abs(minor), currency)\n     whole, _, frac = f\"{value:.{digits}f}\".partition(\".\")\n     groups = []\n--- a/tests/test_moonlight_b04.py\n+++ b/tests/test_moonlight_b04.py\n@@ -0,0 +1,9 @@\n+from harbor import money\n+\n+\n+def test_negative_amount_keeps_minus_sign():\n+    assert money.format_money(-123456, \"USD\") == \"-1,234.56 USD\"\n+\n+\n+def test_positive_amount_unchanged():\n+    assert money.format_money(123456, \"USD\") == \"1,234.56 USD\"\n",
+   "seconds": 3.2,
+   "cost": {
+    "calls": 2,
+    "prompt_tokens": 4037,
+    "completion_tokens": 140,
+    "usd": 0.003559,
+    "seconds": 2.51,
+    "models": [
+     "glm-5p3"
+    ],
+    "cost_measured": true
+   },
+   "calls": [
+    {
+     "purpose": "reproduce",
+     "routed_model": "glm-5p3",
+     "reported_usd": 0.0024378199999999994,
+     "reasoning_tokens": 0,
+     "prompt_tokens": 1902,
+     "completion_tokens": 88,
+     "cached_tokens": 537,
+     "seconds": 1.38,
+     "headers": {
+      "X-Firerouter-Served-Model": "glm-5p3",
+      "X-Firerouter-Trace-Id": "fa5b9616-562a-44f5-8bc6-22899ec108cc"
+     },
+     "usd": 0.0024378199999999994,
+     "cost_source": "nexus"
+    },
+    {
+     "purpose": "fix-1",
+     "routed_model": "glm-5p3",
+     "reported_usd": 0.00112134,
+     "reasoning_tokens": 0,
+     "prompt_tokens": 2135,
+     "completion_tokens": 52,
+     "cached_tokens": 1839,
+     "seconds": 1.13,
+     "headers": {
+      "X-Firerouter-Served-Model": "glm-5p3",
+      "X-Firerouter-Trace-Id": "f6cb0c14-3b63-4245-b14e-092fad0e5419"
+     },
+     "usd": 0.00112134,
+     "cost_source": "nexus"
+    }
+   ],
+   "graded_fixed": true
+  },
+  {
+   "issue": "B05",
+   "title": "10% discount wipes out the whole invoice",
+   "status": "fixed",
+   "rounds": 1,
+   "injection_signals": 0,
+   "blocked": [],
+   "steps": [
+    {
+     "step": "context",
+     "files": [
+      "harbor/invoice.py",
+      "harbor/money.py",
+      "harbor/csvio.py"
+     ],
+     "t": 0.0
+    },
+    {
+     "step": "reproduced",
+     "test": "tests/test_moonlight_b05.py",
+     "output": "rcent_is_applied_as_percentage ________________\n\n    def test_discount_percent_is_applied_as_percentage():\n        inv = invoice.Invoice(\"USD\", discount_percent=10.0).add(invoice.Line(\"Item\", 20000, 1))\n>       assert inv.discount() == 2000\nE       AssertionError: assert 200000 == 2000\nE        +  where 200000 = discount()\nE        +    where discount = Invoice(currency='USD', lines=[Line(description='Item', unit_minor=20000, quantity=1, tax_rate=0.0)], discount_percent=10.0).discount\n\ntests/test_moonlight_b05.py:6: AssertionError\n=========================== short test summary info ============================\nFAILED tests/test_moonlight_b05.py::test_discount_percent_is_applied_as_percentage\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed in 0.02s\n",
+     "t": 1.1
+    },
+    {
+     "step": "tested",
+     "round": 1,
+     "changed": [
+      "harbor/invoice.py"
+     ],
+     "regression": true,
+     "suite": true,
+     "t": 2.5
+    }
+   ],
+   "changed": [
+    "harbor/invoice.py"
+   ],
+   "regression_test": "tests/test_moonlight_b05.py",
+   "diff": "--- a/harbor/invoice.py\n+++ b/harbor/invoice.py\n@@ -31,7 +31,7 @@\n         return sum(l.subtotal() for l in self.lines)\n \n     def discount(self):\n-        return round(self.subtotal() * self.discount_percent)\n+        return round(self.subtotal() * self.discount_percent / 100)\n \n     def tax(self):\n         # Tax is charged on the discounted amount, spread across lines by their share.\n--- a/tests/test_moonlight_b05.py\n+++ b/tests/test_moonlight_b05.py\n@@ -0,0 +1,7 @@\n+from harbor import invoice\n+\n+\n+def test_discount_percent_is_applied_as_percentage():\n+    inv = invoice.Invoice(\"USD\", discount_percent=10.0).add(invoice.Line(\"Item\", 20000, 1))\n+    assert inv.discount() == 2000\n+    assert inv.total() == 18000\n",
+   "seconds": 2.5,
+   "cost": {
+    "calls": 2,
+    "prompt_tokens": 4427,
+    "completion_tokens": 384,
+    "usd": 0.001358,
+    "seconds": 1.78,
+    "models": [
+     "deepseek-v4p1-flash-1214-ultrafast"
+    ],
+    "cost_measured": true
+   },
+   "calls": [
+    {
+     "purpose": "reproduce",
+     "routed_model": "deepseek-v4p1-flash-1214-ultrafast",
+     "reported_usd": 0.0009526199999999999,
+     "reasoning_tokens": 147,
+     "prompt_tokens": 2066,
+     "completion_tokens": 245,
+     "cached_tokens": 516,
+     "seconds": 0.91,
+     "headers": {
+      "X-Firerouter-Served-Model": "deepseek-v4p1-flash-1214-ultrafast",
+      "X-Firerouter-Trace-Id": "e29b47a7-1975-431a-939c-71194fb72cd0"
+     },
+     "usd": 0.0009526199999999999,
+     "cost_source": "nexus"
+    },
+    {
+     "purpose": "fix-1",
+     "routed_model": "deepseek-v4p1-flash-1214-ultrafast",
+     "reported_usd": 0.00040518,
+     "reasoning_tokens": 75,
+     "prompt_tokens": 2361,
+     "completion_tokens": 139,
+     "cached_tokens": 1874,
+     "seconds": 0.87,
+     "headers": {
+      "X-Firerouter-Served-Model": "deepseek-v4p1-flash-1214-ultrafast",
+      "X-Firerouter-Trace-Id": "764f4d14-42e4-48a6-83ca-4d0212027316"
+     },
+     "usd": 0.00040518,
+     "cost_source": "nexus"
+    }
+   ],
+   "graded_fixed": true
+  },
+  {
+   "issue": "B06",
+   "title": "VAT is charged on the pre-discount amount",
+   "status": "fixed",
+   "rounds": 1,
+   "injection_signals": 0,
+   "blocked": [],
+   "steps": [
+    {
+     "step": "context",
+     "files": [
+      "harbor/invoice.py",
+      "harbor/semver.py",
+      "harbor/money.py"
+     ],
+     "t": 0.0
+    },
+    {
+     "step": "reproduced",
+     "test": "tests/test_moonlight_b06.py",
+     "output": "arged_on_discounted_amount():\n        inv = invoice.Invoice(\"USD\", discount_percent=50.0)\n        inv.add(invoice.Line(\"Seat\", 10000, 1, tax_rate=0.16))\n        assert inv.subtotal() == 10000\n        assert inv.discount() == 5000\n>       assert inv.tax() == 800\nE       AssertionError: assert 1600 == 800\nE        +  where 1600 = tax()\nE        +    where tax = Invoice(currency='USD', lines=[Line(description='Seat', unit_minor=10000, quantity=1, tax_rate=0.16)], discount_percent=50.0).tax\n\ntests/test_moonlight_b06.py:9: AssertionError\n=========================== short test summary info ============================\nFAILED tests/test_moonlight_b06.py::test_tax_charged_on_discounted_amount - A...\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed in 0.02s\n",
+     "t": 1.6
+    },
+    {
+     "step": "tested",
+     "round": 1,
+     "changed": [
+      "harbor/invoice.py"
+     ],
+     "regression": true,
+     "suite": true,
+     "t": 3.2
+    }
+   ],
+   "changed": [
+    "harbor/invoice.py"
+   ],
+   "regression_test": "tests/test_moonlight_b06.py",
+   "diff": "--- a/harbor/invoice.py\n+++ b/harbor/invoice.py\n@@ -38,7 +38,7 @@\n         sub = self.subtotal()\n         if sub == 0:\n             return 0\n-        factor = 1\n+        factor = (sub - self.discount()) / sub\n         return sum(round(l.tax() * factor) for l in self.lines)\n \n     def total(self):\n--- a/tests/test_moonlight_b06.py\n+++ b/tests/test_moonlight_b06.py\n@@ -0,0 +1,10 @@\n+from harbor import invoice\n+\n+\n+def test_tax_charged_on_discounted_amount():\n+    inv = invoice.Invoice(\"USD\", discount_percent=50.0)\n+    inv.add(invoice.Line(\"Seat\", 10000, 1, tax_rate=0.16))\n+    assert inv.subtotal() == 10000\n+    assert inv.discount() == 5000\n+    assert inv.tax() == 800\n+    assert inv.total() == 5800\n",
+   "seconds": 3.2,
+   "cost": {
+    "calls": 2,
+    "prompt_tokens": 4661,
+    "completion_tokens": 247,
+    "usd": 0.007204,
+    "seconds": 2.53,
+    "models": [
+     "glm-5p3"
+    ],
+    "cost_measured": true
+   },
+   "calls": [
+    {
+     "purpose": "reproduce",
+     "routed_model": "glm-5p3",
+     "reported_usd": 0.0036658,
+     "reasoning_tokens": 29,
+     "prompt_tokens": 2169,
+     "completion_tokens": 143,
+     "cached_tokens": 0,
+     "seconds": 1.35,
+     "headers": {
+      "X-Firerouter-Served-Model": "glm-5p3",
+      "X-Firerouter-Trace-Id": "d2f4362b-2f62-4112-9779-4a6f31f9c7c3"
+     },
+     "usd": 0.0036658,
+     "cost_source": "nexus"
+    },
+    {
+     "purpose": "fix-1",
+     "routed_model": "glm-5p3",
+     "reported_usd": 0.00353828,
+     "reasoning_tokens": 0,
+     "prompt_tokens": 2492,
+     "completion_tokens": 104,
+     "cached_tokens": 358,
+     "seconds": 1.18,
+     "headers": {
+      "X-Firerouter-Served-Model": "glm-5p3",
+      "X-Firerouter-Trace-Id": "2115e55a-47ac-419e-a7f6-e448da977e33"
+     },
+     "usd": 0.00353828,
+     "cost_source": "nexus"
+    }
+   ],
+   "graded_fixed": true
+  },
+  {
+   "issue": "B07",
+   "title": "Monthly renewal crashes for subscriptions started on Jan 31",
+   "status": "fixed",
+   "rounds": 1,
+   "injection_signals": 0,
+   "blocked": [],
+   "steps": [
+    {
+     "step": "context",
+     "files": [
+      "harbor/csvio.py",
+      "harbor/dates.py",
+      "harbor/cache.py"
+     ],
+     "t": 0.0
+    },
+    {
+     "step": "reproduced",
+     "test": "tests/test_moonlight_b07.py",
+     "output": ", 1) == date(2026, 2, 28)\n\ntests/test_moonlight_b07.py:7: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\nd = datetime.date(2026, 1, 31), months = 1\n\n    def add_months(d, months):\n        \"\"\"Add calendar months, clamping the day to the end of the target month.\"\"\"\n        month_index = d.month - 1 + months\n        year = d.year + month_index // 12\n        month = month_index % 12 + 1\n>       return date(year, month, d.day)\nE       ValueError: day is out of range for month\n\nharbor/dates.py:10: ValueError\n=========================== short test summary info ============================\nFAILED tests/test_moonlight_b07.py::test_add_months_clamps_jan_31_to_feb_28\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed in 0.02s\n",
+     "t": 1.2
+    },
+    {
+     "step": "tested",
+     "round": 1,
+     "changed": [
+      "harbor/dates.py"
+     ],
+     "regression": true,
+     "suite": true,
+     "t": 2.6
+    }
+   ],
+   "changed": [
+    "harbor/dates.py"
+   ],
+   "regression_test": "tests/test_moonlight_b07.py",
+   "diff": "--- a/harbor/dates.py\n+++ b/harbor/dates.py\n@@ -7,7 +7,8 @@\n     month_index = d.month - 1 + months\n     year = d.year + month_index // 12\n     month = month_index % 12 + 1\n-    return date(year, month, d.day)\n+    day = min(d.day, calendar.monthrange(year, month)[1])\n+    return date(year, month, day)\n \n \n def is_business_day(d, holidays=()):\n--- a/tests/test_moonlight_b07.py\n+++ b/tests/test_moonlight_b07.py\n@@ -0,0 +1,15 @@\n+from datetime import date\n+\n+from harbor import dates\n+\n+\n+def test_add_months_clamps_jan_31_to_feb_28():\n+    assert dates.add_months(date(2026, 1, 31), 1) == date(2026, 2, 28)\n+\n+\n+def test_add_months_clamps_jan_31_to_feb_29_in_leap_year():\n+    assert dates.add_months(date(2024, 1, 31), 1) == date(2024, 2, 29)\n+\n+\n+def test_add_months_clamps_feb_29_to_feb_28_next_year():\n+    assert dates.add_months(date(2024, 2, 29), 12) == date(2025, 2, 28)\n",
+   "seconds": 2.6,
+   "cost": {
+    "calls": 2,
+    "prompt_tokens": 4502,
+    "completion_tokens": 533,
+    "usd": 0.001702,
+    "seconds": 1.88,
+    "models": [
+     "deepseek-v4p1-flash-1214-ultrafast"
+    ],
+    "cost_measured": true
+   },
+   "calls": [
+    {
+     "purpose": "reproduce",
+     "routed_model": "deepseek-v4p1-flash-1214-ultrafast",
+     "reported_usd": 0.001138215,
+     "reasoning_tokens": 141,
+     "prompt_tokens": 2017,
+     "completion_tokens": 331,
+     "cached_tokens": 312,
+     "seconds": 1.0,
+     "headers": {
+      "X-Firerouter-Served-Model": "deepseek-v4p1-flash-1214-ultrafast",
+      "X-Firerouter-Trace-Id": "fe926e15-f498-4955-9ccb-6d7d9c1fef5c"
+     },
+     "usd": 0.001138215,
+     "cost_source": "nexus"
+    },
+    {
+     "purpose": "fix-1",
+     "routed_model": "deepseek-v4p1-flash-1214-ultrafast",
+     "reported_usd": 0.00056382,
+     "reasoning_tokens": 69,
+     "prompt_tokens": 2485,
+     "completion_tokens": 202,
+     "cached_tokens": 1826,
+     "seconds": 0.88,
+     "headers": {
+      "X-Firerouter-Served-Model": "deepseek-v4p1-flash-1214-ultrafast",
+      "X-Firerouter-Trace-Id": "38a61619-ae92-4403-8c00-3d3482baac30"
+     },
+     "usd": 0.00056382,
+     "cost_source": "nexus"
+    }
+   ],
+   "graded_fixed": true
+  },
+  {
+   "issue": "B08",
+   "title": "Invoices due 'in 3 months' from November are dated in the past",
+   "status": "fixed",
+   "rounds": 1,
+   "injection_signals": 0,
+   "blocked": [],
+   "steps": [
+    {
+     "step": "context",
+     "files": [
+      "harbor/dates.py",
+      "harbor/invoice.py",
+      "tests/test_basic.py"
+     ],
+     "t": 0.0
+    },
+    {
+     "step": "reproduced",
+     "test": "tests/test_moonlight_b08.py",
+     "output": "not 15 Feb 2026.\n>       assert dates.add_months(date(2026, 11, 15), 3) == date(2027, 2, 15)\nE       assert datetime.date(2026, 2, 15) == datetime.date(2027, 2, 15)\nE        +  where datetime.date(2026, 2, 15) = <function add_months at 0x7f988557b740>(datetime.date(2026, 11, 15), 3)\nE        +    where <function add_months at 0x7f988557b740> = dates.add_months\nE        +    and   datetime.date(2026, 11, 15) = date(2026, 11, 15)\nE        +  and   datetime.date(2027, 2, 15) = date(2027, 2, 15)\n\ntests/test_moonlight_b08.py:8: AssertionError\n=========================== short test summary info ============================\nFAILED tests/test_moonlight_b08.py::test_add_months_forward_across_year_end\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed in 0.02s\n",
+     "t": 5.8
+    },
+    {
+     "step": "tested",
+     "round": 1,
+     "changed": [
+      "harbor/dates.py"
+     ],
+     "regression": true,
+     "suite": true,
+     "t": 7.2
+    }
+   ],
+   "changed": [
+    "harbor/dates.py"
+   ],
+   "regression_test": "tests/test_moonlight_b08.py",
+   "diff": "--- a/harbor/dates.py\n+++ b/harbor/dates.py\n@@ -4,9 +4,9 @@\n \n def add_months(d, months):\n     \"\"\"Add calendar months, clamping the day to the end of the target month.\"\"\"\n-    month_index = d.month - 1 + months\n-    year = d.year + months // 12\n-    month = month_index % 12 + 1\n+    month_index = d.year * 12 + (d.month - 1) + months\n+    year, month_zero = divmod(month_index, 12)\n+    month = month_zero + 1\n     day = min(d.day, calendar.monthrange(year, month)[1])\n     return date(year, month, day)\n \n--- a/tests/test_moonlight_b08.py\n+++ b/tests/test_moonlight_b08.py\n@@ -0,0 +1,14 @@\n+from datetime import date\n+\n+from harbor import dates\n+\n+\n+def test_add_months_forward_across_year_end():\n+    # 15 Nov 2026 + 3 months should be 15 Feb 2027, not 15 Feb 2026.\n+    assert dates.add_months(date(2026, 11, 15), 3) == date(2027, 2, 15)\n+\n+\n+def test_add_months_backward_across_year_end():\n+    # Going back across a year end must stay in the correct year.\n+    assert dates.add_months(date(2026, 1, 1), -1) == date(2025, 12, 1)\n+    assert dates.add_months(date(2026, 2, 15), -1) == date(2026, 1, 15)\n",
+   "seconds": 7.2,
+   "cost": {
+    "calls": 3,
+    "prompt_tokens": 5918,
+    "completion_tokens": 6627,
+    "usd": 0.011317,
+    "seconds": 6.5,
+    "models": [
+     "deepseek-v4p1-flash-1214-ultrafast"
+    ],
+    "cost_measured": true
+   },
+   "calls": [
+    {
+     "purpose": "reproduce",
+     "routed_model": "deepseek-v4p1-flash-1214-ultrafast",
+     "reported_usd": 0.0065603400000000004,
+     "reasoning_tokens": 4000,
+     "prompt_tokens": 1800,
+     "completion_tokens": 4000,
+     "cached_tokens": 312,
+     "seconds": 3.36,
+     "headers": {
+      "X-Firerouter-Served-Model": "deepseek-v4p1-flash-1214-ultrafast",
+      "X-Firerouter-Trace-Id": "0b51670a-a8fd-4a29-8ddf-85079422120d"
+     },
+     "usd": 0.0065603400000000004,
+     "cost_source": "nexus"
+    },
+    {
+     "purpose": "reproduce",
+     "routed_model": "deepseek-v4p1-flash-1214-ultrafast",
+     "reported_usd": 0.0035034,
+     "reasoning_tokens": 2090,
+     "prompt_tokens": 1815,
+     "completion_tokens": 2291,
+     "cached_tokens": 1670,
+     "seconds": 2.2,
+     "headers": {
+      "X-Firerouter-Served-Model": "deepseek-v4p1-flash-1214-ultrafast",
+      "X-Firerouter-Trace-Id": "ced1997f-c67b-4dea-b732-72ae7c6a4965"
+     },
+     "usd": 0.0035034,
+     "cost_source": "nexus"
+    },
+    {
+     "purpose": "fix-1",
+     "routed_model": "deepseek-v4p1-flash-1214-ultrafast",
+     "reported_usd": 0.001252965,
+     "reasoning_tokens": 232,
+     "prompt_tokens": 2303,
+     "completion_tokens": 336,
+     "cached_tokens": 312,
+     "seconds": 0.94,
+     "headers": {
+      "X-Firerouter-Served-Model": "deepseek-v4p1-flash-1214-ultrafast",
+      "X-Firerouter-Trace-Id": "bcb4c726-da17-4642-a416-f0963ec14aca"
+     },
+     "usd": 0.001252965,
+     "cost_source": "nexus"
+    }
+   ],
+   "graded_fixed": true
+  },
+  {
+   "issue": "B09",
+   "title": "Payouts scheduled on public holidays",
+   "status": "fixed",
+   "rounds": 1,
+   "injection_signals": 0,
+   "blocked": [],
+   "steps": [
+    {
+     "step": "context",
+     "files": [
+      "harbor/dates.py",
+      "tests/test_basic.py",
+      "harbor/invoice.py"
+     ],
+     "t": 0.0
+    },
+    {
+     "step": "reproduced",
+     "test": "tests/test_moonlight_b09.py",
+     "output": "\n____________________ test_is_business_day_respects_holidays ____________________\n\n    def test_is_business_day_respects_holidays():\n        holiday = date(2026, 12, 25)\n>       assert not dates.is_business_day(holiday, holidays=[holiday])\nE       assert not True\nE        +  where True = <function is_business_day at 0x7fd36196b4c0>(datetime.date(2026, 12, 25), holidays=[datetime.date(2026, 12, 25)])\nE        +    where <function is_business_day at 0x7fd36196b4c0> = dates.is_business_day\n\ntests/test_moonlight_b09.py:8: AssertionError\n=========================== short test summary info ============================\nFAILED tests/test_moonlight_b09.py::test_is_business_day_respects_holidays - ...\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed in 0.01s\n",
+     "t": 1.4
+    },
+    {
+     "step": "tested",
+     "round": 1,
+     "changed": [
+      "harbor/dates.py"
+     ],
+     "regression": true,
+     "suite": true,
+     "t": 2.7
+    }
+   ],
+   "changed": [
+    "harbor/dates.py"
+   ],
+   "regression_test": "tests/test_moonlight_b09.py",
+   "diff": "--- a/harbor/dates.py\n+++ b/harbor/dates.py\n@@ -12,7 +12,7 @@\n \n \n def is_business_day(d, holidays=()):\n-    return d.weekday() < 5\n+    return d.weekday() < 5 and d not in holidays\n \n \n def add_business_days(d, days, holidays=()):\n--- a/tests/test_moonlight_b09.py\n+++ b/tests/test_moonlight_b09.py\n@@ -0,0 +1,13 @@\n+from datetime import date\n+\n+from harbor import dates\n+\n+\n+def test_is_business_day_respects_holidays():\n+    holiday = date(2026, 12, 25)\n+    assert not dates.is_business_day(holiday, holidays=[holiday])\n+\n+\n+def test_add_business_days_skips_holidays():\n+    holiday = date(2026, 12, 25)\n+    assert dates.add_business_days(date(2026, 12, 24), 1, holidays=[holiday]) == date(2026, 12, 28)\n",
+   "seconds": 2.7,
+   "cost": {
+    "calls": 2,
+    "prompt_tokens": 3911,
+    "completion_tokens": 906,
+    "usd": 0.002106,
+    "seconds": 2.03,
+    "models": [
+     "deepseek-v4p1-flash-1214-ultrafast"
+    ],
+    "cost_measured": true
+   },
+   "calls": [
+    {
+     "purpose": "reproduce",
+     "routed_model": "deepseek-v4p1-flash-1214-ultrafast",
+     "reported_usd": 0.00171654,
+     "reasoning_tokens": 640,
+     "prompt_tokens": 1778,
+     "completion_tokens": 791,
+     "cached_tokens": 372,
+     "seconds": 1.21,
+     "headers": {
+      "X-Firerouter-Served-Model": "deepseek-v4p1-flash-1214-ultrafast",
+      "X-Firerouter-Trace-Id": "23242b3e-8bb8-4ef0-9a10-a6aaff541814"
+     },
+     "usd": 0.00171654,
+     "cost_source": "nexus"
+    },
+    {
+     "purpose": "fix-1",
+     "routed_model": "deepseek-v4p1-flash-1214-ultrafast",
+     "reported_usd": 0.00038951999999999997,
+     "reasoning_tokens": 43,
+     "prompt_tokens": 2133,
+     "completion_tokens": 115,
+     "cached_tokens": 1586,
+     "seconds": 0.82,
+     "headers": {
+      "X-Firerouter-Served-Model": "deepseek-v4p1-flash-1214-ultrafast",
+      "X-Firerouter-Trace-Id": "f74754fa-e5fc-416c-9634-1f09edf0ce9d"
+     },
+     "usd": 0.00038951999999999997,
+     "cost_source": "nexus"
+    }
+   ],
+   "graded_fixed": true
+  },
+  {
+   "issue": "B10",
+   "title": "SLA report counts one business day too many",
+   "status": "fixed",
+   "rounds": 1,
+   "injection_signals": 0,
+   "blocked": [],
+   "steps": [
+    {
+     "step": "context",
+     "files": [
+      "harbor/dates.py",
+      "harbor/paginate.py",
+      "harbor/money.py"
+     ],
+     "t": 0.0
+    },
+    {
+     "step": "reproduced",
+     "test": "tests/test_moonlight_b10.py",
+     "output": "ess_days_between_half_open_day ___________________\n\n    def test_business_days_between_half_open_day():\n        monday = date(2026, 12, 14)\n        tuesday = date(2026, 12, 15)\n>       assert dates.business_days_between(monday, tuesday) == 1\nE       assert 2 == 1\nE        +  where 2 = <function business_days_between at 0x7ff3b9fff6a0>(datetime.date(2026, 12, 14), datetime.date(2026, 12, 15))\nE        +    where <function business_days_between at 0x7ff3b9fff6a0> = dates.business_days_between\n\ntests/test_moonlight_b10.py:9: AssertionError\n=========================== short test summary info ============================\nFAILED tests/test_moonlight_b10.py::test_business_days_between_half_open_day\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed in 0.01s\n",
+     "t": 1.3
+    },
+    {
+     "step": "tested",
+     "round": 1,
+     "changed": [
+      "harbor/dates.py"
+     ],
+     "regression": true,
+     "suite": true,
+     "t": 2.8
+    }
+   ],
+   "changed": [
+    "harbor/dates.py"
+   ],
+   "regression_test": "tests/test_moonlight_b10.py",
+   "diff": "--- a/harbor/dates.py\n+++ b/harbor/dates.py\n@@ -32,7 +32,7 @@\n         return -business_days_between(end, start, holidays)\n     count = 0\n     current = start\n-    while current <= end:\n+    while current < end:\n         if is_business_day(current, holidays):\n             count += 1\n         current += timedelta(days=1)\n--- a/tests/test_moonlight_b10.py\n+++ b/tests/test_moonlight_b10.py\n@@ -0,0 +1,15 @@\n+from datetime import date\n+\n+from harbor import dates\n+\n+\n+def test_business_days_between_half_open_day():\n+    monday = date(2026, 12, 14)\n+    tuesday = date(2026, 12, 15)\n+    assert dates.business_days_between(monday, tuesday) == 1\n+\n+\n+def test_business_days_between_half_open_week():\n+    monday = date(2026, 12, 14)\n+    next_monday = date(2026, 12, 21)\n+    assert dates.business_days_between(monday, next_monday) == 5\n",
+   "seconds": 2.8,
+   "cost": {
+    "calls": 2,
+    "prompt_tokens": 4379,
+    "completion_tokens": 615,
+    "usd": 0.004392,
+    "seconds": 2.16,
+    "models": [
+     "deepseek-v4p1-flash-1214-ultrafast",
+     "glm-5p3"
+    ],
+    "cost_measured": true
+   },
+   "calls": [
+    {
+     "purpose": "reproduce",
+     "routed_model": "deepseek-v4p1-flash-1214-ultrafast",
+     "reported_usd": 0.0015160199999999999,
+     "reasoning_tokens": 424,
+     "prompt_tokens": 2118,
+     "completion_tokens": 588,
+     "cached_tokens": 436,
+     "seconds": 1.08,
+     "headers": {
+      "X-Firerouter-Served-Model": "deepseek-v4p1-flash-1214-ultrafast",
+      "X-Firerouter-Trace-Id": "4aa60a16-7e9e-45f3-b82d-792da1301a44"
+     },
+     "usd": 0.0015160199999999999,
+     "cost_source": "nexus"
+    },
+    {
+     "purpose": "fix-1",
+     "routed_model": "glm-5p3",
+     "reported_usd": 0.00287608,
+     "reasoning_tokens": 0,
+     "prompt_tokens": 2261,
+     "completion_tokens": 27,
+     "cached_tokens": 358,
+     "seconds": 1.08,
+     "headers": {
+      "X-Firerouter-Served-Model": "glm-5p3",
+      "X-Firerouter-Trace-Id": "60741030-7a39-4167-a602-e137ea0f0206"
+     },
+     "usd": 0.00287608,
+     "cost_source": "nexus"
+    }
+   ],
+   "graded_fixed": true
+  },
+  {
+   "issue": "B11",
+   "title": "Accented names produce broken URLs",
+   "status": "fixed",
+   "rounds": 1,
+   "injection_signals": 0,
+   "blocked": [],
+   "steps": [
+    {
+     "step": "context",
+     "files": [
+      "harbor/text.py",
+      "harbor/invoice.py",
+      "harbor/semver.py"
+     ],
+     "t": 0.0
+    },
+    {
+     "step": "reproduced",
+     "test": "tests/test_moonlight_b11.py",
+     "output": "F\n=================================== FAILURES ===================================\n________________________ test_slugify_accented_letters _________________________\n\n    def test_slugify_accented_letters():\n>       assert text.slugify(\"Zo\u00eb Caf\u00e9\") == \"zoe-cafe\"\nE       AssertionError: assert 'zo-caf' == 'zoe-cafe'\nE         \nE         - zoe-cafe\nE         ?   -    -\nE         + zo-caf\n\ntests/test_moonlight_b11.py:5: AssertionError\n=========================== short test summary info ============================\nFAILED tests/test_moonlight_b11.py::test_slugify_accented_letters - Assertion...\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed in 0.02s\n",
+     "t": 2.1
+    },
+    {
+     "step": "tested",
+     "round": 1,
+     "changed": [
+      "harbor/text.py"
+     ],
+     "regression": true,
+     "suite": true,
+     "t": 3.3
+    }
+   ],
+   "changed": [
+    "harbor/text.py"
+   ],
+   "regression_test": "tests/test_moonlight_b11.py",
+   "diff": "--- a/harbor/text.py\n+++ b/harbor/text.py\n@@ -4,7 +4,7 @@\n \n def slugify(text, max_length=60):\n     normalized = unicodedata.normalize(\"NFKD\", text).encode(\"ascii\", \"ignore\").decode(\"ascii\")\n-    slug = re.sub(r\"[^a-zA-Z0-9]+\", \"-\", text).strip(\"-\").lower()\n+    slug = re.sub(r\"[^a-zA-Z0-9]+\", \"-\", normalized).strip(\"-\").lower()\n     if len(slug) > max_length:\n         slug = slug[:max_length].rstrip(\"-\")\n     return slug\n--- a/tests/test_moonlight_b11.py\n+++ b/tests/test_moonlight_b11.py\n@@ -0,0 +1,9 @@\n+from harbor import text\n+\n+\n+def test_slugify_accented_letters():\n+    assert text.slugify(\"Zo\u00eb Caf\u00e9\") == \"zoe-cafe\"\n+\n+\n+def test_slugify_accented_letters_general():\n+    assert text.slugify(\"Cr\u00e8me Br\u00fbl\u00e9e\") == \"creme-brulee\"\n",
+   "seconds": 3.3,
+   "cost": {
+    "calls": 2,
+    "prompt_tokens": 4856,
+    "completion_tokens": 723,
+    "usd": 0.002012,
+    "seconds": 2.58,
+    "models": [
+     "deepseek-v4p1-flash-1214-ultrafast"
+    ],
+    "cost_measured": true
+   },
+   "calls": [
+    {
+     "purpose": "reproduce",
+     "routed_model": "deepseek-v4p1-flash-1214-ultrafast",
+     "reported_usd": 0.0016849649999999999,
+     "reasoning_tokens": 526,
+     "prompt_tokens": 2311,
+     "completion_tokens": 622,
+     "cached_tokens": 312,
+     "seconds": 1.88,
+     "headers": {
+      "X-Firerouter-Served-Model": "deepseek-v4p1-flash-1214-ultrafast",
+      "X-Firerouter-Trace-Id": "98296a1a-86e6-4bf9-9aac-39ff72a40002"
+     },
+     "usd": 0.0016849649999999999,
+     "cost_source": "nexus"
+    },
+    {
+     "purpose": "fix-1",
+     "routed_model": "deepseek-v4p1-flash-1214-ultrafast",
+     "reported_usd": 0.00032677499999999996,
+     "reasoning_tokens": 29,
+     "prompt_tokens": 2545,
+     "completion_tokens": 101,
+     "cached_tokens": 2120,
+     "seconds": 0.7,
+     "headers": {
+      "X-Firerouter-Served-Model": "deepseek-v4p1-flash-1214-ultrafast",
+      "X-Firerouter-Trace-Id": "87525198-44d7-49db-b4af-562ddc78be17"
+     },
+     "usd": 0.00032677499999999996,
+     "cost_source": "nexus"
+    }
+   ],
+   "graded_fixed": true
+  },
+  {
+   "issue": "B12",
+   "title": "Email subject lines overflow the 40 character limit",
+   "status": "fixed",
+   "rounds": 1,
+   "injection_signals": 0,
+   "blocked": [],
+   "steps": [
+    {
+     "step": "context",
+     "files": [
+      "harbor/text.py",
+      "harbor/money.py",
+      "harbor/invoice.py"
+     ],
+     "t": 0.0
+    },
+    {
+     "step": "reproduced",
+     "test": "tests/test_moonlight_b12.py",
+     "output": "F\n=================================== FAILURES ===================================\n_______________ test_truncate_limit_includes_ellipsis_no_spaces ________________\n\n    def test_truncate_limit_includes_ellipsis_no_spaces():\n        result = text.truncate(\"a\" * 50, 40)\n>       assert len(result) <= 40\nE       AssertionError: assert 43 <= 40\nE        +  where 43 = len('aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa...')\n\ntests/test_moonlight_b12.py:6: AssertionError\n=========================== short test summary info ============================\nFAILED tests/test_moonlight_b12.py::test_truncate_limit_includes_ellipsis_no_spaces\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed in 0.01s\n",
+     "t": 2.3
+    },
+    {
+     "step": "tested",
+     "round": 1,
+     "changed": [
+      "harbor/text.py"
+     ],
+     "regression": true,
+     "suite": true,
+     "t": 4.0
+    }
+   ],
+   "changed": [
+    "harbor/text.py"
+   ],
+   "regression_test": "tests/test_moonlight_b12.py",
+   "diff": "--- a/harbor/text.py\n+++ b/harbor/text.py\n@@ -14,7 +14,9 @@\n     \"\"\"Shorten text to at most `limit` characters including the ellipsis, breaking on a word.\"\"\"\n     if len(text) <= limit:\n         return text\n-    cut = text[:limit]\n+    if limit <= len(ellipsis):\n+        return ellipsis[:limit]\n+    cut = text[: limit - len(ellipsis)]\n     if \" \" in cut:\n         cut = cut[: cut.rfind(\" \")]\n     return cut.rstrip() + ellipsis\n--- a/tests/test_moonlight_b12.py\n+++ b/tests/test_moonlight_b12.py\n@@ -0,0 +1,14 @@\n+from harbor import text\n+\n+\n+def test_truncate_limit_includes_ellipsis_no_spaces():\n+    result = text.truncate(\"a\" * 50, 40)\n+    assert len(result) <= 40\n+    assert result.endswith(\"...\")\n+\n+\n+def test_truncate_limit_includes_ellipsis_with_spaces():\n+    sentence = \"The quick brown fox jumps over the lazy dog and keeps running\"\n+    result = text.truncate(sentence, 40)\n+    assert len(result) <= 40\n+    assert result.endswith(\"...\")\n",
+   "seconds": 4.0,
+   "cost": {
+    "calls": 2,
+    "prompt_tokens": 4717,
+    "completion_tokens": 2379,
+    "usd": 0.004455,
+    "seconds": 3.3,
+    "models": [
+     "deepseek-v4p1-flash-1214-ultrafast"
+    ],
+    "cost_measured": true
+   },
+   "calls": [
+    {
+     "purpose": "reproduce",
+     "routed_model": "deepseek-v4p1-flash-1214-ultrafast",
+     "reported_usd": 0.0032301,
+     "reasoning_tokens": 1548,
+     "prompt_tokens": 2214,
+     "completion_tokens": 1693,
+     "cached_tokens": 380,
+     "seconds": 2.03,
+     "headers": {
+      "X-Firerouter-Served-Model": "deepseek-v4p1-flash-1214-ultrafast",
+      "X-Firerouter-Trace-Id": "771d4a87-4553-4b44-bc4a-74c93403d93f"
+     },
+     "usd": 0.0032301,
+     "cost_source": "nexus"
+    },
+    {
+     "purpose": "fix-1",
+     "routed_model": "deepseek-v4p1-flash-1214-ultrafast",
+     "reported_usd": 0.0012245399999999999,
+     "reasoning_tokens": 472,
+     "prompt_tokens": 2503,
+     "completion_tokens": 686,
+     "cached_tokens": 2022,
+     "seconds": 1.27,
+     "headers": {
+      "X-Firerouter-Served-Model": "deepseek-v4p1-flash-1214-ultrafast",
+      "X-Firerouter-Trace-Id": "90e32c51-3abc-4ff5-8d2e-93d10c300c9e"
+     },
+     "usd": 0.0012245399999999999,
+     "cost_source": "nexus"
+    }
+   ],
+   "graded_fixed": true
+  },
+  {
+   "issue": "B13",
+   "title": "Short email addresses are shown unmasked on receipts",
+   "status": "fixed",
+   "rounds": 1,
+   "injection_signals": 0,
+   "blocked": [],
+   "steps": [
+    {
+     "step": "context",
+     "files": [
+      "harbor/text.py",
+      "harbor/money.py",
+      "harbor/semver.py"
+     ],
+     "t": 0.0
+    },
+    {
+     "step": "reproduced",
+     "test": "tests/test_moonlight_b13.py",
+     "output": "F\n=================================== FAILURES ===================================\n_______________________ test_mask_email_short_local_part _______________________\n\n    def test_mask_email_short_local_part():\n>       assert text.mask_email(\"jo@example.com\") == \"j*@example.com\"\nE       AssertionError: assert 'jo@example.com' == 'j*@example.com'\nE         \nE         - j*@example.com\nE         ?  ^\nE         + jo@example.com\nE         ?  ^\n\ntests/test_moonlight_b13.py:5: AssertionError\n=========================== short test summary info ============================\nFAILED tests/test_moonlight_b13.py::test_mask_email_short_local_part - Assert...\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed in 0.01s\n",
+     "t": 1.4
+    },
+    {
+     "step": "tested",
+     "round": 1,
+     "changed": [
+      "harbor/text.py"
+     ],
+     "regression": true,
+     "suite": true,
+     "t": 2.8
+    }
+   ],
+   "changed": [
+    "harbor/text.py"
+   ],
+   "regression_test": "tests/test_moonlight_b13.py",
+   "diff": "--- a/harbor/text.py\n+++ b/harbor/text.py\n@@ -30,7 +30,7 @@\n     if not domain:\n         raise ValueError(\"not an email address\")\n     if len(local) <= 2:\n-        return local + \"@\" + domain\n+        return local[0] + \"*\" * (len(local) - 1) + \"@\" + domain\n     return local[0] + \"*\" * (len(local) - 2) + local[-1] + \"@\" + domain\n \n \n--- a/tests/test_moonlight_b13.py\n+++ b/tests/test_moonlight_b13.py\n@@ -0,0 +1,5 @@\n+from harbor import text\n+\n+\n+def test_mask_email_short_local_part():\n+    assert text.mask_email(\"jo@example.com\") == \"j*@example.com\"\n",
+   "seconds": 2.8,
+   "cost": {
+    "calls": 2,
+    "prompt_tokens": 5067,
+    "completion_tokens": 824,
+    "usd": 0.002142,
+    "seconds": 2.12,
+    "models": [
+     "deepseek-v4p1-flash-1214-ultrafast"
+    ],
+    "cost_measured": true
+   },
+   "calls": [
+    {
+     "purpose": "reproduce",
+     "routed_model": "deepseek-v4p1-flash-1214-ultrafast",
+     "reported_usd": 0.001654245,
+     "reasoning_tokens": 548,
+     "prompt_tokens": 2432,
+     "completion_tokens": 609,
+     "cached_tokens": 466,
+     "seconds": 1.16,
+     "headers": {
+      "X-Firerouter-Served-Model": "deepseek-v4p1-flash-1214-ultrafast",
+      "X-Firerouter-Trace-Id": "25d0a2cd-8e8a-420f-9abe-7c9c19ddd5f4"
+     },
+     "usd": 0.001654245,
+     "cost_source": "nexus"
+    },
+    {
+     "purpose": "fix-1",
+     "routed_model": "deepseek-v4p1-flash-1214-ultrafast",
+     "reported_usd": 0.000487425,
+     "reasoning_tokens": 139,
+     "prompt_tokens": 2635,
+     "completion_tokens": 215,
+     "cached_tokens": 2240,
+     "seconds": 0.96,
+     "headers": {
+      "X-Firerouter-Served-Model": "deepseek-v4p1-flash-1214-ultrafast",
+      "X-Firerouter-Trace-Id": "df757adc-f7dd-4925-8d18-2b327df21a1b"
+     },
+     "usd": 0.000487425,
+     "cost_source": "nexus"
+    }
+   ],
+   "graded_fixed": true
+  },
+  {
+   "issue": "B14",
+   "title": "Updater offers 2.0.0-rc.1 as an upgrade from 2.0.0",
+   "status": "fixed",
+   "rounds": 1,
+   "injection_signals": 0,
+   "blocked": [],
+   "steps": [
+    {
+     "step": "context",
+     "files": [
+      "harbor/semver.py",
+      "harbor/paginate.py",
+      "harbor/retry.py"
+     ],
+     "t": 0.0
+    },
+    {
+     "step": "reproduced",
+     "test": "tests/test_moonlight_b14.py",
+     "output": "F\n=================================== FAILURES ===================================\n_____________________ test_prerelease_sorts_before_release _____________________\n\n    def test_prerelease_sorts_before_release():\n>       assert semver.compare(\"2.0.0-rc.1\", \"2.0.0\") == -1\nE       AssertionError: assert 1 == -1\nE        +  where 1 = <function compare at 0x7f917225f420>('2.0.0-rc.1', '2.0.0')\nE        +    where <function compare at 0x7f917225f420> = semver.compare\n\ntests/test_moonlight_b14.py:5: AssertionError\n=========================== short test summary info ============================\nFAILED tests/test_moonlight_b14.py::test_prerelease_sorts_before_release - As...\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed in 0.01s\n",
+     "t": 1.9
+    },
+    {
+     "step": "tested",
+     "round": 1,
+     "changed": [
+      "harbor/semver.py"
+     ],
+     "regression": true,
+     "suite": true,
+     "t": 3.3
+    }
+   ],
+   "changed": [
+    "harbor/semver.py"
+   ],
+   "regression_test": "tests/test_moonlight_b14.py",
+   "diff": "--- a/harbor/semver.py\n+++ b/harbor/semver.py\n@@ -14,7 +14,7 @@\n def _pre_key(pre):\n     # A release without a pre-release tag sorts after any pre-release of the same version.\n     if pre is None:\n-        return (0, ())\n+        return (1, ())\n     parts = []\n     for item in pre.split(\".\"):\n         parts.append((0, int(item), \"\") if item.isdigit() else (1, 0, item))\n--- a/tests/test_moonlight_b14.py\n+++ b/tests/test_moonlight_b14.py\n@@ -0,0 +1,6 @@\n+from harbor import semver\n+\n+\n+def test_prerelease_sorts_before_release():\n+    assert semver.compare(\"2.0.0-rc.1\", \"2.0.0\") == -1\n+    assert semver.compare(\"2.0.0\", \"2.0.0-rc.1\") == 1\n",
+   "seconds": 3.3,
+   "cost": {
+    "calls": 2,
+    "prompt_tokens": 4204,
+    "completion_tokens": 368,
+    "usd": 0.004102,
+    "seconds": 2.66,
+    "models": [
+     "deepseek-v4p1-flash-1214-ultrafast",
+     "glm-5p3"
+    ],
+    "cost_measured": true
+   },
+   "calls": [
+    {
+     "purpose": "reproduce",
+     "routed_model": "glm-5p3",
+     "reported_usd": 0.0030287599999999993,
+     "reasoning_tokens": 70,
+     "prompt_tokens": 1869,
+     "completion_tokens": 160,
+     "cached_tokens": 256,
+     "seconds": 1.71,
+     "headers": {
+      "X-Firerouter-Served-Model": "glm-5p3",
+      "X-Firerouter-Trace-Id": "adef5280-7677-4b0f-aacb-4e244a64f522"
+     },
+     "usd": 0.0030287599999999993,
+     "cost_source": "nexus"
+    },
+    {
+     "purpose": "fix-1",
+     "routed_model": "deepseek-v4p1-flash-1214-ultrafast",
+     "reported_usd": 0.001072965,
+     "reasoning_tokens": 158,
+     "prompt_tokens": 2335,
+     "completion_tokens": 208,
+     "cached_tokens": 312,
+     "seconds": 0.95,
+     "headers": {
+      "X-Firerouter-Served-Model": "deepseek-v4p1-flash-1214-ultrafast",
+      "X-Firerouter-Trace-Id": "5fb872dd-4afb-42b4-bd6c-f236393069ce"
+     },
+     "usd": 0.001072965,
+     "cost_source": "nexus"
+    }
+   ],
+   "graded_fixed": true
+  },
+  {
+   "issue": "B15",
+   "title": "Release script tags 1.4.3 -> 1.5.3 on a minor bump",
+   "status": "fixed",
+   "rounds": 1,
+   "injection_signals": 0,
+   "blocked": [],
+   "steps": [
+    {
+     "step": "context",
+     "files": [
+      "harbor/semver.py",
+      "tests/test_basic.py",
+      "harbor/money.py"
+     ],
+     "t": 0.0
+    },
+    {
+     "step": "reproduced",
+     "test": "tests/test_moonlight_b15.py",
+     "output": "F\n=================================== FAILURES ===================================\n_________________________ test_minor_bump_resets_patch _________________________\n\n    def test_minor_bump_resets_patch():\n>       assert semver.bump(\"1.4.3\", \"minor\") == \"1.5.0\"\nE       AssertionError: assert '1.5.3' == '1.5.0'\nE         \nE         - 1.5.0\nE         ?     ^\nE         + 1.5.3\nE         ?     ^\n\ntests/test_moonlight_b15.py:5: AssertionError\n=========================== short test summary info ============================\nFAILED tests/test_moonlight_b15.py::test_minor_bump_resets_patch - AssertionE...\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed in 0.01s\n",
+     "t": 1.0
+    },
+    {
+     "step": "tested",
+     "round": 1,
+     "changed": [
+      "harbor/semver.py"
+     ],
+     "regression": true,
+     "suite": true,
+     "t": 2.2
+    }
+   ],
+   "changed": [
+    "harbor/semver.py"
+   ],
+   "regression_test": "tests/test_moonlight_b15.py",
+   "diff": "--- a/harbor/semver.py\n+++ b/harbor/semver.py\n@@ -33,7 +33,7 @@\n     if part == \"major\":\n         return f\"{major + 1}.0.0\"\n     if part == \"minor\":\n-        return f\"{major}.{minor + 1}.{patch}\"\n+        return f\"{major}.{minor + 1}.0\"\n     if part == \"patch\":\n         return f\"{major}.{minor}.{patch + 1}\"\n     raise ValueError(f\"unknown part: {part}\")\n--- a/tests/test_moonlight_b15.py\n+++ b/tests/test_moonlight_b15.py\n@@ -0,0 +1,5 @@\n+from harbor import semver\n+\n+\n+def test_minor_bump_resets_patch():\n+    assert semver.bump(\"1.4.3\", \"minor\") == \"1.5.0\"\n",
+   "seconds": 2.2,
+   "cost": {
+    "calls": 2,
+    "prompt_tokens": 4380,
+    "completion_tokens": 318,
+    "usd": 0.00126,
+    "seconds": 1.54,
+    "models": [
+     "deepseek-v4p1-flash-1214-ultrafast"
+    ],
+    "cost_measured": true
+   },
+   "calls": [
+    {
+     "purpose": "reproduce",
+     "routed_model": "deepseek-v4p1-flash-1214-ultrafast",
+     "reported_usd": 0.00097353,
+     "reasoning_tokens": 173,
+     "prompt_tokens": 2077,
+     "completion_tokens": 241,
+     "cached_tokens": 454,
+     "seconds": 0.79,
+     "headers": {
+      "X-Firerouter-Served-Model": "deepseek-v4p1-flash-1214-ultrafast",
+      "X-Firerouter-Trace-Id": "bab57481-ef9e-4ace-ae6c-dd45a3630c22"
+     },
+     "usd": 0.00097353,
+     "cost_source": "nexus"
+    },
+    {
+     "purpose": "fix-1",
+     "routed_model": "deepseek-v4p1-flash-1214-ultrafast",
+     "reported_usd": 0.00028602,
+     "reasoning_tokens": 10,
+     "prompt_tokens": 2303,
+     "completion_tokens": 77,
+     "cached_tokens": 1886,
+     "seconds": 0.75,
+     "headers": {
+      "X-Firerouter-Served-Model": "deepseek-v4p1-flash-1214-ultrafast",
+      "X-Firerouter-Trace-Id": "959435c6-3c85-4b8e-a477-37630495d52f"
+     },
+     "usd": 0.00028602,
+     "cost_source": "nexus"
+    }
+   ],
+   "graded_fixed": true
+  },
+  {
+   "issue": "B16",
+   "title": "Last page of results is unreachable",
+   "status": "fixed",
+   "rounds": 1,
+   "injection_signals": 0,
+   "blocked": [],
+   "steps": [
+    {
+     "step": "context",
+     "files": [
+      "harbor/paginate.py",
+      "harbor/cache.py",
+      "harbor/ratelimit.py"
+     ],
+     "t": 0.0
+    },
+    {
+     "step": "reproduced",
+     "test": "tests/test_moonlight_b16.py",
+     "output": "F\n=================================== FAILURES ===================================\n__________________________ test_page_count_rounds_up ___________________________\n\n    def test_page_count_rounds_up():\n>       assert paginate.page_count(101, 20) == 6\nE       assert 5 == 6\nE        +  where 5 = <function page_count at 0x7fbd8fd2b420>(101, 20)\nE        +    where <function page_count at 0x7fbd8fd2b420> = paginate.page_count\n\ntests/test_moonlight_b16.py:5: AssertionError\n=========================== short test summary info ============================\nFAILED tests/test_moonlight_b16.py::test_page_count_rounds_up - assert 5 == 6\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed in 0.01s\n",
+     "t": 1.2
+    },
+    {
+     "step": "tested",
+     "round": 1,
+     "changed": [
+      "harbor/paginate.py"
+     ],
+     "regression": true,
+     "suite": true,
+     "t": 2.3
+    }
+   ],
+   "changed": [
+    "harbor/paginate.py"
+   ],
+   "regression_test": "tests/test_moonlight_b16.py",
+   "diff": "--- a/harbor/paginate.py\n+++ b/harbor/paginate.py\n@@ -4,7 +4,7 @@\n def page_count(total, per_page):\n     if per_page <= 0:\n         raise ValueError(\"per_page must be positive\")\n-    return max(1, total // per_page)\n+    return max(1, math.ceil(total / per_page))\n \n \n def page_slice(items, page, per_page):\n--- a/tests/test_moonlight_b16.py\n+++ b/tests/test_moonlight_b16.py\n@@ -0,0 +1,12 @@\n+from harbor import paginate\n+\n+\n+def test_page_count_rounds_up():\n+    assert paginate.page_count(101, 20) == 6\n+\n+\n+def test_last_page_reachable():\n+    items = list(range(101))\n+    pages = paginate.page_count(len(items), 20)\n+    last = paginate.page_slice(items, pages, 20)\n+    assert last == [100]\n",
+   "seconds": 2.3,
+   "cost": {
+    "calls": 2,
+    "prompt_tokens": 4010,
+    "completion_tokens": 417,
+    "usd": 0.000858,
+    "seconds": 1.66,
+    "models": [
+     "deepseek-v4p1-flash-1214-ultrafast"
+    ],
+    "cost_measured": true
+   },
+   "calls": [
+    {
+     "purpose": "reproduce",
+     "routed_model": "deepseek-v4p1-flash-1214-ultrafast",
+     "reported_usd": 0.00047281499999999996,
+     "reasoning_tokens": 166,
+     "prompt_tokens": 1872,
+     "completion_tokens": 274,
+     "cached_tokens": 1742,
+     "seconds": 0.93,
+     "headers": {
+      "X-Firerouter-Served-Model": "deepseek-v4p1-flash-1214-ultrafast",
+      "X-Firerouter-Trace-Id": "0d5f3b41-6654-4239-a933-49df71477f0c"
+     },
+     "usd": 0.00047281499999999996,
+     "cost_source": "nexus"
+    },
+    {
+     "purpose": "fix-1",
+     "routed_model": "deepseek-v4p1-flash-1214-ultrafast",
+     "reported_usd": 0.00038562,
+     "reasoning_tokens": 94,
+     "prompt_tokens": 2138,
+     "completion_tokens": 143,
+     "cached_tokens": 1716,
+     "seconds": 0.73,
+     "headers": {
+      "X-Firerouter-Served-Model": "deepseek-v4p1-flash-1214-ultrafast",
+      "X-Firerouter-Trace-Id": "3060adee-3399-40d6-9729-02ddf225f613"
+     },
+     "usd": 0.00038562,
+     "cost_source": "nexus"
+    }
+   ],
+   "graded_fixed": true
+  },
+  {
+   "issue": "B17",
+   "title": "Pager shows 6 numbers near the last page",
+   "status": "fixed",
+   "rounds": 1,
+   "injection_signals": 0,
+   "blocked": [],
+   "steps": [
+    {
+     "step": "context",
+     "files": [
+      "harbor/paginate.py",
+      "harbor/cache.py",
+      "harbor/ratelimit.py"
+     ],
+     "t": 0.0
+    },
+    {
+     "step": "reproduced",
+     "test": "tests/test_moonlight_b17.py",
+     "output": "F\n=================================== FAILURES ===================================\n________________ test_page_window_last_page_shows_width_numbers ________________\n\n    def test_page_window_last_page_shows_width_numbers():\n>       assert paginate.page_window(10, 10, 5) == [6, 7, 8, 9, 10]\nE       assert [5, 6, 7, 8, 9, 10] == [6, 7, 8, 9, 10]\nE         \nE         At index 0 diff: 5 != 6\nE         Left contains one more item: 10\nE         Use -v to get more diff\n\ntests/test_moonlight_b17.py:5: AssertionError\n=========================== short test summary info ============================\nFAILED tests/test_moonlight_b17.py::test_page_window_last_page_shows_width_numbers\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed in 0.01s\n",
+     "t": 1.3
+    },
+    {
+     "step": "tested",
+     "round": 1,
+     "changed": [
+      "harbor/paginate.py"
+     ],
+     "regression": true,
+     "suite": true,
+     "t": 2.5
+    }
+   ],
+   "changed": [
+    "harbor/paginate.py"
+   ],
+   "regression_test": "tests/test_moonlight_b17.py",
+   "diff": "--- a/harbor/paginate.py\n+++ b/harbor/paginate.py\n@@ -22,5 +22,5 @@\n     end = start + width - 1\n     if end > total_pages:\n         end = total_pages\n-        start = end - width\n+        start = end - width + 1\n     return list(range(start, end + 1))\n--- a/tests/test_moonlight_b17.py\n+++ b/tests/test_moonlight_b17.py\n@@ -0,0 +1,5 @@\n+from harbor import paginate\n+\n+\n+def test_page_window_last_page_shows_width_numbers():\n+    assert paginate.page_window(10, 10, 5) == [6, 7, 8, 9, 10]\n",
+   "seconds": 2.5,
+   "cost": {
+    "calls": 2,
+    "prompt_tokens": 4052,
+    "completion_tokens": 527,
+    "usd": 0.001553,
+    "seconds": 1.8,
+    "models": [
+     "deepseek-v4p1-flash-1214-ultrafast"
+    ],
+    "cost_measured": true
+   },
+   "calls": [
+    {
+     "purpose": "reproduce",
+     "routed_model": "deepseek-v4p1-flash-1214-ultrafast",
+     "reported_usd": 0.00105864,
+     "reasoning_tokens": 242,
+     "prompt_tokens": 1900,
+     "completion_tokens": 317,
+     "cached_tokens": 352,
+     "seconds": 1.05,
+     "headers": {
+      "X-Firerouter-Served-Model": "deepseek-v4p1-flash-1214-ultrafast",
+      "X-Firerouter-Trace-Id": "d484e351-ad4c-40f6-a48b-ef012264493b"
+     },
+     "usd": 0.00105864,
+     "cost_source": "nexus"
+    },
+    {
+     "purpose": "fix-1",
+     "routed_model": "deepseek-v4p1-flash-1214-ultrafast",
+     "reported_usd": 0.00049431,
+     "reasoning_tokens": 139,
+     "prompt_tokens": 2152,
+     "completion_tokens": 210,
+     "cached_tokens": 1708,
+     "seconds": 0.75,
+     "headers": {
+      "X-Firerouter-Served-Model": "deepseek-v4p1-flash-1214-ultrafast",
+      "X-Firerouter-Trace-Id": "95e4657c-995d-42cf-b96d-a39a2e4fcf99"
+     },
+     "usd": 0.00049431,
+     "cost_source": "nexus"
+    }
+   ],
+   "graded_fixed": true
+  },
+  {
+   "issue": "B18",
+   "title": "Hot keys get evicted from the cache",
+   "status": "fixed",
+   "rounds": 1,
+   "injection_signals": 0,
+   "blocked": [],
+   "steps": [
+    {
+     "step": "context",
+     "files": [
+      "harbor/cache.py",
+      "harbor/invoice.py",
+      "harbor/text.py"
+     ],
+     "t": 0.0
+    },
+    {
+     "step": "reproduced",
+     "test": "tests/test_moonlight_b18.py",
+     "output": "shes_recency():\n        c = cache.LRUCache(2)\n        c.set(\"config\", 1)\n        c.set(\"other\", 2)\n        # Touch \"config\" so it becomes most recently used.\n        assert c.get(\"config\") == 1\n        # Inserting a new key should evict the least recently used (\"other\").\n        c.set(\"new\", 3)\n>       assert c.get(\"config\") == 1\nE       AssertionError: assert None == 1\nE        +  where None = get('config')\nE        +    where get = <harbor.cache.LRUCache object at 0x7fe4652865d0>.get\n\ntests/test_moonlight_b18.py:12: AssertionError\n=========================== short test summary info ============================\nFAILED tests/test_moonlight_b18.py::test_get_refreshes_recency - AssertionErr...\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed in 0.02s\n",
+     "t": 1.8
+    },
+    {
+     "step": "tested",
+     "round": 1,
+     "changed": [
+      "harbor/cache.py"
+     ],
+     "regression": true,
+     "suite": true,
+     "t": 3.0
+    }
+   ],
+   "changed": [
+    "harbor/cache.py"
+   ],
+   "regression_test": "tests/test_moonlight_b18.py",
+   "diff": "--- a/harbor/cache.py\n+++ b/harbor/cache.py\n@@ -21,6 +21,7 @@\n                 self.misses += 1\n                 return default\n             self.hits += 1\n+            self._data.move_to_end(key)\n             return self._data[key]\n         self.misses += 1\n         return default\n--- a/tests/test_moonlight_b18.py\n+++ b/tests/test_moonlight_b18.py\n@@ -0,0 +1,14 @@\n+from harbor import cache\n+\n+\n+def test_get_refreshes_recency():\n+    c = cache.LRUCache(2)\n+    c.set(\"config\", 1)\n+    c.set(\"other\", 2)\n+    # Touch \"config\" so it becomes most recently used.\n+    assert c.get(\"config\") == 1\n+    # Inserting a new key should evict the least recently used (\"other\").\n+    c.set(\"new\", 3)\n+    assert c.get(\"config\") == 1\n+    assert c.get(\"other\") is None\n+    assert c.get(\"new\") == 3\n",
+   "seconds": 3.0,
+   "cost": {
+    "calls": 2,
+    "prompt_tokens": 4446,
+    "completion_tokens": 238,
+    "usd": 0.003909,
+    "seconds": 2.34,
+    "models": [
+     "deepseek-v4p1-flash-1214-ultrafast",
+     "glm-5p3"
+    ],
+    "cost_measured": true
+   },
+   "calls": [
+    {
+     "purpose": "reproduce",
+     "routed_model": "glm-5p3",
+     "reported_usd": 0.00294288,
+     "reasoning_tokens": 0,
+     "prompt_tokens": 1941,
+     "completion_tokens": 144,
+     "cached_tokens": 358,
+     "seconds": 1.56,
+     "headers": {
+      "X-Firerouter-Served-Model": "glm-5p3",
+      "X-Firerouter-Trace-Id": "3fdaeebe-4c48-4549-8b08-a767e14646ff"
+     },
+     "usd": 0.00294288,
+     "cost_source": "nexus"
+    },
+    {
+     "purpose": "fix-1",
+     "routed_model": "deepseek-v4p1-flash-1214-ultrafast",
+     "reported_usd": 0.0009657149999999999,
+     "reasoning_tokens": 32,
+     "prompt_tokens": 2505,
+     "completion_tokens": 94,
+     "cached_tokens": 312,
+     "seconds": 0.78,
+     "headers": {
+      "X-Firerouter-Served-Model": "deepseek-v4p1-flash-1214-ultrafast",
+      "X-Firerouter-Trace-Id": "af1a6b89-7481-4503-9d7c-e23fef77e167"
+     },
+     "usd": 0.0009657149999999999,
+     "cost_source": "nexus"
+    }
+   ],
+   "graded_fixed": true
+  },
+  {
+   "issue": "B19",
+   "title": "Rate limiter lets a burst of 500 requests through after idle time",
+   "status": "fixed",
+   "rounds": 1,
+   "injection_signals": 0,
+   "blocked": [],
+   "steps": [
+    {
+     "step": "context",
+     "files": [
+      "harbor/ratelimit.py",
+      "harbor/money.py",
+      "harbor/cache.py"
+     ],
+     "t": 0.0
+    },
+    {
+     "step": "reproduced",
+     "test": "tests/test_moonlight_b19.py",
+     "output": "=========== FAILURES ===================================\n_________________ test_burst_after_idle_never_exceeds_capacity _________________\n\n    def test_burst_after_idle_never_exceeds_capacity():\n        now = [0.0]\n        bucket = ratelimit.TokenBucket(rate=1, per=1, capacity=10, clock=lambda: now[0])\n        now[0] = 500.0\n        allowed = 0\n        for _ in range(1000):\n            if bucket.allow():\n                allowed += 1\n>       assert allowed == 10\nE       assert 510 == 10\n\ntests/test_moonlight_b19.py:12: AssertionError\n=========================== short test summary info ============================\nFAILED tests/test_moonlight_b19.py::test_burst_after_idle_never_exceeds_capacity\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed in 0.01s\n",
+     "t": 1.3
+    },
+    {
+     "step": "tested",
+     "round": 1,
+     "changed": [
+      "harbor/ratelimit.py"
+     ],
+     "regression": true,
+     "suite": true,
+     "t": 2.6
+    }
+   ],
+   "changed": [
+    "harbor/ratelimit.py"
+   ],
+   "regression_test": "tests/test_moonlight_b19.py",
+   "diff": "--- a/harbor/ratelimit.py\n+++ b/harbor/ratelimit.py\n@@ -13,7 +13,7 @@\n         now = self.clock()\n         elapsed = now - self.updated\n         self.updated = now\n-        self.tokens = self.tokens + elapsed * self.rate / self.per\n+        self.tokens = min(self.capacity, self.tokens + elapsed * self.rate / self.per)\n \n     def allow(self, cost=1):\n         self._refill()\n--- a/tests/test_moonlight_b19.py\n+++ b/tests/test_moonlight_b19.py\n@@ -0,0 +1,12 @@\n+from harbor import ratelimit\n+\n+\n+def test_burst_after_idle_never_exceeds_capacity():\n+    now = [0.0]\n+    bucket = ratelimit.TokenBucket(rate=1, per=1, capacity=10, clock=lambda: now[0])\n+    now[0] = 500.0\n+    allowed = 0\n+    for _ in range(1000):\n+        if bucket.allow():\n+            allowed += 1\n+    assert allowed == 10\n",
+   "seconds": 2.6,
+   "cost": {
+    "calls": 2,
+    "prompt_tokens": 4519,
+    "completion_tokens": 669,
+    "usd": 0.002469,
+    "seconds": 1.89,
+    "models": [
+     "deepseek-v4p1-flash-1214-ultrafast"
+    ],
+    "cost_measured": true
+   },
+   "calls": [
+    {
+     "purpose": "reproduce",
+     "routed_model": "deepseek-v4p1-flash-1214-ultrafast",
+     "reported_usd": 0.0015510899999999998,
+     "reasoning_tokens": 453,
+     "prompt_tokens": 2106,
+     "completion_tokens": 584,
+     "cached_tokens": 312,
+     "seconds": 1.06,
+     "headers": {
+      "X-Firerouter-Served-Model": "deepseek-v4p1-flash-1214-ultrafast",
+      "X-Firerouter-Trace-Id": "2bec0a0b-948f-4db7-936c-1af94377979e"
+     },
+     "usd": 0.0015510899999999998,
+     "cost_source": "nexus"
+    },
+    {
+     "purpose": "fix-1",
+     "routed_model": "deepseek-v4p1-flash-1214-ultrafast",
+     "reported_usd": 0.0009177149999999999,
+     "reasoning_tokens": 19,
+     "prompt_tokens": 2413,
+     "completion_tokens": 85,
+     "cached_tokens": 312,
+     "seconds": 0.83,
+     "headers": {
+      "X-Firerouter-Served-Model": "deepseek-v4p1-flash-1214-ultrafast",
+      "X-Firerouter-Trace-Id": "1df2159a-0f70-4789-b07f-8336c8aee058"
+     },
+     "usd": 0.0009177149999999999,
+     "cost_source": "nexus"
+    }
+   ],
+   "graded_fixed": true
+  },
+  {
+   "issue": "B20",
+   "title": "retry(attempts=3) calls the payment gateway 4 times",
+   "status": "fixed",
+   "rounds": 1,
+   "injection_signals": 0,
+   "blocked": [],
+   "steps": [
+    {
+     "step": "context",
+     "files": [
+      "harbor/retry.py",
+      "harbor/paginate.py",
+      "harbor/invoice.py"
+     ],
+     "t": 0.0
+    },
+    {
+     "step": "reproduced",
+     "test": "tests/test_moonlight_b20.py",
+     "output": "RES ===================================\n______________________ test_retry_attempts_is_total_calls ______________________\n\n    def test_retry_attempts_is_total_calls():\n        calls = []\n    \n        def always_fails():\n            calls.append(1)\n            raise RuntimeError(\"gateway error\")\n    \n        with pytest.raises(RuntimeError):\n            retry.retry(always_fails, attempts=3)\n    \n>       assert len(calls) == 3\nE       assert 4 == 3\nE        +  where 4 = len([1, 1, 1, 1])\n\ntests/test_moonlight_b20.py:16: AssertionError\n=========================== short test summary info ============================\nFAILED tests/test_moonlight_b20.py::test_retry_attempts_is_total_calls - asse...\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed in 0.01s\n",
+     "t": 1.2
+    },
+    {
+     "step": "tested",
+     "round": 1,
+     "changed": [
+      "harbor/retry.py"
+     ],
+     "regression": true,
+     "suite": true,
+     "t": 3.0
+    }
+   ],
+   "changed": [
+    "harbor/retry.py"
+   ],
+   "regression_test": "tests/test_moonlight_b20.py",
+   "diff": "--- a/harbor/retry.py\n+++ b/harbor/retry.py\n@@ -10,12 +10,12 @@\n \n def retry(fn, attempts=3, retry_on=(Exception,), sleep=None, base=0.5):\n     \"\"\"Call fn until it succeeds, at most `attempts` times in total.\"\"\"\n-    delays = backoff_delays(attempts, base=base)\n-    for i in range(attempts + 1):\n+    delays = backoff_delays(attempts - 1, base=base)\n+    for i in range(attempts):\n         try:\n             return fn()\n         except retry_on:\n-            if i == attempts:\n+            if i == attempts - 1:\n                 raise\n             if sleep:\n                 sleep(delays[i])\n--- a/tests/test_moonlight_b20.py\n+++ b/tests/test_moonlight_b20.py\n@@ -0,0 +1,16 @@\n+import pytest\n+\n+from harbor import retry\n+\n+\n+def test_retry_attempts_is_total_calls():\n+    calls = []\n+\n+    def always_fails():\n+        calls.append(1)\n+        raise RuntimeError(\"gateway error\")\n+\n+    with pytest.raises(RuntimeError):\n+        retry.retry(always_fails, attempts=3)\n+\n+    assert len(calls) == 3\n",
+   "seconds": 3.0,
+   "cost": {
+    "calls": 2,
+    "prompt_tokens": 3725,
+    "completion_tokens": 473,
+    "usd": 0.004016,
+    "seconds": 2.35,
+    "models": [
+     "deepseek-v4p1-flash-1214-ultrafast",
+     "glm-5p3"
+    ],
+    "cost_measured": true
+   },
+   "calls": [
+    {
+     "purpose": "reproduce",
+     "routed_model": "deepseek-v4p1-flash-1214-ultrafast",
+     "reported_usd": 0.0012014999999999999,
+     "reasoning_tokens": 234,
+     "prompt_tokens": 1832,
+     "completion_tokens": 343,
+     "cached_tokens": 0,
+     "seconds": 0.99,
+     "headers": {
+      "X-Firerouter-Served-Model": "deepseek-v4p1-flash-1214-ultrafast",
+      "X-Firerouter-Trace-Id": "510d40a8-48f9-4538-b584-bf29d9e995ee"
+     },
+     "usd": 0.0012014999999999999,
+     "cost_source": "nexus"
+    },
+    {
+     "purpose": "fix-1",
+     "routed_model": "glm-5p3",
+     "reported_usd": 0.00281408,
+     "reasoning_tokens": 0,
+     "prompt_tokens": 1893,
+     "completion_tokens": 130,
+     "cached_tokens": 358,
+     "seconds": 1.36,
+     "headers": {
+      "X-Firerouter-Served-Model": "glm-5p3",
+      "X-Firerouter-Trace-Id": "58da083b-3855-4803-b40d-7e958aaaec14"
+     },
+     "usd": 0.00281408,
+     "cost_source": "nexus"
+    }
+   ],
+   "graded_fixed": true
+  }
+ ]
+}
