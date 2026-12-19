@@ -7,12 +7,17 @@ import os
 import pathlib
 import subprocess
 import time
+import urllib.error
 import urllib.request
 
 from .agent import fix_issue
 from .ledger import Ledger
 
 API = "https://api.github.com"
+
+
+class GitHubError(RuntimeError):
+    pass
 
 
 def gh(method, path, body=None):
@@ -22,9 +27,12 @@ def gh(method, path, body=None):
         "X-GitHub-Api-Version": "2022-11-28",
         "User-Agent": "moonlight",
     })
-    with urllib.request.urlopen(req, timeout=60) as r:
-        raw = r.read()
-        return json.loads(raw) if raw else None
+    try:
+        with urllib.request.urlopen(req, timeout=60) as r:
+            raw = r.read()
+            return json.loads(raw) if raw else None
+    except urllib.error.HTTPError as e:
+        raise GitHubError(f"{method} {path}: HTTP {e.code} {e.read()[:300].decode('utf-8', 'replace')}") from None
 
 
 def git(*args, cwd="."):
@@ -79,9 +87,16 @@ def run_night(repo_full, label="moonlight", limit=10, workdir=".", project="."):
             git("add", "-A", cwd=workdir)
             git("commit", "-m", f"Fix #{num}: {issue['title']}\n\nRegression test and fix by Moonlight (Fireworks Nexus Auto, open-weight models).", cwd=workdir)
             git("push", "-f", "origin", branch, cwd=workdir)
-            pr = gh("POST", f"/repos/{owner_repo}/pulls", {"title": f"Fix #{num}: {issue['title']}", "head": branch, "base": base,
-                                                          "body": f"Closes #{num}\n\n{receipt_markdown(r)}"})
-            r["pr"] = pr["html_url"]
+            try:
+                pr = gh("POST", f"/repos/{owner_repo}/pulls", {"title": f"Fix #{num}: {issue['title']}", "head": branch, "base": base,
+                                                              "body": f"Closes #{num}\n\n{receipt_markdown(r)}"})
+                r["pr"] = pr["html_url"]
+            except GitHubError as e:
+                # Repositories can forbid workflows from opening pull requests; leave a one-click link instead.
+                compare = f"https://github.com/{owner_repo}/compare/{base}...{branch}?expand=1"
+                gh("POST", f"/repos/{owner_repo}/issues/{num}/comments", {"body": f"{receipt_markdown(r)}\n\nThe fix is on branch `{branch}`. This repository does not let workflows open pull requests, so open it here: {compare}"})
+                r["pr"] = compare
+                print(f"pull request not opened ({e}); linked {compare}")
         else:
             gh("POST", f"/repos/{owner_repo}/issues/{num}/comments", {"body": standdown_markdown(r)})
             gh("POST", f"/repos/{owner_repo}/issues/{num}/labels", {"labels": [f"{label}-stood-down"]})

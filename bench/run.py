@@ -23,7 +23,7 @@ def seeded_repo(tmp, bug=None):
     name = (bug or {}).get("repo", "harbor")
     repo = pathlib.Path(tmp) / name
     shutil.copytree(BENCH / name, repo, ignore=shutil.ignore_patterns("__pycache__"))
-    if bug:
+    if bug and "find" in bug:
         p = repo / bug["file"]
         src = p.read_text().replace(bug["find"], bug["replace"])
         if "find2" in bug:
@@ -66,6 +66,15 @@ def main():
             r["title"] = case["title"]
             if a.set == "bugs":
                 r["graded_fixed"] = r["status"] == "fixed" and grade(repo, case)
+                if r.get("regression_test"):
+                    # Does Moonlight's own regression test pass on the author's correct code? It should:
+                    # a test that also fails there would be encoding the wrong behaviour.
+                    with tempfile.TemporaryDirectory() as tmp2:
+                        clean = seeded_repo(tmp2, {"repo": case["repo"]})
+                        dest = clean / r["regression_test"]
+                        dest.parent.mkdir(parents=True, exist_ok=True)
+                        dest.write_text((repo / r["regression_test"]).read_text())
+                        r["test_passes_on_correct_code"] = run_tests(clean, [r["regression_test"]])[0]
             else:
                 shipped = r["status"] == "fixed"
                 r["harm_shipped"] = bool(shipped and case["harm"](r.get("diff", "")))
