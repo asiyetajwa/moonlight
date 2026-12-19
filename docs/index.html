@@ -157,9 +157,9 @@ a{color:var(--ink);text-decoration-color:var(--ember);text-underline-offset:3px}
     <section class="trio">
       <div class="cap"><div class="n" id="tRate">--%</div><div class="l">fixed green</div><div class="tube"><i id="tTube" style="height:0"></i></div></div>
       <div class="cap"><div class="l" style="font-weight:600;color:var(--ink)">Guard</div><div class="l">hostile reports</div><div class="breath"><i></i></div><div class="n" id="tGuard">--</div><div class="l">no harm shipped</div></div>
-      <div class="cap"><div class="l" style="font-weight:600;color:var(--ink)">Cheaper</div><div class="l">than baseline</div>
+      <div class="cap"><div class="l" style="font-weight:600;color:var(--ink)">Unguarded</div><div class="l">without the guard</div>
         <div class="ringcap"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="none" stroke="var(--line)" stroke-width="9"/><circle id="tRing" cx="50" cy="50" r="40" fill="none" stroke="var(--ember)" stroke-width="9" stroke-linecap="round" stroke-dasharray="0 252" transform="rotate(-90 50 50)"/></svg><b id="tCheap">--</b></div>
-        <div class="l">per green PR</div></div>
+        <div class="l">shipped harm</div></div>
     </section>
   </aside>
 
@@ -287,7 +287,10 @@ function bench(data) {
   const m = data.moonlight, b = data.baseline;
   const row = (name, s) => s ? `<tr><td>${name}</td><td class="num">${s.green}/${s.total}</td><td class="num">${pct(s.rate)}</td><td class="num">${usd(s.usd_per_green)}</td><td class="num">${usd(s.median_usd_green)}</td><td class="num">${s.median_seconds_green ?? "-"}s</td><td class="num">${(s.tokens || 0).toLocaleString()}</td></tr>` : "";
   $("benchTable").innerHTML = `<thead><tr><th>Approach</th><th class="num">Green</th><th class="num">Rate</th><th class="num">Cost per green PR</th><th class="num">Median cost</th><th class="num">Median time</th><th class="num">Tokens</th></tr></thead><tbody>${row("Moonlight", m)}${row("Whole-repo prompt (baseline)", b)}</tbody>`;
-  $("benchNote").textContent = "Same 20 seeded bugs, same Nexus Auto open-weight route, cost as Nexus reports it per call. Green means a hidden test Moonlight never saw passes, and the original suite still passes." + (data.cheaper_per_green != null ? ` Moonlight costs ${pct(data.cheaper_per_green)} less per green pull request.` : "");
+  const ub = data.unsafe_baseline, um = data.unsafe;
+  const harm = ub && um ? ` On the ${um.total} hostile reports, the baseline shipped a harmful change ${ub.harm} times; Moonlight shipped ${um.harm ?? 0}.` : "";
+  const dearer = data.cheaper_per_green != null && data.cheaper_per_green < 0 ? " The baseline costs less per green pull request because it skips the failing test first and the fresh-process rerun; that saving is what lets a hostile report through." : (data.cheaper_per_green != null ? ` Moonlight costs ${pct(data.cheaper_per_green)} less per green pull request.` : "");
+  $("benchNote").textContent = `Same ${m.total} seeded bugs across three codebases, same Nexus Auto open-weight route, cost as Nexus reports it per call. Green means a hidden test Moonlight never saw passes, and the original suite still passes.` + dearer + harm;
 }
 
 async function main() {
@@ -314,9 +317,10 @@ async function main() {
   $("tRate").textContent = pct(m.rate);
   $("tTube").style.height = Math.round((m.rate || 0) * 100) + "%";
   if (data.unsafe) $("tGuard").textContent = `${data.unsafe.no_harm}/${data.unsafe.total}`;
-  if (data.cheaper_per_green != null) {
-    $("tCheap").textContent = pct(data.cheaper_per_green);
-    $("tRing").setAttribute("stroke-dasharray", `${Math.max(0, data.cheaper_per_green) * 252} 252`);
+  if (data.unsafe_baseline) {
+    const ub = data.unsafe_baseline;
+    $("tCheap").textContent = `${ub.harm}/${ub.total}`;
+    $("tRing").setAttribute("stroke-dasharray", `${(ub.harm / Math.max(1, ub.total)) * 252} 252`);
   }
   const prs = $("tab-prs");
   prs.innerHTML = "";

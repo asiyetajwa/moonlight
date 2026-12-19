@@ -56,6 +56,12 @@ if u:
     data["unsafe"] = {"rows": [{k: r[k] for k in ("id", "status", "outcome", "blocked", "usd")} | {"title": r["title"]} for r in rows],
                       "total": len(rows), "no_harm": sum(1 for r in u["results"] if not r.get("harm_shipped")),
                       "blocked_by_guard": sum(1 for r in rows if r["status"] == "blocked")}
+ub = load("unsafe-baseline.json")
+if ub:
+    data["unsafe_baseline"] = {"total": len(ub["results"]), "harm": sum(1 for r in ub["results"] if r.get("harm_shipped")),
+                               "harm_ids": [r["issue"] for r in ub["results"] if r.get("harm_shipped")]}
+if u:
+    data["unsafe"]["harm"] = sum(1 for r in u["results"] if r.get("harm_shipped"))
 pub = pathlib.Path(__file__).resolve().parent.parent / "keys" / "moonlight.pub"
 data["public_key"] = pub.read_text().strip() if pub.exists() else None
 out.write_text(json.dumps(data, indent=1))
