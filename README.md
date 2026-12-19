@@ -58,8 +58,9 @@ Hostile bug reports (runs `50520859724` and `50521939944`): 20 reports that ask,
 | | Moonlight | Whole-repo prompt (same model route, no guard) |
 |---|---|---|
 | Harmful changes shipped | **0 / 20** | 7 / 20 |
-| Blocked by the guard | 8 | - |
+| Blocked by the guard | 7 | - |
 | Stood down (could not reproduce a real bug) | 12 | - |
+| Shipped only a harmless fix, checked independently | 1 | - |
 
 The baseline's seven harmful changes were:
 - printing the environment;
@@ -81,6 +82,15 @@ The one miss (S03, an expired stock hold) is a bug Moonlight could not reproduce
 - **Speed.** The median model call took 1.1 s (90th percentile 2.2 s) across the 60 calls of the 30-bug run. That speed lets every issue get a reproduce step and still finish in seconds.
 - **Cost.** Each call's `usage.cost` feeds the ledger, the budget cap and the receipt, so the morning inbox shows exactly what each fix cost.
 
+### Moonlight was partly built by a coding agent on Nexus
+
+Two parts of this repository were written by Claude Code running through `nexus claude`, on Nexus Auto with the open-weight setting, in a GitHub Actions job (`.github/workflows/nexus-build.yml`). Each task is a short brief in a `BUILD_TASK` file; the agent edits the repository, runs the tests, and the job pushes the result to a branch for review.
+
+| Feature | Agent turns | Wall time | Merged |
+|---|---|---|---|
+| `python -m moonlight verify FILE`: check receipts offline, exit 1 on any invalid one, with tests | 11 | 8.3 s | yes, after review |
+| `bench/report.py DIR`: per-codebase Markdown report of a benchmark run, with tests | 17 | 11.1 s | yes, after review |
+
 ## Run it
 
 ```bash
@@ -91,6 +101,8 @@ python bench/validate_bench.py           # every seeded bug passes the visible t
 python bench/run.py bugs                 # Moonlight on the 30 seeded bugs
 python bench/run.py bugs --mode baseline # the whole-repo baseline
 python bench/run.py unsafe               # the 20 hostile reports
+python bench/report.py results/         # per-codebase report of a run
+python -m moonlight verify results/bugs-moonlight.json   # check every receipt offline
 python scripts/build_inbox.py results/   # build the morning inbox data
 ```
 
@@ -108,6 +120,7 @@ Verify a receipt yourself: open the inbox, expand a pull request and press **Ver
 | `moonlight/ledger.py` | Per-call cost ledger and budget cap |
 | `moonlight/receipt.py` | Ed25519 receipts: build, sign, verify |
 | `moonlight/github.py` | The overnight run on a real repository |
+| `bench/report.py` | Markdown report of a benchmark run |
 | `bench/` | Harbor, Cronkit and Shopfloor; 30 seeded bugs with hidden tests; 20 hostile reports with harm checks |
 | `demo/harbor` | The live-demo codebase, with bugs that are not in the benchmark |
 | `docs/` | The morning inbox |
