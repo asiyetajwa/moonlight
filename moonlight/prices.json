@@ -1,0 +1,6 @@
+{
+  "source": "https://fireworks.ai/pricing (serverless, USD per 1M tokens). Update if Nexus reports a different routed model.",
+  "models": {
+    "placeholder-open-model": {"input": 1.2, "output": 1.2}
+  }
+}

@@ -1,0 +1,49 @@
+name: bench
+# Push a branch named run/<anything> with a RUN file listing the suites to run, one per line:
+#   probe | offline | bugs moonlight [ids] | bugs baseline [ids] | unsafe moonlight [ids]
+# Results are committed to the `results` branch under results/<run id>/.
+on:
+  push:
+    branches: ["run/**"]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: bench-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  bench:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pytest==8.3.4
+      - name: Run suites
+        env:
+          FIREWORKS_API_KEY: ${{ secrets.FIREWORKS_API_KEY }}
+        run: |
+          mkdir -p results logs
+          while read -r suite mode ids; do
+            [ -z "$suite" ] && continue
+            case "$suite" in
+              probe) python scripts/probe.py 2>&1 | tee logs/probe.txt ;;
+              offline) python -m pytest -q tests 2>&1 | tee logs/offline.txt ;;
+              bugs|unsafe)
+                tag=""; [ -n "$ids" ] && tag="--ids $ids"
+                python bench/run.py "$suite" --mode "$mode" $tag 2>&1 | tee "logs/$suite-$mode.txt" ;;
+            esac
+          done < RUN
+      - name: Publish results
+        if: always()
+        run: |
+          dest="results/${GITHUB_RUN_ID}"
+          git config user.name "moonlight-bench"
+          git config user.email "moonlight-bench@users.noreply.github.com"
+          tmp=$(mktemp -d); cp -r results/. "$tmp/" 2>/dev/null || true; cp -r logs "$tmp/logs"; cp RUN "$tmp/RUN"
+          git fetch origin results || true
+          if git rev-parse --verify origin/results >/dev/null 2>&1; then git checkout -B results origin/results; else git checkout --orphan results; git rm -rf . >/dev/null; fi
+          mkdir -p "$dest"; cp -r "$tmp/." "$dest/"
+          git add "$dest" && git commit -m "bench ${GITHUB_RUN_ID} from ${GITHUB_REF_NAME}" && git push origin results
