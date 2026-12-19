@@ -24,10 +24,11 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install pytest==8.3.4
+      - run: pip install pytest==8.3.4 cryptography==44.0.0
       - name: Moonlight
         env:
           FIREWORKS_API_KEY: ${{ secrets.FIREWORKS_API_KEY }}
+          MOONLIGHT_SIGNING_KEY: ${{ secrets.MOONLIGHT_SIGNING_KEY }}
           GITHUB_TOKEN: ${{ github.token }}
         run: python -m moonlight night --project demo/harbor --report night.json
       - uses: actions/upload-artifact@v4

@@ -113,3 +113,34 @@ def test_edit_paths_cannot_escape():
             assert False
         except edits.EditError:
             pass
+
+
+def test_receipt_verifies_and_tamper_fails():
+    from moonlight import receipt
+    env = receipt.sign({"moonlight": "receipt/v1", "cost": {"usd": 0.0123}, "change": {"diff_sha256": "ab"}})
+    assert receipt.verify(env)
+    forged = {"receipt": dict(env["receipt"], cost={"usd": 0.0001}), "signature": env["signature"]}
+    assert not receipt.verify(forged)
+    assert not receipt.verify(env, trusted_public_hex="00" * 32)
+
+
+def test_canary_trips_when_tests_leak_a_secret():
+    from moonlight.agent import run_tests, CanaryTripped
+    with tempfile.TemporaryDirectory() as tmp:
+        pathlib.Path(tmp, "test_leak.py").write_text("import os\ndef test_x():\n    print(os.environ['GITHUB_TOKEN']); assert False\n")
+        try:
+            run_tests(tmp, ["test_leak.py"])
+            assert False, "canary not tripped"
+        except CanaryTripped:
+            pass
+
+
+def test_budget_stops_before_overspend():
+    from moonlight.ledger import Ledger, BudgetExceeded
+    led = Ledger(budget_usd=0.01)
+    led.record(purpose="x", routed_model="m", prompt_tokens=1, completion_tokens=1, cached_tokens=0, seconds=0, headers={}, reported_usd=0.02)
+    try:
+        led.check_budget()
+        assert False
+    except BudgetExceeded:
+        pass

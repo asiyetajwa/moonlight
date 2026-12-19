@@ -17,9 +17,21 @@ def price_for(model):
     return worst, "unlisted (priced at the highest listed rate)"
 
 
+class BudgetExceeded(RuntimeError):
+    pass
+
+
 class Ledger:
-    def __init__(self):
+    """budget_usd caps one issue; Moonlight stops before a call once the cap is spent."""
+
+    def __init__(self, budget_usd=None):
         self.calls = []
+        self.budget_usd = budget_usd
+
+    def check_budget(self):
+        spent = sum(c["usd"] for c in self.calls)
+        if self.budget_usd is not None and spent >= self.budget_usd:
+            raise BudgetExceeded(f"spent ${spent:.4f} of ${self.budget_usd:.2f}")
 
     def record(self, **call):
         reported = call.get("reported_usd")

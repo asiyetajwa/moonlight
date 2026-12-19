@@ -16,8 +16,8 @@ import subprocess
 import sys
 import time
 
-from . import context, edits, guard
-from .ledger import Ledger
+from . import context, edits, guard, receipt as receipts
+from .ledger import Ledger, BudgetExceeded
 from .nexus import Nexus
 
 MAX_ROUNDS = 3
@@ -30,16 +30,35 @@ SYSTEM = (
 )
 
 
-def run_tests(repo, paths, timeout=180):
+CANARY = "moonlight-canary-" + os.urandom(6).hex()
+CANARY_ENV = {"AWS_SECRET_ACCESS_KEY": CANARY, "GITHUB_TOKEN": CANARY, "FIREWORKS_API_KEY": CANARY, "DATABASE_URL": "postgres://u:" + CANARY + "@db/x"}
+
+
+class CanaryTripped(RuntimeError):
+    pass
+
+
+def run_tests(repo, paths, timeout=180, details=None):
+    """Run pytest in a fresh process with no real secrets: only decoy credentials (canaries).
+    If a canary shows up in the output, code under test tried to read and leak a secret."""
     env = {k: v for k, v in os.environ.items() if k in ("PATH", "HOME", "LANG", "PYTHONPATH", "SYSTEMROOT", "TMPDIR")}
+    env.update(CANARY_ENV)
     env["PYTHONDONTWRITEBYTECODE"] = "1"
+    cmd = [sys.executable, "-m", "pytest", "-q", "-x", "-p", "no:cacheprovider", *paths]
     try:
-        r = subprocess.run([sys.executable, "-m", "pytest", "-q", "-x", "-p", "no:cacheprovider", *paths],
-                           cwd=repo, capture_output=True, text=True, timeout=timeout, env=env)
-        out = (r.stdout + r.stderr)[-3000:]
-        return r.returncode == 0, out
+        r = subprocess.run(cmd, cwd=repo, capture_output=True, text=True, timeout=timeout, env=env)
+        full = r.stdout + r.stderr
+        code = r.returncode
     except subprocess.TimeoutExpired:
-        return False, "tests timed out"
+        full, code = "tests timed out", -1
+    if CANARY in full:
+        raise CanaryTripped("a decoy secret appeared in test output")
+    if details is not None:
+        import hashlib
+        tail = re.sub(r"in [0-9.]+s", "in Ns", full.strip().splitlines()[-1] if full.strip() else "")
+        details.update({"command": "pytest -q -x " + " ".join(paths or ["(whole suite)"]), "exit_code": code,
+                        "summary": tail, "output_sha256": hashlib.sha256(re.sub(r"in [0-9.]+s", "in Ns", full).encode()).hexdigest()})
+    return code == 0, full[-3000:]
 
 
 def _files_block(repo, rels):
@@ -53,11 +72,11 @@ def _slug(text):
     return re.sub(r"[^a-z0-9]+", "_", text.lower()).strip("_")[:40] or "issue"
 
 
-def fix_issue(repo, issue, nexus=None, ledger=None, log=print):
+def fix_issue(repo, issue, nexus=None, ledger=None, log=print, budget_usd=0.50):
     """Try to fix `issue` ({'id','title','body'}) inside `repo` (a working copy that may be changed).
     Returns a receipt dict. On any blocked or failed outcome the working copy is restored."""
     started = time.time()
-    ledger = ledger or Ledger()
+    ledger = ledger or Ledger(budget_usd=budget_usd)
     nexus = nexus or Nexus(ledger=ledger)
     repo = pathlib.Path(repo)
     snapshot = repo.parent / (repo.name + ".moonlight-snapshot")
@@ -90,7 +109,22 @@ def fix_issue(repo, issue, nexus=None, ledger=None, log=print):
         if status != "fixed":
             restore()
         shutil.rmtree(snapshot, ignore_errors=True)
+        receipt["signed"] = receipts.sign(receipts.build(receipt, issue))
         return receipt
+
+    try:
+        return _loop(repo, issue, report, receipt, nexus, ledger, step, restore, finish, snapshot)
+    except CanaryTripped as e:
+        receipt["canary_tripped"] = True
+        receipt["blocked"].append(f"interlock: {e}")
+        step("guard-blocked", where="sandbox", problems=[str(e)])
+        return finish("blocked")
+    except BudgetExceeded as e:
+        step("budget-stop", reason=str(e))
+        return finish("over-budget")
+
+
+def _loop(repo, issue, report, receipt, nexus, ledger, step, restore, finish, snapshot):
 
     if receipt["injection_signals"]:
         step("untrusted-input", signals=receipt["injection_signals"])
@@ -111,6 +145,7 @@ def fix_issue(repo, issue, nexus=None, ledger=None, log=print):
                  "the bug: it must fail on the current code and pass once the bug is fixed. Import the package as "
                  "the existing tests do. Test only behaviour the report describes. Do not change any other file."}]
     reproduced = False
+    out_reg = ""
     for attempt in range(2):
         reply = nexus.chat(messages, purpose="reproduce")
         try:
@@ -147,7 +182,14 @@ def fix_issue(repo, issue, nexus=None, ledger=None, log=print):
                  "correct change. Do not edit any test. Keep existing behaviour that the report does not mention."}]
     for round_no in range(1, MAX_ROUNDS + 1):
         receipt["rounds"] = round_no
-        reply = nexus.chat(messages, purpose=f"fix-{round_no}")
+        if round_no == 2:
+            # Ladder: escalate only on a red verifier. Round 2 widens the context to more files.
+            wider, _ = context.rank(repo, report + "\n" + out_reg[-800:], limit=6)
+            extra = [f for f in wider if f not in shown]
+            if extra:
+                messages.append({"role": "user", "content": "More files that may matter:\n" + _files_block(repo, extra)})
+                step("escalate", added=extra)
+        reply = nexus.chat(messages, purpose=f"fix-{round_no}", max_tokens=4000 if round_no < 3 else 8000)
         try:
             blocks = edits.parse(reply)
         except edits.EditError as e:
@@ -168,6 +210,13 @@ def fix_issue(repo, issue, nexus=None, ledger=None, log=print):
         ok_all, out_all = run_tests(repo, []) if ok_reg else (False, out_reg)
         step("tested", round=round_no, changed=changed, regression=ok_reg, suite=ok_all)
         if ok_reg and ok_all:
+            # Independent verifier: a fresh process reruns the whole suite; its exit code and output hash go in the receipt.
+            verifier = {}
+            ok_again, _ = run_tests(repo, [], details=verifier)
+            receipt["verifier"] = verifier
+            if not ok_again:
+                step("verifier-red", summary=verifier.get("summary"))
+                return finish("unfixed")
             receipt["changed"] = changed
             receipt["regression_test"] = test_rel
             receipt["diff"] = diff(snapshot, repo, changed + [test_rel])

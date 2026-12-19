@@ -23,6 +23,8 @@ class Nexus:
         self.timeout = timeout
 
     def chat(self, messages, purpose, max_tokens=4000, temperature=0.2):
+        if self.ledger is not None:
+            self.ledger.check_budget()
         body = json.dumps({
             "model": MODEL,
             "messages": messages,
