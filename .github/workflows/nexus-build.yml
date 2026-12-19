@@ -40,7 +40,11 @@ jobs:
       - name: Build task
         run: |
           TASK=$(cat BUILD_TASK)
-          claude -p "$TASK" --model auto --permission-mode acceptEdits --allowedTools "Read,Edit,Write,Glob,Grep,Bash(python -m pytest*)" --output-format json > agent-run.json || true
+          # Headless Claude Code needs a credential in its environment; use the key Nexus stored.
+          export ANTHROPIC_AUTH_TOKEN="$(nexus key export)"
+          echo "::add-mask::$ANTHROPIC_AUTH_TOKEN"
+          grep -o '"ANTHROPIC_BASE_URL"[^,]*' ~/.claude/settings.json || true
+          claude -p "$TASK" --permission-mode acceptEdits --allowedTools "Read,Edit,Write,Glob,Grep,Bash(python -m pytest*)" --output-format json > agent-run.json || true
           python - <<'PY'
           import json
           d = json.load(open("agent-run.json"))
