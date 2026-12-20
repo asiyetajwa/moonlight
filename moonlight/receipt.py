@@ -58,6 +58,10 @@ def verify(envelope, trusted_public_hex=None):
 
 
 def trusted_key():
+    """The repository's published key, or MOONLIGHT_TRUSTED_KEY when set (tests, other repositories)."""
+    override = os.environ.get("MOONLIGHT_TRUSTED_KEY", "").strip()
+    if override:
+        return override
     return PUBKEY_PATH.read_text().strip() if PUBKEY_PATH.exists() else None
 
 
