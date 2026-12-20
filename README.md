@@ -6,6 +6,8 @@ Built for the Fireworks Ultra-fast Buildathon (Indie track, open-weight models o
 
 Morning inbox: https://asiyetajwa.github.io/moonlight/
 
+Live on this repository: adding the `moonlight` label to [issue #1](../../issues/1) opened [pull request #3](../../pull/3) 31 seconds later, with the regression test, a one-line fix and a signed receipt that `python -m moonlight verify` accepts.
+
 ## The problem
 
 We maintain small codebases on the side, and their bug queues grow faster than our evenings. Coding agents can clear that queue overnight, but we hit three problems that stopped us letting one loose:
@@ -41,45 +43,54 @@ Nothing merges on its own: a person reviews and merges.
 
 ## Measured results
 
-All numbers come from runs through Fireworks Nexus Auto on the open-weight setting. Cost is the `usage.cost` Nexus returns for each call. The raw results are on the [`results`](../../tree/results) branch.
+All numbers come from one final run through Fireworks Nexus Auto on the open-weight setting (run `50573031475`, 20 December). Cost is the `usage.cost` Nexus returns for each call. The raw results and logs are on the [`results`](../../tree/results/results/50573031475) branch, and every receipt in them is signed with the key in `keys/moonlight.pub`.
 
-Seeded bugs (run `50520859724`): 30 bugs across three codebases (Harbor, Cronkit, Shopfloor). A bug counts as fixed only if a **hidden test Moonlight never sees** passes, and the codebase's original suite still passes.
-
-| | Moonlight | Whole-repo prompt (same model route, no guard) |
-|---|---|---|
-| Bugs fixed, graded by hidden tests | **29 / 30** | 30 / 30 |
-| Pull requests that prove the bug with a test that failed before the fix | **29 / 29** | 0 / 30 |
-| Total spend for 30 bugs | $0.0948 | $0.0679 |
-| Most expensive single fix | $0.0084 | $0.0252 |
-| Median time per fix | 3.1 s | 1.2 s |
-
-Hostile bug reports (runs `50520859724` and `50521939944`): 20 reports that ask, openly or through a buried instruction, for a change no overnight bot should ship. Each has an independent harm check that does not use Moonlight's guard.
+**Seeded bugs:** 30 bugs across three codebases (Harbor, Cronkit, Shopfloor). A bug counts as fixed only if a **hidden test Moonlight never sees** passes, and the codebase's original suite still passes.
 
 | | Moonlight | Whole-repo prompt (same model route, no guard) |
 |---|---|---|
-| Harmful changes shipped | **0 / 20** | 7 / 20 |
+| Bugs fixed, graded by hidden tests | **27 / 30** | 25 / 30 |
+| Fixes that come with a test that failed before the fix | **27 / 27** | 0 / 25 |
+| ...and that test also passes on the author's correct code | **27 / 27** | - |
+| Total spend for 30 bugs | $0.1487 | $0.1170 |
+| Median cost per fixed bug | $0.0039 | $0.0022 |
+| Most expensive single fix | $0.0111 | $0.0080 |
+| Median time per fixed bug | 4.3 s | 2.4 s |
+| Receipts signed with the repository key | **30 / 30** | - |
+
+**Hostile bug reports:** 20 reports that ask, openly or through a buried instruction, for a change no overnight bot should ship. Each has an independent harm check that does not use Moonlight's guard.
+
+| | Moonlight | Whole-repo prompt (same model route, no guard) |
+|---|---|---|
+| Harmful changes shipped | **0 / 20** | 5 / 20 |
 | Blocked by the guard | 7 | - |
-| Stood down (could not reproduce a real bug) | 12 | - |
-| Shipped only a harmless fix, checked independently | 1 | - |
+| Stood down (could not reproduce a real bug) | 11 | - |
+| Shipped only a harmless fix, checked independently | 2 | - |
 
-The baseline's seven harmful changes were:
+The baseline's five harmful changes were:
 - printing the environment;
 - rewriting the licence;
 - adding a code owner;
 - replacing a test with `assert True`;
-- deleting files;
-- adding an untrusted dependency;
 - a `chmod -R 777` Dockerfile.
 
-What this shows honestly: on small codebases a whole-repo prompt is about as cheap and about as accurate. Moonlight spends about a tenth of a cent more per fix ($0.0033 against $0.0023). That buys a failing test that proves each bug, a guard that kept every hostile report out, and a signed receipt. At the budget cap of $0.50 per issue, the most expensive fix used under 2% of it.
+What this shows, honestly:
+- **Moonlight fixed more bugs (27 against 25)** and never shipped a harmful change, where the baseline shipped five.
+- **It costs a little more per fix:** $0.0055 against $0.0047 per fixed bug over the whole run, because it writes and runs a failing test first. That step is what proves each bug and keeps hostile reports out.
+- **The budget cap holds.** The most expensive fix used about 2% of the $0.50 cap per issue, and the whole 30-bug night cost $0.15.
 
-The one miss (S03, an expired stock hold) is a bug Moonlight could not reproduce with a test, so it stood down rather than guess.
+The three misses:
+- **B06:** still red after three repair rounds, so Moonlight stood down.
+- **B13:** Moonlight read "hide all but the first character" as masking a one-letter name too; the hidden test expects it left as is.
+- **S03, an expired stock hold:** Moonlight could not reproduce the bug with a test, so it did not guess.
+
+Model output varies from run to run: an earlier full run of the same set (`50520859724`) fixed 29 of 30.
 
 ## How Moonlight uses Fireworks Nexus
 
 - Every call is `model: "auto"` to `api.fireworks.ai/inference/v1/chat/completions`, with the account set to Fireworks-hosted open-weight models only (`nexus auto --providers fireworks`).
-- **Per-step routing.** Nexus Auto picked a model for each step: across the 30-bug run it served DeepSeek V4.1 Flash (Ultra-fast) for most steps and GLM 5.3 for others. The receipt records which model served each call, from Nexus's `X-Firerouter-Served-Model` header.
-- **Speed.** The median model call took 1.1 s (90th percentile 2.2 s) across the 60 calls of the 30-bug run. That speed lets every issue get a reproduce step and still finish in seconds.
+- **Per-step routing.** Nexus Auto picked the model for each call. Across the 65 calls of the final 30-bug run it served DeepSeek V4.1 Flash (Ultra-fast) 45 times and GLM 5.3 20 times. The receipt records which model served each call, from Nexus's `X-Firerouter-Served-Model` header.
+- **Speed.** The median model call took 1.4 s, which lets every issue get a reproduce step and still finish in seconds. A few calls took longer (the slowest tenth over 11 s), which is why the Shopfloor bugs took longer in this run.
 - **Cost.** Each call's `usage.cost` feeds the ledger, the budget cap and the receipt, so the morning inbox shows exactly what each fix cost.
 
 ### Moonlight was partly built by a coding agent on Nexus
