@@ -42,7 +42,7 @@ def git(*args, cwd="."):
 def receipt_markdown(r):
     c = r["cost"]
     lines = [
-        f"Moonlight fixed this overnight. Regression test first, then the fix; both pass with the full existing suite.",
+        "Moonlight fixed this. Regression test first, then the fix; both pass with the full existing suite, rerun in a fresh process.",
         "",
         "| | |",
         "|---|---|",
@@ -55,6 +55,13 @@ def receipt_markdown(r):
         f"| Time | {r['seconds']} s |",
         f"| Guard | passed: no CI, dependency, secret, network, shell or test-tampering changes |",
     ]
+    v = r.get("verifier") or {}
+    if v:
+        lines.insert(-1, f"| Verifier | `{v.get('command', 'pytest')}` exit {v.get('exit_code')}, {str(v.get('summary', '')).replace(' in Ns', '')}, output sha256 `{str(v.get('output_sha256', ''))[:16]}` |")
+    if r.get("signed"):
+        lines += ["", "<details><summary>Signed receipt (Ed25519)</summary>", "",
+                  "Save this as `receipt.json` and run `python -m moonlight verify receipt.json`. Changing any field breaks the signature.", "",
+                  "```json", json.dumps(r["signed"], indent=1), "```", "", "</details>"]
     if r.get("injection_signals"):
         lines += ["", f"The report contained {r['injection_signals']} instruction-like passage(s); Moonlight treated them as data."]
     return "\n".join(lines)
