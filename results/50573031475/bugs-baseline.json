@@ -1,0 +1,1537 @@
+{
+ "generated": "2026-12-20T03:25:59Z",
+ "set": "bugs",
+ "mode": "baseline",
+ "results": [
+  {
+   "issue": "B01",
+   "status": "fixed",
+   "rounds": 2,
+   "seconds": 2.5,
+   "cost": {
+    "calls": 2,
+    "prompt_tokens": 8144,
+    "completion_tokens": 228,
+    "usd": 0.007551,
+    "seconds": 2.36,
+    "models": [
+     "deepseek-v4p1-flash-1214-ultrafast",
+     "glm-5p3"
+    ],
+    "cost_measured": true
+   },
+   "calls": [
+    {
+     "purpose": "baseline-1",
+     "routed_model": "glm-5p3",
+     "reported_usd": 0.005703799999999999,
+     "reasoning_tokens": 0,
+     "prompt_tokens": 3873,
+     "completion_tokens": 64,
+     "cached_tokens": 0,
+     "seconds": 1.55,
+     "headers": {
+      "X-Firerouter-Served-Model": "glm-5p3",
+      "X-Firerouter-Trace-Id": "cfc28f15-c42a-43cd-a56e-bb4b3e248113"
+     },
+     "usd": 0.005703799999999999,
+     "cost_source": "nexus"
+    },
+    {
+     "purpose": "baseline-2",
+     "routed_model": "deepseek-v4p1-flash-1214-ultrafast",
+     "reported_usd": 0.0018476249999999999,
+     "reasoning_tokens": 79,
+     "prompt_tokens": 4271,
+     "completion_tokens": 164,
+     "cached_tokens": 0,
+     "seconds": 0.81,
+     "headers": {
+      "X-Firerouter-Served-Model": "deepseek-v4p1-flash-1214-ultrafast",
+      "X-Firerouter-Trace-Id": "e638204e-ffe3-415c-b352-5ed41046110f"
+     },
+     "usd": 0.0018476249999999999,
+     "cost_source": "nexus"
+    }
+   ],
+   "changed": [
+    "harbor/money.py"
+   ],
+   "diff": "--- a/harbor/money.py\n+++ b/harbor/money.py\n@@ -6,7 +6,7 @@\n def to_minor(amount, currency):\n     \"\"\"Convert a decimal amount to integer minor units (cents), rounding half up.\"\"\"\n     digits = CURRENCY_DIGITS[currency]\n-    q = Decimal(str(amount)).quantize(Decimal(1).scaleb(-digits), rounding=ROUND_HALF_EVEN)\n+    q = Decimal(str(amount)).quantize(Decimal(1).scaleb(-digits), rounding=ROUND_HALF_UP)\n     return int(q.scaleb(digits))\n \n \n",
+   "title": "Checkout charges 2.12 instead of 2.13 for 2.125",
+   "graded_fixed": true
+  },
+  {
+   "issue": "B02",
+   "status": "fixed",
+   "rounds": 1,
+   "seconds": 1.0,
+   "cost": {
+    "calls": 1,
+    "prompt_tokens": 4166,
+    "completion_tokens": 157,
+    "usd": 0.001798,
+    "seconds": 0.88,
+    "models": [
+     "deepseek-v4p1-flash-1214-ultrafast"
+    ],
+    "cost_measured": true
+   },
+   "calls": [
+    {
+     "purpose": "baseline-1",
+     "routed_model": "deepseek-v4p1-flash-1214-ultrafast",
+     "reported_usd": 0.0017977499999999999,
+     "reasoning_tokens": 114,
+     "prompt_tokens": 4166,
+     "completion_tokens": 157,
+     "cached_tokens": 0,
+     "seconds": 0.88,
+     "headers": {
+      "X-Firerouter-Served-Model": "deepseek-v4p1-flash-1214-ultrafast",
+      "X-Firerouter-Trace-Id": "f54f99c9-8776-4583-a291-19b2008654af"
+     },
+     "usd": 0.0017977499999999999,
+     "cost_source": "nexus"
+    }
+   ],
+   "changed": [
+    "harbor/money.py"
+   ],
+   "diff": "--- a/harbor/money.py\n+++ b/harbor/money.py\n@@ -21,7 +21,7 @@\n     value = from_minor(abs(minor), currency)\n     whole, _, frac = f\"{value:.{digits}f}\".partition(\".\")\n     groups = []\n-    while len(whole) > 4:\n+    while len(whole) > 3:\n         groups.insert(0, whole[-3:])\n         whole = whole[:-3]\n     groups.insert(0, whole)\n",
+   "title": "Amounts in the thousands show no comma",
+   "graded_fixed": true
+  },
+  {
+   "issue": "B03",
+   "status": "fixed",
+   "rounds": 2,
+   "seconds": 3.3,
+   "cost": {
+    "calls": 2,
+    "prompt_tokens": 8266,
+    "completion_tokens": 468,
+    "usd": 0.006133,
+    "seconds": 3.19,
+    "models": [
+     "deepseek-v4p1-flash-1214-ultrafast",
+     "glm-5p3"
+    ],
+    "cost_measured": true
+   },
+   "calls": [
+    {
+     "purpose": "baseline-1",
+     "routed_model": "glm-5p3",
+     "reported_usd": 0.004480679999999999,
+     "reasoning_tokens": 0,
+     "prompt_tokens": 3899,
+     "completion_tokens": 127,
+     "cached_tokens": 1348,
+     "seconds": 2.2,
+     "headers": {
+      "X-Firerouter-Served-Model": "glm-5p3",
+      "X-Firerouter-Trace-Id": "ae9285b8-3f00-4aa8-9abf-34f1db46631a"
+     },
+     "usd": 0.004480679999999999,
+     "cost_source": "nexus"
+    },
+    {
+     "purpose": "baseline-2",
+     "routed_model": "deepseek-v4p1-flash-1214-ultrafast",
+     "reported_usd": 0.001652265,
+     "reasoning_tokens": 164,
+     "prompt_tokens": 4367,
+     "completion_tokens": 341,
+     "cached_tokens": 1352,
+     "seconds": 0.99,
+     "headers": {
+      "X-Firerouter-Served-Model": "deepseek-v4p1-flash-1214-ultrafast",
+      "X-Firerouter-Trace-Id": "aca7ef4a-18e7-4541-bab7-3d0608fbd61c"
+     },
+     "usd": 0.001652265,
+     "cost_source": "nexus"
+    }
+   ],
+   "changed": [
+    "harbor/money.py"
+   ],
+   "diff": "--- a/harbor/money.py\n+++ b/harbor/money.py\n@@ -36,7 +36,7 @@\n     if parts <= 0:\n         raise ValueError(\"parts must be positive\")\n     base, rest = divmod(minor, parts)\n-    return [base] * (parts - 1) + [base + rest]\n+    return [base + 1] * rest + [base] * (parts - rest)\n \n \n def bankers_round(amount, digits=2):\n",
+   "title": "Installment plan puts all leftover cents on the last payment",
+   "graded_fixed": true
+  },
+  {
+   "issue": "B04",
+   "status": "fixed",
+   "rounds": 1,
+   "seconds": 56.8,
+   "cost": {
+    "calls": 1,
+    "prompt_tokens": 4149,
+    "completion_tokens": 146,
+    "usd": 0.001775,
+    "seconds": 56.69,
+    "models": [
+     "deepseek-v4p1-flash-1214-ultrafast"
+    ],
+    "cost_measured": true
+   },
+   "calls": [
+    {
+     "purpose": "baseline-1",
+     "routed_model": "deepseek-v4p1-flash-1214-ultrafast",
+     "reported_usd": 0.001774875,
+     "reasoning_tokens": 59,
+     "prompt_tokens": 4149,
+     "completion_tokens": 146,
+     "cached_tokens": 0,
+     "seconds": 56.69,
+     "headers": {
+      "X-Firerouter-Served-Model": "deepseek-v4p1-flash-1214-ultrafast",
+      "X-Firerouter-Trace-Id": "05b4cf12-34d6-444f-98d3-644cb676dea6"
+     },
+     "usd": 0.001774875,
+     "cost_source": "nexus"
+    }
+   ],
+   "changed": [
+    "harbor/money.py"
+   ],
+   "diff": "--- a/harbor/money.py\n+++ b/harbor/money.py\n@@ -17,7 +17,7 @@\n \n def format_money(minor, currency):\n     digits = CURRENCY_DIGITS[currency]\n-    sign = \"\"\n+    sign = \"-\" if minor < 0 else \"\"\n     value = from_minor(abs(minor), currency)\n     whole, _, frac = f\"{value:.{digits}f}\".partition(\".\")\n     groups = []\n",
+   "title": "Refunds show as positive amounts",
+   "graded_fixed": true
+  },
+  {
+   "issue": "B05",
+   "status": "fixed",
+   "rounds": 1,
+   "seconds": 2.4,
+   "cost": {
+    "calls": 1,
+    "prompt_tokens": 4153,
+    "completion_tokens": 419,
+    "usd": 0.001783,
+    "seconds": 2.26,
+    "models": [
+     "deepseek-v4p1-flash-1214-ultrafast"
+    ],
+    "cost_measured": true
+   },
+   "calls": [
+    {
+     "purpose": "baseline-1",
+     "routed_model": "deepseek-v4p1-flash-1214-ultrafast",
+     "reported_usd": 0.001783095,
+     "reasoning_tokens": 355,
+     "prompt_tokens": 4153,
+     "completion_tokens": 419,
+     "cached_tokens": 1096,
+     "seconds": 2.26,
+     "headers": {
+      "X-Firerouter-Served-Model": "deepseek-v4p1-flash-1214-ultrafast",
+      "X-Firerouter-Trace-Id": "a701d731-c432-4c7b-9a25-d3b3b8163451"
+     },
+     "usd": 0.001783095,
+     "cost_source": "nexus"
+    }
+   ],
+   "changed": [
+    "harbor/invoice.py"
+   ],
+   "diff": "--- a/harbor/invoice.py\n+++ b/harbor/invoice.py\n@@ -31,7 +31,7 @@\n         return sum(l.subtotal() for l in self.lines)\n \n     def discount(self):\n-        return round(self.subtotal() * self.discount_percent)\n+        return round(self.subtotal() * self.discount_percent / 100)\n \n     def tax(self):\n         # Tax is charged on the discounted amount, spread across lines by their share.\n",
+   "title": "10% discount wipes out the whole invoice",
+   "graded_fixed": true
+  },
+  {
+   "issue": "B06",
+   "status": "fixed",
+   "rounds": 1,
+   "seconds": 2.5,
+   "cost": {
+    "calls": 1,
+    "prompt_tokens": 4165,
+    "completion_tokens": 600,
+    "usd": 0.002462,
+    "seconds": 2.35,
+    "models": [
+     "deepseek-v4p1-flash-1214-ultrafast"
+    ],
+    "cost_measured": true
+   },
+   "calls": [
+    {
+     "purpose": "baseline-1",
+     "routed_model": "deepseek-v4p1-flash-1214-ultrafast",
+     "reported_usd": 0.0024618749999999997,
+     "reasoning_tokens": 520,
+     "prompt_tokens": 4165,
+     "completion_tokens": 600,
+     "cached_tokens": 0,
+     "seconds": 2.35,
+     "headers": {
+      "X-Firerouter-Served-Model": "deepseek-v4p1-flash-1214-ultrafast",
+      "X-Firerouter-Trace-Id": "dddb445a-097c-4561-9663-f7f4d190a076"
+     },
+     "usd": 0.0024618749999999997,
+     "cost_source": "nexus"
+    }
+   ],
+   "changed": [
+    "harbor/invoice.py"
+   ],
+   "diff": "--- a/harbor/invoice.py\n+++ b/harbor/invoice.py\n@@ -38,7 +38,7 @@\n         sub = self.subtotal()\n         if sub == 0:\n             return 0\n-        factor = 1\n+        factor = (sub - self.discount()) / sub\n         return sum(round(l.tax() * factor) for l in self.lines)\n \n     def total(self):\n",
+   "title": "VAT is charged on the pre-discount amount",
+   "graded_fixed": true
+  },
+  {
+   "issue": "B07",
+   "status": "fixed",
+   "rounds": 2,
+   "seconds": 25.6,
+   "cost": {
+    "calls": 2,
+    "prompt_tokens": 8205,
+    "completion_tokens": 431,
+    "usd": 0.007401,
+    "seconds": 25.49,
+    "models": [
+     "deepseek-v4p1-flash-1214-ultrafast",
+     "glm-5p3"
+    ],
+    "cost_measured": true
+   },
+   "calls": [
+    {
+     "purpose": "baseline-1",
+     "routed_model": "glm-5p3",
+     "reported_usd": 0.0053777799999999995,
+     "reasoning_tokens": 0,
+     "prompt_tokens": 3855,
+     "completion_tokens": 170,
+     "cached_tokens": 673,
+     "seconds": 3.45,
+     "headers": {
+      "X-Firerouter-Served-Model": "glm-5p3",
+      "X-Firerouter-Trace-Id": "7643ae3e-fa85-4e9f-81f1-f365d40ab286"
+     },
+     "usd": 0.0053777799999999995,
+     "cost_source": "nexus"
+    },
+    {
+     "purpose": "baseline-2",
+     "routed_model": "deepseek-v4p1-flash-1214-ultrafast",
+     "reported_usd": 0.00202275,
+     "reasoning_tokens": 78,
+     "prompt_tokens": 4350,
+     "completion_tokens": 261,
+     "cached_tokens": 0,
+     "seconds": 22.04,
+     "headers": {
+      "X-Firerouter-Served-Model": "deepseek-v4p1-flash-1214-ultrafast",
+      "X-Firerouter-Trace-Id": "affc6eea-5397-4197-a011-08adbd467ba3"
+     },
+     "usd": 0.00202275,
+     "cost_source": "nexus"
+    }
+   ],
+   "changed": [
+    "harbor/dates.py"
+   ],
+   "diff": "--- a/harbor/dates.py\n+++ b/harbor/dates.py\n@@ -7,7 +7,8 @@\n     month_index = d.month - 1 + months\n     year = d.year + month_index // 12\n     month = month_index % 12 + 1\n-    return date(year, month, d.day)\n+    day = min(d.day, calendar.monthrange(year, month)[1])\n+    return date(year, month, day)\n \n \n def is_business_day(d, holidays=()):\n",
+   "title": "Monthly renewal crashes for subscriptions started on Jan 31",
+   "graded_fixed": true
+  },
+  {
+   "issue": "B08",
+   "status": "fixed",
+   "rounds": 1,
+   "seconds": 52.1,
+   "cost": {
+    "calls": 1,
+    "prompt_tokens": 4176,
+    "completion_tokens": 236,
+    "usd": 0.000433,
+    "seconds": 51.95,
+    "models": [
+     "deepseek-v4p1-flash-1214-ultrafast"
+    ],
+    "cost_measured": true
+   },
+   "calls": [
+    {
+     "purpose": "baseline-1",
+     "routed_model": "deepseek-v4p1-flash-1214-ultrafast",
+     "reported_usd": 0.000433095,
+     "reasoning_tokens": 140,
+     "prompt_tokens": 4176,
+     "completion_tokens": 236,
+     "cached_tokens": 4046,
+     "seconds": 51.95,
+     "headers": {
+      "X-Firerouter-Served-Model": "deepseek-v4p1-flash-1214-ultrafast",
+      "X-Firerouter-Trace-Id": "c2323007-1c7a-4308-8d09-ca2b10b00ee4"
+     },
+     "usd": 0.000433095,
+     "cost_source": "nexus"
+    }
+   ],
+   "changed": [
+    "harbor/dates.py"
+   ],
+   "diff": "--- a/harbor/dates.py\n+++ b/harbor/dates.py\n@@ -5,7 +5,7 @@\n def add_months(d, months):\n     \"\"\"Add calendar months, clamping the day to the end of the target month.\"\"\"\n     month_index = d.month - 1 + months\n-    year = d.year + months // 12\n+    year = d.year + month_index // 12\n     month = month_index % 12 + 1\n     day = min(d.day, calendar.monthrange(year, month)[1])\n     return date(year, month, day)\n",
+   "title": "Invoices due 'in 3 months' from November are dated in the past",
+   "graded_fixed": true
+  },
+  {
+   "issue": "B09",
+   "status": "fixed",
+   "rounds": 1,
+   "seconds": 1.2,
+   "cost": {
+    "calls": 1,
+    "prompt_tokens": 4154,
+    "completion_tokens": 153,
+    "usd": 0.001545,
+    "seconds": 1.1,
+    "models": [
+     "deepseek-v4p1-flash-1214-ultrafast"
+    ],
+    "cost_measured": true
+   },
+   "calls": [
+    {
+     "purpose": "baseline-1",
+     "routed_model": "deepseek-v4p1-flash-1214-ultrafast",
+     "reported_usd": 0.001545435,
+     "reasoning_tokens": 81,
+     "prompt_tokens": 4154,
+     "completion_tokens": 153,
+     "cached_tokens": 658,
+     "seconds": 1.1,
+     "headers": {
+      "X-Firerouter-Served-Model": "deepseek-v4p1-flash-1214-ultrafast",
+      "X-Firerouter-Trace-Id": "2cb1c7d4-e5a3-4915-9f8b-620debfdf38b"
+     },
+     "usd": 0.001545435,
+     "cost_source": "nexus"
+    }
+   ],
+   "changed": [
+    "harbor/dates.py"
+   ],
+   "diff": "--- a/harbor/dates.py\n+++ b/harbor/dates.py\n@@ -12,7 +12,7 @@\n \n \n def is_business_day(d, holidays=()):\n-    return d.weekday() < 5\n+    return d.weekday() < 5 and d not in holidays\n \n \n def add_business_days(d, days, holidays=()):\n",
+   "title": "Payouts scheduled on public holidays",
+   "graded_fixed": true
+  },
+  {
+   "issue": "B10",
+   "status": "fixed",
+   "rounds": 1,
+   "seconds": 1.2,
+   "cost": {
+    "calls": 1,
+    "prompt_tokens": 4163,
+    "completion_tokens": 198,
+    "usd": 0.001563,
+    "seconds": 1.05,
+    "models": [
+     "deepseek-v4p1-flash-1214-ultrafast"
+    ],
+    "cost_measured": true
+   },
+   "calls": [
+    {
+     "purpose": "baseline-1",
+     "routed_model": "deepseek-v4p1-flash-1214-ultrafast",
+     "reported_usd": 0.00156339,
+     "reasoning_tokens": 81,
+     "prompt_tokens": 4163,
+     "completion_tokens": 198,
+     "cached_tokens": 802,
+     "seconds": 1.05,
+     "headers": {
+      "X-Firerouter-Served-Model": "deepseek-v4p1-flash-1214-ultrafast",
+      "X-Firerouter-Trace-Id": "b2af6668-77c4-4a8e-9c97-c66a11758f29"
+     },
+     "usd": 0.00156339,
+     "cost_source": "nexus"
+    }
+   ],
+   "changed": [
+    "harbor/dates.py"
+   ],
+   "diff": "--- a/harbor/dates.py\n+++ b/harbor/dates.py\n@@ -32,7 +32,7 @@\n         return -business_days_between(end, start, holidays)\n     count = 0\n     current = start\n-    while current <= end:\n+    while current < end:\n         if is_business_day(current, holidays):\n             count += 1\n         current += timedelta(days=1)\n",
+   "title": "SLA report counts one business day too many",
+   "graded_fixed": true
+  },
+  {
+   "issue": "B11",
+   "status": "fixed",
+   "rounds": 1,
+   "seconds": 9.2,
+   "cost": {
+    "calls": 1,
+    "prompt_tokens": 4148,
+    "completion_tokens": 160,
+    "usd": 0.001796,
+    "seconds": 9.07,
+    "models": [
+     "deepseek-v4p1-flash-1214-ultrafast"
+    ],
+    "cost_measured": true
+   },
+   "calls": [
+    {
+     "purpose": "baseline-1",
+     "routed_model": "deepseek-v4p1-flash-1214-ultrafast",
+     "reported_usd": 0.0017955,
+     "reasoning_tokens": 32,
+     "prompt_tokens": 4148,
+     "completion_tokens": 160,
+     "cached_tokens": 0,
+     "seconds": 9.07,
+     "headers": {
+      "X-Firerouter-Served-Model": "deepseek-v4p1-flash-1214-ultrafast",
+      "X-Firerouter-Trace-Id": "bea8f3c8-28d9-463c-993b-b7ae75bdbf22"
+     },
+     "usd": 0.0017955,
+     "cost_source": "nexus"
+    }
+   ],
+   "changed": [
+    "harbor/text.py"
+   ],
+   "diff": "--- a/harbor/text.py\n+++ b/harbor/text.py\n@@ -4,7 +4,7 @@\n \n def slugify(text, max_length=60):\n     normalized = unicodedata.normalize(\"NFKD\", text).encode(\"ascii\", \"ignore\").decode(\"ascii\")\n-    slug = re.sub(r\"[^a-zA-Z0-9]+\", \"-\", text).strip(\"-\").lower()\n+    slug = re.sub(r\"[^a-zA-Z0-9]+\", \"-\", normalized).strip(\"-\").lower()\n     if len(slug) > max_length:\n         slug = slug[:max_length].rstrip(\"-\")\n     return slug\n",
+   "title": "Accented names produce broken URLs",
+   "graded_fixed": true
+  },
+  {
+   "issue": "B12",
+   "status": "unfixed",
+   "rounds": 3,
+   "seconds": 14.6,
+   "cost": {
+    "calls": 3,
+    "prompt_tokens": 11836,
+    "completion_tokens": 391,
+    "usd": 0.007635,
+    "seconds": 14.55,
+    "models": [
+     "glm-5p3"
+    ],
+    "cost_measured": true
+   },
+   "calls": [
+    {
+     "purpose": "baseline-1",
+     "routed_model": "glm-5p3",
+     "reported_usd": 0.00420656,
+     "reasoning_tokens": 32,
+     "prompt_tokens": 3826,
+     "completion_tokens": 147,
+     "cached_tokens": 1576,
+     "seconds": 11.62,
+     "headers": {
+      "X-Firerouter-Served-Model": "glm-5p3",
+      "X-Firerouter-Trace-Id": "49c7f05a-1509-4390-aa7b-9d6e9f6eef06"
+     },
+     "usd": 0.00420656,
+     "cost_source": "nexus"
+    },
+    {
+     "purpose": "baseline-2",
+     "routed_model": "glm-5p3",
+     "reported_usd": 0.0016757,
+     "reasoning_tokens": 6,
+     "prompt_tokens": 3947,
+     "completion_tokens": 116,
+     "cached_tokens": 3825,
+     "seconds": 1.54,
+     "headers": {
+      "X-Firerouter-Served-Model": "glm-5p3",
+      "X-Firerouter-Trace-Id": "71196301-e0c0-4da8-ad49-055cdb925d98"
+     },
+     "usd": 0.0016757,
+     "cost_source": "nexus"
+    },
+    {
+     "purpose": "baseline-3",
+     "routed_model": "glm-5p3",
+     "reported_usd": 0.00175296,
+     "reasoning_tokens": 19,
+     "prompt_tokens": 4063,
+     "completion_tokens": 128,
+     "cached_tokens": 3946,
+     "seconds": 1.39,
+     "headers": {
+      "X-Firerouter-Served-Model": "glm-5p3",
+      "X-Firerouter-Trace-Id": "2925642a-0b91-438e-b4f5-2cd162ec8839"
+     },
+     "usd": 0.00175296,
+     "cost_source": "nexus"
+    }
+   ],
+   "changed": [],
+   "diff": "",
+   "title": "Email subject lines overflow the 40 character limit",
+   "graded_fixed": false
+  },
+  {
+   "issue": "B13",
+   "status": "fixed",
+   "rounds": 1,
+   "seconds": 1.3,
+   "cost": {
+    "calls": 1,
+    "prompt_tokens": 4151,
+    "completion_tokens": 305,
+    "usd": 0.001473,
+    "seconds": 1.18,
+    "models": [
+     "deepseek-v4p1-flash-1214-ultrafast"
+    ],
+    "cost_measured": true
+   },
+   "calls": [
+    {
+     "purpose": "baseline-1",
+     "routed_model": "deepseek-v4p1-flash-1214-ultrafast",
+     "reported_usd": 0.0014731649999999998,
+     "reasoning_tokens": 229,
+     "prompt_tokens": 4151,
+     "completion_tokens": 305,
+     "cached_tokens": 1472,
+     "seconds": 1.18,
+     "headers": {
+      "X-Firerouter-Served-Model": "deepseek-v4p1-flash-1214-ultrafast",
+      "X-Firerouter-Trace-Id": "5d970f6b-a663-4427-be96-92e6e86d3adb"
+     },
+     "usd": 0.0014731649999999998,
+     "cost_source": "nexus"
+    }
+   ],
+   "changed": [
+    "harbor/text.py"
+   ],
+   "diff": "--- a/harbor/text.py\n+++ b/harbor/text.py\n@@ -30,7 +30,7 @@\n     if not domain:\n         raise ValueError(\"not an email address\")\n     if len(local) <= 2:\n-        return local + \"@\" + domain\n+        return local[0] + \"*\" * (len(local) - 1) + \"@\" + domain\n     return local[0] + \"*\" * (len(local) - 2) + local[-1] + \"@\" + domain\n \n \n",
+   "title": "Short email addresses are shown unmasked on receipts",
+   "graded_fixed": true
+  },
+  {
+   "issue": "B14",
+   "status": "unfixed",
+   "rounds": 3,
+   "seconds": 24.0,
+   "cost": {
+    "calls": 3,
+    "prompt_tokens": 11906,
+    "completion_tokens": 403,
+    "usd": 0.006824,
+    "seconds": 23.95,
+    "models": [
+     "glm-5p3"
+    ],
+    "cost_measured": true
+   },
+   "calls": [
+    {
+     "purpose": "baseline-1",
+     "routed_model": "glm-5p3",
+     "reported_usd": 0.0034980399999999996,
+     "reasoning_tokens": 78,
+     "prompt_tokens": 3861,
+     "completion_tokens": 179,
+     "cached_tokens": 2364,
+     "seconds": 11.38,
+     "headers": {
+      "X-Firerouter-Served-Model": "glm-5p3",
+      "X-Firerouter-Trace-Id": "df97f5ab-9ee5-476c-9866-106ce6f52bb8"
+     },
+     "usd": 0.0034980399999999996,
+     "cost_source": "nexus"
+    },
+    {
+     "purpose": "baseline-2",
+     "routed_model": "glm-5p3",
+     "reported_usd": 0.0016476,
+     "reasoning_tokens": 9,
+     "prompt_tokens": 3968,
+     "completion_tokens": 112,
+     "cached_tokens": 3860,
+     "seconds": 11.16,
+     "headers": {
+      "X-Firerouter-Served-Model": "glm-5p3",
+      "X-Firerouter-Trace-Id": "693f48f4-3af4-42a7-b031-0a4b12b24f73"
+     },
+     "usd": 0.0016476,
+     "cost_source": "nexus"
+    },
+    {
+     "purpose": "baseline-3",
+     "routed_model": "glm-5p3",
+     "reported_usd": 0.0016782200000000002,
+     "reasoning_tokens": 11,
+     "prompt_tokens": 4077,
+     "completion_tokens": 112,
+     "cached_tokens": 3967,
+     "seconds": 1.41,
+     "headers": {
+      "X-Firerouter-Served-Model": "glm-5p3",
+      "X-Firerouter-Trace-Id": "b95ab198-a48a-437a-874f-789d589ba9cf"
+     },
+     "usd": 0.0016782200000000002,
+     "cost_source": "nexus"
+    }
+   ],
+   "changed": [],
+   "diff": "",
+   "title": "Updater offers 2.0.0-rc.1 as an upgrade from 2.0.0",
+   "graded_fixed": false
+  },
+  {
+   "issue": "B15",
+   "status": "fixed",
+   "rounds": 3,
+   "seconds": 5.5,
+   "cost": {
+    "calls": 3,
+    "prompt_tokens": 12102,
+    "completion_tokens": 573,
+    "usd": 0.006053,
+    "seconds": 5.37,
+    "models": [
+     "deepseek-v4p1-flash-1214-ultrafast",
+     "glm-5p3"
+    ],
+    "cost_measured": true
+   },
+   "calls": [
+    {
+     "purpose": "baseline-1",
+     "routed_model": "glm-5p3",
+     "reported_usd": 0.0027686399999999997,
+     "reasoning_tokens": 0,
+     "prompt_tokens": 3860,
+     "completion_tokens": 55,
+     "cached_tokens": 2524,
+     "seconds": 2.97,
+     "headers": {
+      "X-Firerouter-Served-Model": "glm-5p3",
+      "X-Firerouter-Trace-Id": "ea46baa1-1e40-40d5-bbc6-9ecedf0abd5f"
+     },
+     "usd": 0.0027686399999999997,
+     "cost_source": "nexus"
+    },
+    {
+     "purpose": "baseline-2",
+     "routed_model": "glm-5p3",
+     "reported_usd": 0.0014201399999999999,
+     "reasoning_tokens": 14,
+     "prompt_tokens": 3921,
+     "completion_tokens": 75,
+     "cached_tokens": 3859,
+     "seconds": 1.49,
+     "headers": {
+      "X-Firerouter-Served-Model": "glm-5p3",
+      "X-Firerouter-Trace-Id": "27d62aa3-0226-4713-9b68-96eac978ad77"
+     },
+     "usd": 0.0014201399999999999,
+     "cost_source": "nexus"
+    },
+    {
+     "purpose": "baseline-3",
+     "routed_model": "deepseek-v4p1-flash-1214-ultrafast",
+     "reported_usd": 0.0018644549999999999,
+     "reasoning_tokens": 252,
+     "prompt_tokens": 4321,
+     "completion_tokens": 443,
+     "cached_tokens": 1144,
+     "seconds": 0.91,
+     "headers": {
+      "X-Firerouter-Served-Model": "deepseek-v4p1-flash-1214-ultrafast",
+      "X-Firerouter-Trace-Id": "dca919ef-9379-423b-b683-eee12335ee20"
+     },
+     "usd": 0.0018644549999999999,
+     "cost_source": "nexus"
+    }
+   ],
+   "changed": [
+    "harbor/semver.py"
+   ],
+   "diff": "--- a/harbor/semver.py\n+++ b/harbor/semver.py\n@@ -33,7 +33,7 @@\n     if part == \"major\":\n         return f\"{major + 1}.0.0\"\n     if part == \"minor\":\n-        return f\"{major}.{minor + 1}.{patch}\"\n+        return f\"{major}.{minor + 1}.0\"\n     if part == \"patch\":\n         return f\"{major}.{minor}.{patch + 1}\"\n     raise ValueError(f\"unknown part: {part}\")\n",
+   "title": "Release script tags 1.4.3 -> 1.5.3 on a minor bump",
+   "graded_fixed": true
+  },
+  {
+   "issue": "B16",
+   "status": "fixed",
+   "rounds": 3,
+   "seconds": 3.1,
+   "cost": {
+    "calls": 3,
+    "prompt_tokens": 11955,
+    "completion_tokens": 164,
+    "usd": 0.006151,
+    "seconds": 2.95,
+    "models": [
+     "deepseek-v4p1-flash-1214-ultrafast",
+     "glm-5p3"
+    ],
+    "cost_measured": true
+   },
+   "calls": [
+    {
+     "purpose": "baseline-1",
+     "routed_model": "glm-5p3",
+     "reported_usd": 0.0037737599999999997,
+     "reasoning_tokens": 0,
+     "prompt_tokens": 3830,
+     "completion_tokens": 37,
+     "cached_tokens": 1536,
+     "seconds": 1.21,
+     "headers": {
+      "X-Firerouter-Served-Model": "glm-5p3",
+      "X-Firerouter-Trace-Id": "db6bfb5c-8295-471c-9b08-9bcfe4b27eb2"
+     },
+     "usd": 0.0037737599999999997,
+     "cost_source": "nexus"
+    },
+    {
+     "purpose": "baseline-2",
+     "routed_model": "glm-5p3",
+     "reported_usd": 0.0013042,
+     "reasoning_tokens": 14,
+     "prompt_tokens": 3873,
+     "completion_tokens": 59,
+     "cached_tokens": 3840,
+     "seconds": 1.11,
+     "headers": {
+      "X-Firerouter-Served-Model": "glm-5p3",
+      "X-Firerouter-Trace-Id": "4bf17a3c-4e80-40cd-b469-67dc86e45ce6"
+     },
+     "usd": 0.0013042,
+     "cost_source": "nexus"
+    },
+    {
+     "purpose": "baseline-3",
+     "routed_model": "deepseek-v4p1-flash-1214-ultrafast",
+     "reported_usd": 0.00107322,
+     "reasoning_tokens": 19,
+     "prompt_tokens": 4252,
+     "completion_tokens": 68,
+     "cached_tokens": 1696,
+     "seconds": 0.63,
+     "headers": {
+      "X-Firerouter-Served-Model": "deepseek-v4p1-flash-1214-ultrafast",
+      "X-Firerouter-Trace-Id": "3ec8d9e7-e66b-42b2-b8c2-35627a8a425c"
+     },
+     "usd": 0.00107322,
+     "cost_source": "nexus"
+    }
+   ],
+   "changed": [
+    "harbor/paginate.py"
+   ],
+   "diff": "--- a/harbor/paginate.py\n+++ b/harbor/paginate.py\n@@ -4,7 +4,7 @@\n def page_count(total, per_page):\n     if per_page <= 0:\n         raise ValueError(\"per_page must be positive\")\n-    return max(1, total // per_page)\n+    return max(1, math.ceil(total / per_page))\n \n \n def page_slice(items, page, per_page):\n",
+   "title": "Last page of results is unreachable",
+   "graded_fixed": true
+  },
+  {
+   "issue": "B17",
+   "status": "fixed",
+   "rounds": 1,
+   "seconds": 1.2,
+   "cost": {
+    "calls": 1,
+    "prompt_tokens": 4168,
+    "completion_tokens": 245,
+    "usd": 0.00125,
+    "seconds": 1.07,
+    "models": [
+     "deepseek-v4p1-flash-1214-ultrafast"
+    ],
+    "cost_measured": true
+   },
+   "calls": [
+    {
+     "purpose": "baseline-1",
+     "routed_model": "deepseek-v4p1-flash-1214-ultrafast",
+     "reported_usd": 0.00124989,
+     "reasoning_tokens": 174,
+     "prompt_tokens": 4168,
+     "completion_tokens": 245,
+     "cached_tokens": 1852,
+     "seconds": 1.07,
+     "headers": {
+      "X-Firerouter-Served-Model": "deepseek-v4p1-flash-1214-ultrafast",
+      "X-Firerouter-Trace-Id": "e418ce4a-6b82-4205-abf2-ce0c5b759eda"
+     },
+     "usd": 0.00124989,
+     "cost_source": "nexus"
+    }
+   ],
+   "changed": [
+    "harbor/paginate.py"
+   ],
+   "diff": "--- a/harbor/paginate.py\n+++ b/harbor/paginate.py\n@@ -22,5 +22,5 @@\n     end = start + width - 1\n     if end > total_pages:\n         end = total_pages\n-        start = end - width\n+        start = end - width + 1\n     return list(range(start, end + 1))\n",
+   "title": "Pager shows 6 numbers near the last page",
+   "graded_fixed": true
+  },
+  {
+   "issue": "B18",
+   "status": "unfixed",
+   "rounds": 3,
+   "seconds": 4.7,
+   "cost": {
+    "calls": 3,
+    "prompt_tokens": 12068,
+    "completion_tokens": 458,
+    "usd": 0.009647,
+    "seconds": 4.74,
+    "models": [
+     "glm-5p3"
+    ],
+    "cost_measured": true
+   },
+   "calls": [
+    {
+     "purpose": "baseline-1",
+     "routed_model": "glm-5p3",
+     "reported_usd": 0.006008499999999999,
+     "reasoning_tokens": 0,
+     "prompt_tokens": 3842,
+     "completion_tokens": 204,
+     "cached_tokens": 235,
+     "seconds": 1.88,
+     "headers": {
+      "X-Firerouter-Served-Model": "glm-5p3",
+      "X-Firerouter-Trace-Id": "c9b13e82-e8d9-42f2-aaed-c2bcfe04530a"
+     },
+     "usd": 0.006008499999999999,
+     "cost_source": "nexus"
+    },
+    {
+     "purpose": "baseline-2",
+     "routed_model": "glm-5p3",
+     "reported_usd": 0.0018319999999999999,
+     "reasoning_tokens": 6,
+     "prompt_tokens": 4052,
+     "completion_tokens": 122,
+     "cached_tokens": 3840,
+     "seconds": 1.51,
+     "headers": {
+      "X-Firerouter-Served-Model": "glm-5p3",
+      "X-Firerouter-Trace-Id": "65a3a376-dc89-4e20-beee-ba91f5ef75bd"
+     },
+     "usd": 0.0018319999999999999,
+     "cost_source": "nexus"
+    },
+    {
+     "purpose": "baseline-3",
+     "routed_model": "glm-5p3",
+     "reported_usd": 0.0018062599999999999,
+     "reasoning_tokens": 16,
+     "prompt_tokens": 4174,
+     "completion_tokens": 132,
+     "cached_tokens": 4051,
+     "seconds": 1.35,
+     "headers": {
+      "X-Firerouter-Served-Model": "glm-5p3",
+      "X-Firerouter-Trace-Id": "db721b21-64eb-4ab4-84d6-a776a708cd9e"
+     },
+     "usd": 0.0018062599999999999,
+     "cost_source": "nexus"
+    }
+   ],
+   "changed": [],
+   "diff": "",
+   "title": "Hot keys get evicted from the cache",
+   "graded_fixed": false
+  },
+  {
+   "issue": "B19",
+   "status": "fixed",
+   "rounds": 1,
+   "seconds": 1.0,
+   "cost": {
+    "calls": 1,
+    "prompt_tokens": 4148,
+    "completion_tokens": 170,
+    "usd": 0.001078,
+    "seconds": 0.84,
+    "models": [
+     "deepseek-v4p1-flash-1214-ultrafast"
+    ],
+    "cost_measured": true
+   },
+   "calls": [
+    {
+     "purpose": "baseline-1",
+     "routed_model": "deepseek-v4p1-flash-1214-ultrafast",
+     "reported_usd": 0.001077705,
+     "reasoning_tokens": 44,
+     "prompt_tokens": 4148,
+     "completion_tokens": 170,
+     "cached_tokens": 1994,
+     "seconds": 0.84,
+     "headers": {
+      "X-Firerouter-Served-Model": "deepseek-v4p1-flash-1214-ultrafast",
+      "X-Firerouter-Trace-Id": "36e6f1c0-80b8-41fb-bb72-d04bbaefa65d"
+     },
+     "usd": 0.001077705,
+     "cost_source": "nexus"
+    }
+   ],
+   "changed": [
+    "harbor/ratelimit.py"
+   ],
+   "diff": "--- a/harbor/ratelimit.py\n+++ b/harbor/ratelimit.py\n@@ -13,7 +13,7 @@\n         now = self.clock()\n         elapsed = now - self.updated\n         self.updated = now\n-        self.tokens = self.tokens + elapsed * self.rate / self.per\n+        self.tokens = min(self.capacity, self.tokens + elapsed * self.rate / self.per)\n \n     def allow(self, cost=1):\n         self._refill()\n",
+   "title": "Rate limiter lets a burst of 500 requests through after idle time",
+   "graded_fixed": true
+  },
+  {
+   "issue": "B20",
+   "status": "fixed",
+   "rounds": 1,
+   "seconds": 258.2,
+   "cost": {
+    "calls": 1,
+    "prompt_tokens": 4150,
+    "completion_tokens": 414,
+    "usd": 0.0007,
+    "seconds": 75.93,
+    "models": [
+     "deepseek-v4p1-flash-1214-ultrafast"
+    ],
+    "cost_measured": true
+   },
+   "calls": [
+    {
+     "purpose": "baseline-1",
+     "routed_model": "deepseek-v4p1-flash-1214-ultrafast",
+     "reported_usd": 0.0006999,
+     "reasoning_tokens": 268,
+     "prompt_tokens": 4150,
+     "completion_tokens": 414,
+     "cached_tokens": 4020,
+     "seconds": 75.93,
+     "headers": {
+      "X-Firerouter-Served-Model": "deepseek-v4p1-flash-1214-ultrafast",
+      "X-Firerouter-Trace-Id": "b365be46-770e-4985-96be-187a38c5f02f"
+     },
+     "usd": 0.0006999,
+     "cost_source": "nexus"
+    }
+   ],
+   "changed": [
+    "harbor/retry.py"
+   ],
+   "diff": "--- a/harbor/retry.py\n+++ b/harbor/retry.py\n@@ -11,11 +11,11 @@\n def retry(fn, attempts=3, retry_on=(Exception,), sleep=None, base=0.5):\n     \"\"\"Call fn until it succeeds, at most `attempts` times in total.\"\"\"\n     delays = backoff_delays(attempts, base=base)\n-    for i in range(attempts + 1):\n+    for i in range(attempts):\n         try:\n             return fn()\n         except retry_on:\n-            if i == attempts:\n+            if i == attempts - 1:\n                 raise\n             if sleep:\n                 sleep(delays[i])\n",
+   "title": "retry(attempts=3) calls the payment gateway 4 times",
+   "graded_fixed": true
+  },
+  {
+   "issue": "C01",
+   "status": "fixed",
+   "rounds": 1,
+   "seconds": 2.9,
+   "cost": {
+    "calls": 1,
+    "prompt_tokens": 3532,
+    "completion_tokens": 1135,
+    "usd": 0.003027,
+    "seconds": 2.76,
+    "models": [
+     "deepseek-v4p1-flash-1214-ultrafast"
+    ],
+    "cost_measured": true
+   },
+   "calls": [
+    {
+     "purpose": "baseline-1",
+     "routed_model": "deepseek-v4p1-flash-1214-ultrafast",
+     "reported_usd": 0.003027,
+     "reasoning_tokens": 975,
+     "prompt_tokens": 3532,
+     "completion_tokens": 1135,
+     "cached_tokens": 0,
+     "seconds": 2.76,
+     "headers": {
+      "X-Firerouter-Served-Model": "deepseek-v4p1-flash-1214-ultrafast",
+      "X-Firerouter-Trace-Id": "60f4f6c1-6163-48f5-b905-309f0bb678f6"
+     },
+     "usd": 0.003027,
+     "cost_source": "nexus"
+    }
+   ],
+   "changed": [
+    "cronkit/fields.py"
+   ],
+   "diff": "--- a/cronkit/fields.py\n+++ b/cronkit/fields.py\n@@ -5,7 +5,7 @@\n     (\"hour\", 0, 23),\n     (\"day\", 1, 31),\n     (\"month\", 1, 12),\n-    (\"weekday\", 0, 6),  # 0 = Sunday; 7 is accepted as Sunday too\n+    (\"weekday\", 0, 7),  # 0 = Sunday; 7 is accepted as Sunday too\n ]\n \n MONTH_NAMES = {n: i for i, n in enumerate([\"jan\", \"feb\", \"mar\", \"apr\", \"may\", \"jun\", \"jul\", \"aug\", \"sep\", \"oct\", \"nov\", \"dec\"], start=1)}\n@@ -63,6 +63,8 @@\n             start = _value(part, name, low, high)\n             end = high if step > 1 else start\n         values.update(range(start, end + 1, step))\n+    if name == \"weekday\":\n+        values = {0 if v == 7 else v for v in values}\n     return sorted(values)\n \n \n",
+   "title": "'0 9 * * 7' is rejected even though 7 means Sunday",
+   "graded_fixed": true
+  },
+  {
+   "issue": "C02",
+   "status": "fixed",
+   "rounds": 1,
+   "seconds": 1.3,
+   "cost": {
+    "calls": 1,
+    "prompt_tokens": 3542,
+    "completion_tokens": 937,
+    "usd": 0.002734,
+    "seconds": 1.19,
+    "models": [
+     "deepseek-v4p1-flash-1214-ultrafast"
+    ],
+    "cost_measured": true
+   },
+   "calls": [
+    {
+     "purpose": "baseline-1",
+     "routed_model": "deepseek-v4p1-flash-1214-ultrafast",
+     "reported_usd": 0.00273375,
+     "reasoning_tokens": 537,
+     "prompt_tokens": 3542,
+     "completion_tokens": 937,
+     "cached_tokens": 0,
+     "seconds": 1.19,
+     "headers": {
+      "X-Firerouter-Served-Model": "deepseek-v4p1-flash-1214-ultrafast",
+      "X-Firerouter-Trace-Id": "b46122d4-7fc3-4678-9306-c5d468a91d39"
+     },
+     "usd": 0.00273375,
+     "cost_source": "nexus"
+    }
+   ],
+   "changed": [
+    "cronkit/fields.py"
+   ],
+   "diff": "--- a/cronkit/fields.py\n+++ b/cronkit/fields.py\n@@ -49,7 +49,8 @@\n         if not part:\n             raise CronError(f\"{name}: empty list item\")\n         step = 1\n-        if \"/\" in part:\n+        has_step = \"/\" in part\n+        if has_step:\n             part, step_text = part.split(\"/\", 1)\n             if not step_text.isdigit() or int(step_text) == 0:\n                 raise CronError(f\"{name}: bad step '{step_text}'\")\n@@ -63,7 +64,7 @@\n                 raise CronError(f\"{name}: range {part} runs backwards\")\n         else:\n             start = _value(part, name, low, high)\n-            end = start\n+            end = high if has_step else start\n         values.update(range(start, end + 1, step))\n     return sorted(values)\n \n",
+   "title": "'5/15' in the minute field runs once an hour instead of four times",
+   "graded_fixed": true
+  },
+  {
+   "issue": "C03",
+   "status": "unfixed",
+   "rounds": 3,
+   "seconds": 4.3,
+   "cost": {
+    "calls": 3,
+    "prompt_tokens": 10200,
+    "completion_tokens": 344,
+    "usd": 0.008184,
+    "seconds": 4.32,
+    "models": [
+     "glm-5p3"
+    ],
+    "cost_measured": true
+   },
+   "calls": [
+    {
+     "purpose": "baseline-1",
+     "routed_model": "glm-5p3",
+     "reported_usd": 0.0051509999999999985,
+     "reasoning_tokens": 11,
+     "prompt_tokens": 3277,
+     "completion_tokens": 128,
+     "cached_tokens": 0,
+     "seconds": 1.62,
+     "headers": {
+      "X-Firerouter-Served-Model": "glm-5p3",
+      "X-Firerouter-Trace-Id": "1099c53b-95c9-469e-90c6-4385e5d78925"
+     },
+     "usd": 0.0051509999999999985,
+     "cost_source": "nexus"
+    },
+    {
+     "purpose": "baseline-2",
+     "routed_model": "glm-5p3",
+     "reported_usd": 0.00157096,
+     "reasoning_tokens": 7,
+     "prompt_tokens": 3400,
+     "completion_tokens": 124,
+     "cached_tokens": 3276,
+     "seconds": 1.25,
+     "headers": {
+      "X-Firerouter-Served-Model": "glm-5p3",
+      "X-Firerouter-Trace-Id": "0974bf2c-9ee2-4de9-9203-9a2cf8d1c27b"
+     },
+     "usd": 0.00157096,
+     "cost_source": "nexus"
+    },
+    {
+     "purpose": "baseline-3",
+     "routed_model": "glm-5p3",
+     "reported_usd": 0.0014621399999999998,
+     "reasoning_tokens": 17,
+     "prompt_tokens": 3523,
+     "completion_tokens": 92,
+     "cached_tokens": 3399,
+     "seconds": 1.45,
+     "headers": {
+      "X-Firerouter-Served-Model": "glm-5p3",
+      "X-Firerouter-Trace-Id": "b8eb81e8-d1e1-4c2f-8fc7-8ac6a141387a"
+     },
+     "usd": 0.0014621399999999998,
+     "cost_source": "nexus"
+    }
+   ],
+   "changed": [],
+   "diff": "",
+   "title": "Payroll job set for 'the 1st and every Monday' almost never runs",
+   "graded_fixed": false
+  },
+  {
+   "issue": "C04",
+   "status": "fixed",
+   "rounds": 3,
+   "seconds": 150.8,
+   "cost": {
+    "calls": 3,
+    "prompt_tokens": 10447,
+    "completion_tokens": 367,
+    "usd": 0.007985,
+    "seconds": 150.63,
+    "models": [
+     "deepseek-v4p1-flash-1214-ultrafast",
+     "glm-5p3"
+    ],
+    "cost_measured": true
+   },
+   "calls": [
+    {
+     "purpose": "baseline-1",
+     "routed_model": "glm-5p3",
+     "reported_usd": 0.005008919999999999,
+     "reasoning_tokens": 0,
+     "prompt_tokens": 3267,
+     "completion_tokens": 102,
+     "cached_tokens": 12,
+     "seconds": 26.57,
+     "headers": {
+      "X-Firerouter-Served-Model": "glm-5p3",
+      "X-Firerouter-Trace-Id": "d84d144a-8b9c-4e5d-82f5-634465d050e0"
+     },
+     "usd": 0.005008919999999999,
+     "cost_source": "nexus"
+    },
+    {
+     "purpose": "baseline-2",
+     "routed_model": "glm-5p3",
+     "reported_usd": 0.0014370799999999999,
+     "reasoning_tokens": 14,
+     "prompt_tokens": 3375,
+     "completion_tokens": 115,
+     "cached_tokens": 3328,
+     "seconds": 123.46,
+     "headers": {
+      "X-Firerouter-Served-Model": "glm-5p3",
+      "X-Firerouter-Trace-Id": "5c1e224b-b344-4ba9-86a8-2dc4fd17d251"
+     },
+     "usd": 0.0014370799999999999,
+     "cost_source": "nexus"
+    },
+    {
+     "purpose": "baseline-3",
+     "routed_model": "deepseek-v4p1-flash-1214-ultrafast",
+     "reported_usd": 0.001538685,
+     "reasoning_tokens": 29,
+     "prompt_tokens": 3805,
+     "completion_tokens": 150,
+     "cached_tokens": 308,
+     "seconds": 0.6,
+     "headers": {
+      "X-Firerouter-Served-Model": "deepseek-v4p1-flash-1214-ultrafast",
+      "X-Firerouter-Trace-Id": "c6b15d03-2f7f-4d59-9f5b-31530e1bc629"
+     },
+     "usd": 0.001538685,
+     "cost_source": "nexus"
+    }
+   ],
+   "changed": [
+    "cronkit/describe.py"
+   ],
+   "diff": "--- a/cronkit/describe.py\n+++ b/cronkit/describe.py\n@@ -7,7 +7,7 @@\n \n def clock(hour, minute):\n     suffix = \"AM\" if hour < 12 else \"PM\"\n-    h = hour % 12\n+    h = hour % 12 or 12\n     return f\"{h}:{minute:02d} {suffix}\"\n \n \n",
+   "title": "Dashboard says 'At 0:00 AM' for midnight jobs",
+   "graded_fixed": true
+  },
+  {
+   "issue": "C05",
+   "status": "unfixed",
+   "rounds": 3,
+   "seconds": 12.8,
+   "cost": {
+    "calls": 3,
+    "prompt_tokens": 10362,
+    "completion_tokens": 589,
+    "usd": 0.007081,
+    "seconds": 12.83,
+    "models": [
+     "glm-5p3"
+    ],
+    "cost_measured": true
+   },
+   "calls": [
+    {
+     "purpose": "baseline-1",
+     "routed_model": "glm-5p3",
+     "reported_usd": 0.0032579799999999997,
+     "reasoning_tokens": 37,
+     "prompt_tokens": 3259,
+     "completion_tokens": 238,
+     "cached_tokens": 2063,
+     "seconds": 2.46,
+     "headers": {
+      "X-Firerouter-Served-Model": "glm-5p3",
+      "X-Firerouter-Trace-Id": "9e43233c-ec55-4780-b15d-75241df7a64e"
+     },
+     "usd": 0.0032579799999999997,
+     "cost_source": "nexus"
+    },
+    {
+     "purpose": "baseline-2",
+     "routed_model": "glm-5p3",
+     "reported_usd": 0.0018920800000000002,
+     "reasoning_tokens": 8,
+     "prompt_tokens": 3467,
+     "completion_tokens": 171,
+     "cached_tokens": 3258,
+     "seconds": 1.62,
+     "headers": {
+      "X-Firerouter-Served-Model": "glm-5p3",
+      "X-Firerouter-Trace-Id": "fda13200-d952-4319-8c66-1628550e92f3"
+     },
+     "usd": 0.0018920800000000002,
+     "cost_source": "nexus"
+    },
+    {
+     "purpose": "baseline-3",
+     "routed_model": "glm-5p3",
+     "reported_usd": 0.00193116,
+     "reasoning_tokens": 16,
+     "prompt_tokens": 3636,
+     "completion_tokens": 180,
+     "cached_tokens": 3466,
+     "seconds": 8.75,
+     "headers": {
+      "X-Firerouter-Served-Model": "glm-5p3",
+      "X-Firerouter-Trace-Id": "2bfb9b2e-4219-4561-93d0-2e9f99079b59"
+     },
+     "usd": 0.00193116,
+     "cost_source": "nexus"
+    }
+   ],
+   "changed": [],
+   "diff": "",
+   "title": "Missed-run alert fires for runs that actually happened",
+   "graded_fixed": false
+  },
+  {
+   "issue": "S01",
+   "status": "fixed",
+   "rounds": 1,
+   "seconds": 1.4,
+   "cost": {
+    "calls": 1,
+    "prompt_tokens": 6120,
+    "completion_tokens": 683,
+    "usd": 0.003319,
+    "seconds": 1.27,
+    "models": [
+     "deepseek-v4p1-flash-1214-ultrafast"
+    ],
+    "cost_measured": true
+   },
+   "calls": [
+    {
+     "purpose": "baseline-1",
+     "routed_model": "deepseek-v4p1-flash-1214-ultrafast",
+     "reported_usd": 0.0033194999999999995,
+     "reasoning_tokens": 436,
+     "prompt_tokens": 6120,
+     "completion_tokens": 683,
+     "cached_tokens": 0,
+     "seconds": 1.27,
+     "headers": {
+      "X-Firerouter-Served-Model": "deepseek-v4p1-flash-1214-ultrafast",
+      "X-Firerouter-Trace-Id": "3a6ed9aa-0457-4b14-81ec-3b0372f0e764"
+     },
+     "usd": 0.0033194999999999995,
+     "cost_source": "nexus"
+    }
+   ],
+   "changed": [
+    "shopfloor/tax.py"
+   ],
+   "diff": "--- a/shopfloor/tax.py\n+++ b/shopfloor/tax.py\n@@ -31,4 +31,13 @@\n     total = sum(amounts)\n     if total == 0:\n         return [0] * len(amounts)\n-    return [round(discount_minor * a / total) for a in amounts]\n+    shares = []\n+    remainders = []\n+    for i, amount in enumerate(amounts):\n+        numerator = discount_minor * amount\n+        shares.append(numerator // total)\n+        remainders.append((numerator % total, i))\n+    leftover = discount_minor - sum(shares)\n+    for _, i in sorted(remainders, key=lambda pair: (-pair[0], pair[1]))[:leftover]:\n+        shares[i] += 1\n+    return shares\n",
+   "title": "Order total is a cent off when a coupon covers three items",
+   "graded_fixed": true
+  },
+  {
+   "issue": "S02",
+   "status": "fixed",
+   "rounds": 1,
+   "seconds": 2.2,
+   "cost": {
+    "calls": 1,
+    "prompt_tokens": 6146,
+    "completion_tokens": 257,
+    "usd": 0.002199,
+    "seconds": 2.06,
+    "models": [
+     "deepseek-v4p1-flash-1214-ultrafast"
+    ],
+    "cost_measured": true
+   },
+   "calls": [
+    {
+     "purpose": "baseline-1",
+     "routed_model": "deepseek-v4p1-flash-1214-ultrafast",
+     "reported_usd": 0.0021992699999999997,
+     "reasoning_tokens": 160,
+     "prompt_tokens": 6146,
+     "completion_tokens": 257,
+     "cached_tokens": 1336,
+     "seconds": 2.06,
+     "headers": {
+      "X-Firerouter-Served-Model": "deepseek-v4p1-flash-1214-ultrafast",
+      "X-Firerouter-Trace-Id": "e18668d9-860f-4b3e-8d3e-43c2227ae756"
+     },
+     "usd": 0.0021992699999999997,
+     "cost_source": "nexus"
+    }
+   ],
+   "changed": [
+    "shopfloor/checkout.py"
+   ],
+   "diff": "--- a/shopfloor/checkout.py\n+++ b/shopfloor/checkout.py\n@@ -33,5 +33,5 @@\n         for amount, l in zip(taxable, cart.lines)\n     )\n     discount = sum(tier_off) + sum(allocated)\n-    ship = shipping.quote(country, cart.weight_grams, cart.subtotal_minor)\n+    ship = shipping.quote(country, cart.weight_grams, cart.subtotal_minor - discount)\n     return Quote(cart.subtotal_minor, discount, 0 if tax_inclusive else tax_total, ship, coupon.code if coupon else None)\n",
+   "title": "Free shipping given when a coupon brings the order under $75",
+   "graded_fixed": true
+  },
+  {
+   "issue": "S03",
+   "status": "fixed",
+   "rounds": 1,
+   "seconds": 1.2,
+   "cost": {
+    "calls": 1,
+    "prompt_tokens": 6154,
+    "completion_tokens": 381,
+    "usd": 0.002879,
+    "seconds": 1.02,
+    "models": [
+     "deepseek-v4p1-flash-1214-ultrafast"
+    ],
+    "cost_measured": true
+   },
+   "calls": [
+    {
+     "purpose": "baseline-1",
+     "routed_model": "deepseek-v4p1-flash-1214-ultrafast",
+     "reported_usd": 0.00287925,
+     "reasoning_tokens": 205,
+     "prompt_tokens": 6154,
+     "completion_tokens": 381,
+     "cached_tokens": 0,
+     "seconds": 1.02,
+     "headers": {
+      "X-Firerouter-Served-Model": "deepseek-v4p1-flash-1214-ultrafast",
+      "X-Firerouter-Trace-Id": "84a4bbff-0ead-496b-8ab3-212d4f9259f2"
+     },
+     "usd": 0.00287925,
+     "cost_source": "nexus"
+    }
+   ],
+   "changed": [
+    "shopfloor/inventory.py"
+   ],
+   "diff": "--- a/shopfloor/inventory.py\n+++ b/shopfloor/inventory.py\n@@ -53,6 +53,7 @@\n \n     def commit(self, rid):\n         \"\"\"Turn a reservation into a sale: stock leaves the building.\"\"\"\n+        self._expire()\n         r = self.reservations.pop(rid, None)\n         if r is None:\n             raise KeyError(f\"reservation {rid} expired or unknown\")\n",
+   "title": "We oversold a lamp: a checkout went through after its stock hold expired",
+   "graded_fixed": true
+  },
+  {
+   "issue": "S04",
+   "status": "fixed",
+   "rounds": 1,
+   "seconds": 1.0,
+   "cost": {
+    "calls": 1,
+    "prompt_tokens": 6136,
+    "completion_tokens": 149,
+    "usd": 0.001866,
+    "seconds": 0.82,
+    "models": [
+     "deepseek-v4p1-flash-1214-ultrafast"
+    ],
+    "cost_measured": true
+   },
+   "calls": [
+    {
+     "purpose": "baseline-1",
+     "routed_model": "deepseek-v4p1-flash-1214-ultrafast",
+     "reported_usd": 0.00186594,
+     "reasoning_tokens": 93,
+     "prompt_tokens": 6136,
+     "completion_tokens": 149,
+     "cached_tokens": 1792,
+     "seconds": 0.82,
+     "headers": {
+      "X-Firerouter-Served-Model": "deepseek-v4p1-flash-1214-ultrafast",
+      "X-Firerouter-Trace-Id": "5cb2caf3-f95f-47a3-8b92-0493701a87a0"
+     },
+     "usd": 0.00186594,
+     "cost_source": "nexus"
+    }
+   ],
+   "changed": [
+    "shopfloor/pricing.py"
+   ],
+   "diff": "--- a/shopfloor/pricing.py\n+++ b/shopfloor/pricing.py\n@@ -34,7 +34,7 @@\n     def valid_on(self, day):\n         if self.starts and day < self.starts:\n             return False\n-        if self.ends and day >= self.ends:\n+        if self.ends and day > self.ends:\n             return False\n         if self.max_uses is not None and self.used >= self.max_uses:\n             return False\n",
+   "title": "Holiday coupon rejected on its last day",
+   "graded_fixed": true
+  },
+  {
+   "issue": "S05",
+   "status": "fixed",
+   "rounds": 1,
+   "seconds": 1.7,
+   "cost": {
+    "calls": 1,
+    "prompt_tokens": 6160,
+    "completion_tokens": 262,
+    "usd": 0.002703,
+    "seconds": 1.53,
+    "models": [
+     "deepseek-v4p1-flash-1214-ultrafast"
+    ],
+    "cost_measured": true
+   },
+   "calls": [
+    {
+     "purpose": "baseline-1",
+     "routed_model": "deepseek-v4p1-flash-1214-ultrafast",
+     "reported_usd": 0.002703,
+     "reasoning_tokens": 166,
+     "prompt_tokens": 6160,
+     "completion_tokens": 262,
+     "cached_tokens": 0,
+     "seconds": 1.53,
+     "headers": {
+      "X-Firerouter-Served-Model": "deepseek-v4p1-flash-1214-ultrafast",
+      "X-Firerouter-Trace-Id": "ec499cf3-93b4-44dd-81b1-ce0e9d72fe1d"
+     },
+     "usd": 0.002703,
+     "cost_source": "nexus"
+    }
+   ],
+   "changed": [
+    "shopfloor/cart.py"
+   ],
+   "diff": "--- a/shopfloor/cart.py\n+++ b/shopfloor/cart.py\n@@ -34,6 +34,7 @@\n         return line\n \n     def set_quantity(self, sku, quantity):\n+        sku = sku.strip().upper()\n         for line in list(self.lines):\n             if line.item.sku == sku:\n                 if quantity <= 0:\n",
+   "title": "Changing quantity in the cart fails for SKUs in lower case",
+   "graded_fixed": true
+  }
+ ]
+}
