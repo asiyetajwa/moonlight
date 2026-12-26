@@ -35,5 +35,5 @@ def mask_email(email):
 
 
 def pluralize(count, singular, plural=None):
-    word = singular if count <= 1 else (plural or singular + "s")
+    word = singular if count == 1 else (plural or singular + "s")
     return f"{count} {word}"
